@@ -1,0 +1,11 @@
+# README
+
+## Convention de code
+- Organisation des fichiers en arborescence du projet
+- Utilisation du camelCase,
+- Identations,
+- Documentations et commentaires
+- Methode SOLID
+-  PSR 1 Basic Coding Standard
+- PHP Standards Recommandation (PSR)
+- Nommage des fichiers
