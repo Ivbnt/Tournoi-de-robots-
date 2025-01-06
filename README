@@ -53,11 +53,27 @@ Nous appliquons les principes SOLID pour garantir un code modulaire, extensible 
 - Interface Segregation Principle (ISP) : Les interfaces doivent être spécifiques à un besoin.
 - Dependency Inversion Principle (DIP) : Les classes doivent dépendre des abstractions plutôt que des implémentations.
 
-### PSR 1 Basic Coding Standard
-
 ### PHP Standards Recommandation (PSR)
-
+- **PSR-12** : Pour les normes de style avancées (indentation, parenthèses, etc.).
+- **PSR-4** : Pour l'autoloading des classes.
+- **PSR-7** : Pour manipuler les requêtes et réponses HTTP.
 ### Nommage des fichiers
+Les fichiers respectent les conventions suivantes :
+- Classes : Le fichier porte le même nom que la classe et utilise camelCase.
+
+```
+Exemple : userController.php 
+```
+
+- Templates : Les fichiers HTML/Twig utilisent un nom en snake_case.
+``` 
+Exemple : user_profile.html.twig
+```
+
+- Tests : Les fichiers de tests sont nommés en relation avec la classe qu'ils testent.
+```
+Exemple : userControllerTest.php
+```
 
 ### Utilisation d'outils de formatage
 Pour le respect des convention nous avons utilisé des outils de formatage tel que "Prettier" et "PHP-CS-FIXER".
