@@ -80,3 +80,8 @@ Pour le respect des convention nous avons utilisé des outils de formatage tel q
 
 ### Versioning et branches
 Pour chaques fonctionnalités nous avons crée une branche que nous ajoutons à la branche principales au fur et à mesure du devellopement de l'application.
+
+### Tests
+- Les fichiers de tests sont placés dans le dossier /tests.
+- Chaque fonction ou classe doit avoir un test associé.
+- Les tests sont écrits avant ou pendant le développement (TDD/BDD).
