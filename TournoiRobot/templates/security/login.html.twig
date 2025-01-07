@@ -1,31 +1,68 @@
-{% extends 'base.html.twig' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robot Cup - Connexion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-4">
+      <div class="text-yellow-500 font-bold text-2xl">M</div>
+      <h1 class="text-xl font-semibold">ROBOT CUP TOURNOI</h1>
+    </div>
 
-{% block title %}Log in!{% endblock %}
+    <div class="flex space-x-4">
+      {% if user %}
+        <h1 class="text-gray-100">Bienvenue {{ user.prenomUser }}</h1>
+        <a href="{{ path('app_logout') }}">
+          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+            Déconnexion
+          </button>
+        </a>
+      {% else %}
+        <a href="{{ path('app_login') }}">
+          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Connexion
+          </button>
+        </a>
+        <a href="{{ path('app_register') }}">
+          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Inscription
+          </button>
+        </a>
+      {% endif %}
+    </div>
+  </header>
 
-{% block body %}
-<form method="post">
-    {% if error %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
+  <!-- Main Content -->
+  <main class="flex-1 flex items-center justify-center px-4">
+    <div class="w-full max-w-md bg-gray-800 p-8 rounded-lg shadow-lg">
+      <h2 class="text-2xl font-bold text-center mb-6">CONNEXION</h2>
 
-    {% if app.user %}
-        <div class="mb-3">
-            You are logged in as {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}">Logout</a>
-        </div>
-    {% endif %}
+      <form class="space-y-4" method="post" action="{{ path('app_login') }}">
+        {% if error %}
+          <div class="bg-red-500 text-white p-3 rounded">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
 
-    <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-    <label for="inputEmail">Email</label>
-    <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
-    <label for="inputPassword">Password</label>
-    <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
+        {% if app.user %}
+          <div class="text-gray-300 mb-3">
+            Vous êtes connecté en tant que {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}" class="text-yellow-500 hover:underline">Déconnexion</a>
+          </div>
+        {% endif %}
 
-    <input type="hidden" name="_csrf_token"
-           value="{{ csrf_token('authenticate') }}"
-    >
+        <input type="email" name="email" placeholder="EMAIL" value="{{ last_username }}" class="w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
+        <input type="password" name="password" placeholder="MOT DE PASSE" class="w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
 
-    <button class="btn btn-lg btn-primary" type="submit">
-        Sign in
-    </button>
-</form>
-{% endblock %}
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <button type="submit" class="w-full bg-yellow-500 text-gray-900 font-bold py-3 rounded hover:bg-yellow-600">SE CONNECTER</button>
+      </form>
+
+      <p class="text-center text-gray-400 mt-6">Pas encore de compte ? <a href="{{ path('app_register') }}" class="text-yellow-500 hover:underline">Inscrivez-vous</a></p>
+    </div>
+  </main>
+</body>
+</html>
