@@ -35,12 +35,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $nomUser = null;
-
-    #[ORM\Column(length: 255)]
-    private ?string $prenomUser = null;
-
     /**
      * @var Collection<int, Team>
      */
@@ -48,10 +42,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private Collection $teamCreator;
 
     #[ORM\Column(length: 255)]
-    private ?string $UserFirstName = null;
+    private ?string $userFirstName = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $UserLastName = null;
+    private ?string $userLastName = null;
 
 
     public function __construct()
@@ -166,24 +160,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserFirstName(): ?string
     {
-        return $this->UserFirstName;
+        return $this->userFirstName;
     }
 
-    public function setUserFirstName(string $UserFirstName): static
+    public function setUserFirstName(string $userFirstName): static
     {
-        $this->UserFirstName = $UserFirstName;
+        $this->userFirstName = $userFirstName;
 
         return $this;
     }
 
     public function getUserLastName(): ?string
     {
-        return $this->UserLastName;
+        return $this->userLastName;
     }
 
-    public function setUserLastName(string $UserLastName): static
+    public function setUserLastName(string $userLastName): static
     {
-        $this->UserLastName = $UserLastName;
+        $this->userLastName = $userLastName;
 
         return $this;
     }
