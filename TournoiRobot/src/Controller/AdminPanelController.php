@@ -51,13 +51,13 @@ class AdminPanelController extends AbstractController
         $userId = $data['userId'];
         $role = $data['role'];
 
-        // Retrieve user by ID
+        
         $user = $userRepository->find($userId);
         if (!$user) {
             return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
         }
 
-        // Retrieve the user's current roles
+        
         $roles = $user->getRoles();
 
         // Toggle the role (remove it if already present, add it if not)
@@ -76,5 +76,25 @@ class AdminPanelController extends AbstractController
         $entityManager->flush();
 
         return $this->json(['success' => 'Role updated successfully']);
+    }
+
+
+    #[Route('/admin/del-user', name: 'app_admin_del_user', methods: ['POST'])]
+    public function delUser(Request $request, UserRepository $userRepository, EntityManagerInterface $entityManager): Response
+    {
+        $data = json_decode($request->getContent(), true);
+        $userId = $data['userId'];
+    
+        
+        $user = $userRepository->find($userId);
+        if (!$user) {
+            return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
+        }
+    
+        
+        $entityManager->remove($user);
+        $entityManager->flush();
+    
+        return $this->json(['success' => 'User deleted successfully']);
     }
 }
