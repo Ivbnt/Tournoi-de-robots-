@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdminTeams</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleSection = document.getElementById('toggle-section');
+            const planningList = document.getElementById('planning-list');
+            const arrowIcon = document.getElementById('arrow-icon');
+
+            toggleSection.addEventListener('click', () => {
+                planningList.classList.toggle('hidden');
+                arrowIcon.classList.toggle('rotate-90');
+            });
+
+            const moreButton = document.getElementById('more-button');
+            const moreDropdown = document.getElementById('more-dropdown');
+            const moreArrow = document.getElementById('more-arrow');
+
+            moreButton.addEventListener('click', () => {
+                moreDropdown.classList.toggle('hidden');
+                moreArrow.classList.toggle('rotate-180');
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const burgerMenu = document.getElementById('burger-menu');
+            const sidebar = document.getElementById('sidebar');
+            const closeSidebar = document.getElementById('close-sidebar');
+
+            // Afficher/Masquer le menu burger
+            burgerMenu.addEventListener('click', () => {
+                sidebar.classList.toggle('hidden'); // Afficher/Masquer le menu burger
+            });
+
+            // Fermer le menu burger (en appuyant sur la croix dans le menu)
+            closeSidebar.addEventListener('click', () => {
+                sidebar.classList.add('hidden'); // Cacher le menu burger
+            });
+        });
+    </script>
+</head>
+
+<body class="bg-gray-900 text-gray-100 font-sans">
+    <!-- Navbar -->
+    <header class="bg-gray-800 px-8 py-4 flex items-center justify-between">
+
+        <!-- Menu Burger en haut de la page -->
+        <div class="flex p-4">
+            <button id="burger-menu" class="text-white">
+                <div class="w-6 h-1 bg-white mb-1"></div>
+                <div class="w-6 h-1 bg-white mb-1"></div>
+                <div class="w-6 h-1 bg-white mb-1"></div>
+            </button>
+        </div>
+
+        <!-- Navbar avec les onglets -->
+        <div class="flex flex-grow space-x-4">
+            <nav class="flex space-x-4">
+                <a href="#" class="hover:text-yellow-500 tracking-wider">EVENEMENT</a>
+                <a href="#" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+                <a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+                <div class="relative group">
+                    <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
+                        <span>MORE</span>
+                        <svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        </svg>
+                    </div>
+                    <div id="more-dropdown" class="hidden absolute bg-gray-700 text-gray-100 rounded shadow-lg mt-2 py-2 right-0">
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 1</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- User actions -->
+        <div class="flex space-x-4">
+            {% if user %}
+            <h1 class="text-gray-100">Bienvenue {{ user.prenomUser }}</h1>
+            <a href="{{ path('app_logout') }}">
+                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+                    Déconnexion
+                </button>
+            </a>
+            {% else %}
+            <a href="{{ path('app_login') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Connexion
+                </button>
+            </a>
+            <a href="{{ path('app_register') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Inscription
+                </button>
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Sidebar (Menu Latéral) -->
+    <div id="sidebar" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 z-50 p-6 w-64 space-y-6">
+        <div class="flex justify-end">
+            <button id="close-sidebar" class="text-white text-2xl">&times;</button>
+        </div>
+        <ul class="space-y-6">
+            <li><a href="#" class="text-white">Utilisateurs</a></li>
+            <li><a href="#" class="text-white">Teams</a></li>
+            <li><a href="#" class="text-white">Abonnements</a></li>
+        </ul>
+    </div>
+
+</body>
+
+</html>
