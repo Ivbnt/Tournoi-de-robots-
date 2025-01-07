@@ -1,32 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AdminUsers</title>
+    <title>AdminTemplate</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const toggleSection = document.getElementById('toggle-section');
-            const planningList = document.getElementById('planning-list');
-            const arrowIcon = document.getElementById('arrow-icon');
-
-            toggleSection.addEventListener('click', () => {
-                planningList.classList.toggle('hidden');
-                arrowIcon.classList.toggle('rotate-90');
-            });
-
-            const moreButton = document.getElementById('more-button');
-            const moreDropdown = document.getElementById('more-dropdown');
-            const moreArrow = document.getElementById('more-arrow');
-
-            moreButton.addEventListener('click', () => {
-                moreDropdown.classList.toggle('hidden');
-                moreArrow.classList.toggle('rotate-180');
-            });
-        });
-    </script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const burgerMenu = document.getElementById('burger-menu');
@@ -49,7 +28,6 @@
 <body class="bg-gray-900 text-gray-100 font-sans">
     <!-- Navbar -->
     <header class="bg-gray-800 px-8 py-4 flex items-center justify-between">
-
         <!-- Menu Burger en haut de la page -->
         <div class="flex p-4">
             <button id="burger-menu" class="text-white">
@@ -116,6 +94,51 @@
             <li><a href="#" class="text-white">Teams</a></li>
             <li><a href="#" class="text-white">Abonnements</a></li>
         </ul>
+    </div>
+
+    <!-- Rectangle avec la liste et la barre de recherche -->
+    <div class="flex justify-center items-center min-h-screen">
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-4/5 md:w-2/3 lg:w-1/2">
+            <!-- Barre de recherche -->
+            <div class="mb-4">
+                <input type="text" placeholder="Rechercher une personne..."
+                    class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            </div>
+
+            <h2 class="text-2xl font-semibold text-white mb-4">Liste des personnes inscrites</h2>
+            <ul class="space-y-4">
+                <!-- Exemple de personne -->
+                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
+                    <span class="text-white">Personne 1</span>
+                    <div class="space-x-4">
+                        <button class="bg-blue-500 text-white px-4 py-2 rounded">Option 1</button>
+                        <button class="bg-green-500 text-white px-4 py-2 rounded">Option 2</button>
+                        <!-- Nouveau bouton -->
+                        <button class="bg-red-500 text-white px-4 py-2 rounded">Option 3</button>
+                    </div>
+                </li>
+                <!-- Exemple de personne -->
+                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
+                    <span class="text-white">Personne 2</span>
+                    <div class="space-x-4">
+                        <button class="bg-blue-500 text-white px-4 py-2 rounded">Option 1</button>
+                        <button class="bg-green-500 text-white px-4 py-2 rounded">Option 2</button>
+                        <!-- Nouveau bouton -->
+                        <button class="bg-red-500 text-white px-4 py-2 rounded">Option 3</button>
+                    </div>
+                </li>
+                <!-- Exemple de personne -->
+                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
+                    <span class="text-white">Personne 3</span>
+                    <div class="space-x-4">
+                        <button class="bg-blue-500 text-white px-4 py-2 rounded">Option 1</button>
+                        <button class="bg-green-500 text-white px-4 py-2 rounded">Option 2</button>
+                        <!-- Nouveau bouton -->
+                        <button class="bg-red-500 text-white px-4 py-2 rounded">Option 3</button>
+                    </div>
+                </li>
+            </ul>
+        </div>
     </div>
 
 </body>
