@@ -1,32 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AdminTeams</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const toggleSection = document.getElementById('toggle-section');
-            const planningList = document.getElementById('planning-list');
-            const arrowIcon = document.getElementById('arrow-icon');
-
-            toggleSection.addEventListener('click', () => {
-                planningList.classList.toggle('hidden');
-                arrowIcon.classList.toggle('rotate-90');
-            });
-
-            const moreButton = document.getElementById('more-button');
-            const moreDropdown = document.getElementById('more-dropdown');
-            const moreArrow = document.getElementById('more-arrow');
-
-            moreButton.addEventListener('click', () => {
-                moreDropdown.classList.toggle('hidden');
-                moreArrow.classList.toggle('rotate-180');
-            });
-        });
-    </script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const burgerMenu = document.getElementById('burger-menu');
@@ -43,13 +22,24 @@
                 sidebar.classList.add('hidden'); // Cacher le menu burger
             });
         });
+
+        // Fonction pour supprimer une équipe
+        function deleteTeam(teamId) {
+            alert(`L'équipe avec l'ID ${teamId} a été supprimée.`);
+            // Logique de suppression de l'équipe ici (par exemple via une requête AJAX)
+        }
+
+        // Fonction pour supprimer un joueur
+        function deletePlayer(playerId) {
+            alert(`Le joueur avec l'ID ${playerId} a été supprimé.`);
+            // Logique de suppression du joueur
+        }
     </script>
 </head>
 
 <body class="bg-gray-900 text-gray-100 font-sans">
     <!-- Navbar -->
     <header class="bg-gray-800 px-8 py-4 flex items-center justify-between">
-
         <!-- Menu Burger en haut de la page -->
         <div class="flex p-4">
             <button id="burger-menu" class="text-white">
@@ -116,6 +106,63 @@
             <li><a href="#" class="text-white">Teams</a></li>
             <li><a href="#" class="text-white">Abonnements</a></li>
         </ul>
+    </div>
+
+    <!-- Container pour la gestion des équipes -->
+    <div class="flex justify-center items-center min-h-screen">
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-4/5 md:w-2/3 lg:w-1/2">
+            <h2 class="text-2xl font-semibold text-white mb-4">Gestion des équipes</h2>
+
+            <!-- Sélection du tournoi -->
+            <div class="mb-4">
+                <label for="tournament-select" class="text-white">Sélectionner un tournoi</label>
+                <select id="tournament-select" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    <option value="Tournoi A">Tournoi A</option>
+                    <option value="Tournoi B">Tournoi B</option>
+                </select>
+            </div>
+
+            <!-- Liste des équipes du tournoi sélectionné -->
+            <ul id="team-list" class="space-y-4">
+                <!-- Les équipes seront générées dynamiquement en fonction du tournoi sélectionné -->
+                <!-- Exemple d'équipe -->
+                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
+                    <div class="flex items-center">
+                        <span class="text-white">Équipe A</span>
+                        <span class="ml-4 text-gray-400">Joueurs : 5</span>
+                    </div>
+                    <div class="space-x-4">
+                        <button onclick="deleteTeam(1)" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
+                        <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
+                    </div>
+                </li>
+                <!-- Exemple d'équipe -->
+                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
+                    <div class="flex items-center">
+                        <span class="text-white">Équipe B</span>
+                        <span class="ml-4 text-gray-400">Joueurs : 6</span>
+                    </div>
+                    <div class="space-x-4">
+                        <button onclick="deleteTeam(2)" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
+                        <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
+                    </div>
+                </li>
+            </ul>
+
+            <!-- Ajout d'un joueur -->
+            <div class="mt-6">
+                <h3 class="text-lg text-white mb-4">Ajouter un joueur à une équipe</h3>
+                <form>
+                    <select class="w-full p-2 bg-gray-700 text-white rounded-md mb-4" name="team">
+                        <option value="1">Équipe A</option>
+                        <option value="2">Équipe B</option>
+                    </select>
+                    <input type="text" placeholder="Nom du joueur"
+                        class="w-full p-2 bg-gray-700 text-white rounded-md mb-4">
+                    <button class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-700">Ajouter le joueur</button>
+                </form>
+            </div>
+        </div>
     </div>
 
 </body>
