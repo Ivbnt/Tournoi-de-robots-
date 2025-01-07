@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -38,6 +40,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 255)]
     private ?string $prenomUser = null;
+
+    /**
+     * @var Collection<int, Team>
+     */
+    #[ORM\OneToMany(targetEntity: Team::class, mappedBy: 'creator')]
+    private Collection $teamCreator;
+
+
+    public function __construct()
+    {
+        $this->teams = new ArrayCollection();
+        $this->teamCreator = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -137,4 +152,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
+
+    /**
+     * @return Collection<int, Team>
+     */
+    public function getTeamCreator(): Collection
+    {
+        return $this->teamCreator;
+    }
+
+    public function addTeamCreator(Team $teamCreator): static
+    {
+        if (!$this->teamCreator->contains($teamCreator)) {
+            $this->teamCreator->add($teamCreator);
+            $teamCreator->setCreator($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTeamCreator(Team $teamCreator): static
+    {
+        if ($this->teamCreator->removeElement($teamCreator)) {
+            // set the owning side to null (unless already changed)
+            if ($teamCreator->getCreator() === $this) {
+                $teamCreator->setCreator(null);
+            }
+        }
+
+        return $this;
+    }
+
 }
