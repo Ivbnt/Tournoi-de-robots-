@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Robot Cup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-4">
+      <div class="text-yellow-500 font-bold text-2xl">M</div>
+      <h1 class="text-xl font-semibold">ROBOT CUP ADMIN</h1>
+    </div>
+
+    <div class="flex space-x-4">
+      {% if user %}
+        <h1 class="text-gray-100">Bienvenue {{ user.prenomUser }}</h1>
+        <a href="{{ path('app_logout') }}">
+          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+            Déconnexion
+          </button>
+        </a>
+      {% else %}
+        <a href="{{ path('app_login') }}">
+          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Connexion
+          </button>
+        </a>
+        <a href="{{ path('app_register') }}">
+          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Inscription
+          </button>
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex items-center justify-center px-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl">
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg text-center">
+        <h2 class="text-xl font-bold mb-4">Option 1</h2>
+        <button class="bg-yellow-500 text-gray-900 font-bold py-2 px-4 rounded hover:bg-yellow-600">Accéder</button>
+      </div>
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg text-center">
+        <h2 class="text-xl font-bold mb-4">Option 2</h2>
+        <button class="bg-yellow-500 text-gray-900 font-bold py-2 px-4 rounded hover:bg-yellow-600">Accéder</button>
+      </div>
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg text-center">
+        <h2 class="text-xl font-bold mb-4">Option 3</h2>
+        <button class="bg-yellow-500 text-gray-900 font-bold py-2 px-4 rounded hover:bg-yellow-600">Accéder</button>
+      </div>
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg text-center">
+        <h2 class="text-xl font-bold mb-4">Option 4</h2>
+        <button class="bg-yellow-500 text-gray-900 font-bold py-2 px-4 rounded hover:bg-yellow-600">Accéder</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
