@@ -1,32 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AdminTournament</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const toggleSection = document.getElementById('toggle-section');
-            const planningList = document.getElementById('planning-list');
-            const arrowIcon = document.getElementById('arrow-icon');
-
-            toggleSection.addEventListener('click', () => {
-                planningList.classList.toggle('hidden');
-                arrowIcon.classList.toggle('rotate-90');
-            });
-
-            const moreButton = document.getElementById('more-button');
-            const moreDropdown = document.getElementById('more-dropdown');
-            const moreArrow = document.getElementById('more-arrow');
-
-            moreButton.addEventListener('click', () => {
-                moreDropdown.classList.toggle('hidden');
-                moreArrow.classList.toggle('rotate-180');
-            });
-        });
-    </script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const burgerMenu = document.getElementById('burger-menu');
@@ -42,6 +21,24 @@
             closeSidebar.addEventListener('click', () => {
                 sidebar.classList.add('hidden'); // Cacher le menu burger
             });
+
+            // Logic to handle the increment and decrement of the number of teams
+            const increaseButton = document.getElementById('increase-teams');
+            const decreaseButton = document.getElementById('decrease-teams');
+            const teamCountInput = document.getElementById('team-count');
+
+            // Fonction pour incrémenter
+            increaseButton.addEventListener('click', () => {
+                teamCountInput.value = parseInt(teamCountInput.value) + 1;
+            });
+
+            // Fonction pour décrémenter
+            decreaseButton.addEventListener('click', () => {
+                // On empêche la valeur de devenir inférieure à 2
+                if (parseInt(teamCountInput.value) > 2) {
+                    teamCountInput.value = parseInt(teamCountInput.value) - 1;
+                }
+            });
         });
     </script>
 </head>
@@ -49,7 +46,6 @@
 <body class="bg-gray-900 text-gray-100 font-sans">
     <!-- Navbar -->
     <header class="bg-gray-800 px-8 py-4 flex items-center justify-between">
-
         <!-- Menu Burger en haut de la page -->
         <div class="flex p-4">
             <button id="burger-menu" class="text-white">
@@ -116,6 +112,50 @@
             <li><a href="#" class="text-white">Teams</a></li>
             <li><a href="#" class="text-white">Abonnements</a></li>
         </ul>
+    </div>
+
+    <!-- Container pour la création de tournoi -->
+    <div class="flex justify-center items-center min-h-screen">
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-4/5 md:w-2/3 lg:w-1/2">
+            <h2 class="text-2xl font-semibold text-white mb-4">Création d'un tournoi</h2>
+            
+            <!-- Module Nom du Tournoi -->
+            <div class="mb-4">
+                <label for="tournament-name" class="text-white">Nom du tournoi</label>
+                <input type="text" id="tournament-name" placeholder="Nom du tournoi" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            </div>
+
+            <!-- Module Nombre d'équipes -->
+            <div class="mb-4 flex items-center">
+                <label for="team-count" class="text-white mr-4">Nombre d'équipes</label>
+                <button class="bg-gray-600 text-white px-2 py-1 rounded" id="decrease-teams">-</button>
+                <input type="number" id="team-count" value="4" class="w-12 text-center bg-gray-700 text-white rounded mx-2" readonly>
+                <button class="bg-gray-600 text-white px-2 py-1 rounded" id="increase-teams">+</button>
+            </div>
+
+            <!-- Module Date -->
+            <div class="mb-4">
+                <label for="tournament-date" class="text-white">Date du tournoi</label>
+                <input type="date" id="tournament-date" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            </div>
+
+            <!-- Module Lieu -->
+            <div class="mb-4">
+                <label for="tournament-location" class="text-white">Lieu</label>
+                <input type="text" id="tournament-location" placeholder="Lieu du tournoi" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            </div>
+
+            <!-- Module Description -->
+            <div class="mb-4">
+                <label for="tournament-description" class="text-white">Description</label>
+                <textarea id="tournament-description" placeholder="Description du tournoi" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"></textarea>
+            </div>
+
+            <!-- Bouton de Soumission -->
+            <div class="flex justify-end">
+                <button class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Créer le tournoi</button>
+            </div>
+        </div>
     </div>
 
 </body>
