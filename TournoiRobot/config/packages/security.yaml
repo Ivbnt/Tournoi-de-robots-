@@ -26,11 +26,14 @@ security:
             # https://symfony.com/doc/current/security.html#the-firewall
 
             # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
+            switch_user:
+                role: ROLE_ALLOWED_TO_SWITCH
+                parameter: _switch_user
 
-        role_hierarchy:
-            ROLE_ORGANISATEUR: [ROLE_USER]
-            ROLE_ADMIN: [ROLE_ORGANISATEUR]    
+    role_hierarchy:
+        ROLE_ALLOWED_TO_SWITCH: [ROLE_USER]
+        ROLE_ORGANISATEUR: [ROLE_ALLOWED_TO_SWITCH]
+        ROLE_ADMIN: [ROLE_ORGANISATEUR]    
 
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
