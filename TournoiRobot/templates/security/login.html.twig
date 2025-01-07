@@ -61,7 +61,11 @@
         <button type="submit" class="w-full bg-yellow-500 text-gray-900 font-bold py-3 rounded hover:bg-yellow-600">SE CONNECTER</button>
       </form>
 
-      <p class="text-center text-gray-400 mt-6">Pas encore de compte ? <a href="{{ path('app_register') }}" class="text-yellow-500 hover:underline">Inscrivez-vous</a></p>
+      {% if not app.user %}
+        <div class="text-center text-gray-400 mt-6">
+          Pas encore de compte ? <a href="{{ path('app_register') }}" class="text-yellow-500 hover:underline">Inscrivez-vous</a>
+        </div>
+      {% endif %}
     </div>
   </main>
 </body>
