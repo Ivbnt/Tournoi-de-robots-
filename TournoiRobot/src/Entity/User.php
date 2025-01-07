@@ -47,6 +47,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Team::class, mappedBy: 'creator')]
     private Collection $teamCreator;
 
+    #[ORM\Column(length: 255)]
+    private ?string $UserFirstName = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $UserLastName = null;
+
 
     public function __construct()
     {
@@ -128,31 +134,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // If you store any temporary, sensitive data on the user, clear it here
         // $this->plainPassword = null;
     }
-
-    public function getNomUser(): ?string
-    {
-        return $this->nomUser;
-    }
-
-    public function setNomUser(string $nomUser): static
-    {
-        $this->nomUser = $nomUser;
-
-        return $this;
-    }
-
-    public function getPrenomUser(): ?string
-    {
-        return $this->prenomUser;
-    }
-
-    public function setPrenomUser(string $prenomUser): static
-    {
-        $this->prenomUser = $prenomUser;
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, Team>
      */
@@ -179,6 +160,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
                 $teamCreator->setCreator(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getUserFirstName(): ?string
+    {
+        return $this->UserFirstName;
+    }
+
+    public function setUserFirstName(string $UserFirstName): static
+    {
+        $this->UserFirstName = $UserFirstName;
+
+        return $this;
+    }
+
+    public function getUserLastName(): ?string
+    {
+        return $this->UserLastName;
+    }
+
+    public function setUserLastName(string $UserLastName): static
+    {
+        $this->UserLastName = $UserLastName;
 
         return $this;
     }
