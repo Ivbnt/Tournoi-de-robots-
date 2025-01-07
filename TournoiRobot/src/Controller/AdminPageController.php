@@ -8,6 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 class AdminPageController extends AbstractController
 {
     #[Route('/adminTeams', name: 'app_adminTeams')]
@@ -39,15 +40,23 @@ class AdminPageController extends AbstractController
             'controller_name' => 'AdminPageController', 'user' => $user
 =======
 class HomeController extends AbstractController
+=======
+class AdminPageController extends AbstractController
+>>>>>>> 6d10ffa (TemplateAdminv1)
 {
     #[Route('/adminControl', name: 'app_admin')]
     public function index(): Response
     {
         $user = $this->getUser();
         //$error = $authenticationUtils->getLastAuthenticationError();
+<<<<<<< HEAD
         return $this->render('home/index.html.twig', [
             'controller_name' => 'HomeController', 'user' => $user
 >>>>>>> 5129559 (Sauvegarde1)
+=======
+        return $this->render('adminControl/admin.html.twig', [
+            'controller_name' => 'adminControl', 'user' => $user
+>>>>>>> 6d10ffa (TemplateAdminv1)
         ]);
     }
 }
