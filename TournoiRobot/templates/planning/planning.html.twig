@@ -143,10 +143,43 @@ moreArrow.classList.toggle('rotate-180');
 						</thead>
 						<tbody>
 							<tr>
-                            {% set minHour = 9 %}
-                            {% set maxHour = 17 %}
-								{% for currentHour in range(minHour, maxHour) %}
-									
+								{% for matches in schedule %}
+									<td class="border-r border-gray-700 last:border-r-0">
+										{% set currentHour = 9 %}
+										{% for match in matches %}
+											{% if match.pause is defined and match.pause %}
+												<div class="p-4 bg-gray-700 text-gray-300 italic border-b border-gray-600">
+													Pause déjeuner (12h - 14h)
+												</div>
+												{% set currentHour = 14 %}
+											{% else %}
+												{% set matchStartHour = match.start_time|date('G') %}
+												<div class="p-4 border-b border-gray-700">
+													<span class="block text-gray-400 text-sm mb-2">
+														{{ match.start_time }}
+														-
+														{{ match.end_time }}
+													</span>
+													<div class="flex items-center justify-center space-x-4">
+														<span class="text-blue-500 font-semibold">{{ match.match[0] }}</span>
+														<span class="text-gray-400 font-bold">vs</span>
+														<span class="text-green-500 font-semibold">{{ match.match[1] }}</span>
+													</div>
+												</div>
+												{% set currentHour = matchStartHour + 1 %}
+											{% endif %}
+										{% endfor %}
+
+										{# Remplir les heures restantes jusqu'à 17h #}
+										{% for hour in range(currentHour, 16) %}
+											{% if hour == 12 %}
+												<div class="p-4 bg-gray-700 text-gray-300 italic border-b border-gray-600">
+													Pause déjeuner (12h - 14h)
+												</div>
+												{% set hour = 14 %}
+											{% endif %}
+										{% endfor %}
+									</td>
 								{% endfor %}
 							</tr>
 						</tbody>

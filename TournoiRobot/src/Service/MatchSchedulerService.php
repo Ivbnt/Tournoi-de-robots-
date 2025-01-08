@@ -4,6 +4,14 @@ namespace App\Service;
 
 class MatchSchedulerService
 {
+
+    public function randomSwap($pair) {
+        if (rand(0, 1) === 1) {
+            return [$pair[1], $pair[0]];
+        }
+        return $pair;
+    }
+
     public function generateMaxPairs(array $elements): array
     {
         $pairs = [];
@@ -12,7 +20,14 @@ class MatchSchedulerService
                 $pairs[] = [$elements[$i], $elements[$j]];
             }
         }
+
+        for ($k = 0; $k < count($pairs); $k++){
+            $pairs[$k] = $this->randomSwap($pairs[$k]);
+        }
+
         return $pairs;
+
+
     }
 
     public function generateMatchSchedule(array $pairs, string $startDate, string $startTime, int $dayEnd = 17): array
