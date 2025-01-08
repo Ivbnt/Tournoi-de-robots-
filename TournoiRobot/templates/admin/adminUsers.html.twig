@@ -119,6 +119,26 @@
     })
     .catch(error => console.error('Error:', error));
 }
+
+        function modifUser(userId) {
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '{{ path('app_admin_modif_user') }}', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            const data = JSON.stringify({ userId: userId});
+
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.redirect) {
+                        window.location.href = response.redirect;
+                    }
+                }
+            };
+
+            xhr.send(data);
+            
+        }
     </script>
 </head>
 
@@ -225,6 +245,9 @@
                             </button>
                             <button  onclick="incarnerUser({{ user.id }})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
                                 Incarner
+                            </button>
+                            <button  onclick="modifUser({{ user.id }})" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+                                Modifier
                             </button>
                         </div>
                     </li>

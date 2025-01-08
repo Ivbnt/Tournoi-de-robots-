@@ -7,8 +7,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
+
 
 #[Route('/admin')]
 class AdminPanelController extends AbstractController
@@ -138,13 +140,33 @@ class AdminPanelController extends AbstractController
     }
 
 
-    #[Route('/admin-user-modif', name: 'app_adminModifUser')]
-    public function indexAdminModifUser(): Response
+    #[Route('/admin-user-modif', name: 'app_admin_modif_user', methods: ['POST'])]
+    public function indexAdminModifUser(Request $request,UserRepository $userRepository): Response
     {
-        $user = $this->getUser();
-        //$error = $authenticationUtils->getLastAuthenticationError();
+        $data = json_decode($request->getContent(), true);
+        $userId = $data['userId'];
+        $user = $userRepository->find($userId);
+
+        if (!$user) {
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+        
+        return new JsonResponse(['redirect' => $this->generateUrl('app_admin_view_user', ['id' => $user->getId()])]);
+    
+    }
+
+    #[Route('/admin-user/{id}', name: 'app_admin_view_user')]
+    public function viewUser($id, UserRepository $userRepository): Response
+    {
+        $user = $userRepository->find($id);
+
+        if (!$user) {
+            return $this->redirectToRoute('app_home');  // or show an error
+        }
+
         return $this->render('admin/adminModifUser.html.twig', [
-            'controller_name' => 'AdminPanelController', 'user' => $user
+            'user' => $user
         ]);
     }
+
 }
