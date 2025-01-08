@@ -34,8 +34,11 @@
       <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
       <nav class="flex space-x-4">
         <a href="#" class="hover:text-yellow-500 tracking-wider">EVENEMENT</a>
-        <a href="#" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+        <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
         <a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+        {% if is_granted("ROLE_ADMIN") %}
+          <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
+        {% endif %}
         <div class="relative group">
           <!-- Dropdown content -->
           <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">

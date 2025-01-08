@@ -15,7 +15,7 @@ class Team
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255,unique:true)]
     private ?string $teamName = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'teams')]

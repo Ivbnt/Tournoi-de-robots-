@@ -20,6 +20,7 @@ class TeamRegistrationController extends AbstractController
             // Rediriger les utilisateurs non connectés vers la page d'accueil
             return $this->redirectToRoute('app_home');
         }
+
         if ($request->isMethod('POST')) {
             // Vérifier que l'utilisateur connecté est bien une instance de App\Entity\User
             $creator = $this->getUser();
@@ -29,7 +30,14 @@ class TeamRegistrationController extends AbstractController
 
             // Récupérer les données du formulaire
             $teamName = $request->request->get('teamName');
-            $members = $request->request->all();
+
+            // Vérifier si une équipe avec le même nom existe déjà
+            $existingTeam = $entityManager->getRepository(Team::class)->findOneBy(['teamName' => $teamName]);
+            if ($existingTeam) {
+                // Afficher un message d'erreur et retourner à la page de création
+                $this->addFlash('error', 'A team with this name already exists. Please choose another name.');
+                return $this->redirectToRoute('app_team_registration');
+            }
 
             // Créer une nouvelle équipe
             $team = new Team();
@@ -46,8 +54,8 @@ class TeamRegistrationController extends AbstractController
             $entityManager->persist($creatorMember);
 
             // Ajouter les autres membres fournis dans le formulaire
-            foreach ($members as $key => $value) {
-                if (preg_match('/^memberEmail\d+$/', $key)) {
+            foreach ($request->request->all() as $key => $value) {
+                if (preg_match('/^memberEmail\\d+$/', $key)) {
                     $member = new Member();
                     $member->setEmail($value); // Email fourni dans le formulaire
                     $member->addTeamId($team); // Associer le membre à l'équipe
@@ -58,11 +66,13 @@ class TeamRegistrationController extends AbstractController
             // Flusher les données dans la base de données
             $entityManager->flush();
 
-            // Redirection ou affichage d'un message de succès
+            // Afficher un message de succès
+            $this->addFlash('success', 'Team created successfully!');
             return $this->redirectToRoute('app_home');
         }
 
         // Afficher le formulaire
         return $this->render('team/teamRegistration.html.twig');
     }
+
 }

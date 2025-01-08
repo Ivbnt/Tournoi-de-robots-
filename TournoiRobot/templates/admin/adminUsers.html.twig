@@ -101,8 +101,9 @@
         <div class="flex flex-grow space-x-4">
             <nav class="flex space-x-4">
                 <a href="#" class="hover:text-yellow-500 tracking-wider">EVENEMENT</a>
-                <a href="#" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
                 <a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
                 <div class="relative group">
                     <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
                         <span>MORE</span>
@@ -178,7 +179,7 @@
                             <button onclick="delUser({{ user.id }})" class="bg-green-500 text-white px-4 py-2 rounded">
                                 Delete
                             </button>
-                            <button class="bg-red-500 text-white px-4 py-2 rounded">Option 3</button>
+                            <button class="bg-red-500 text-white px-4 py-2 rounded">incarner</button>
                         </div>
                     </li>
                 {% endfor %}
