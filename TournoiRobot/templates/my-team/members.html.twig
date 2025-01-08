@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}team members{% endblock %}
+
+{% block body %}
+    <h1>team members</h1>
+    <ul>
+        {% for member in members %}
+            <li>{{ member.email }}</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

@@ -8,9 +8,12 @@ use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\User;
+
 #[Route('/admin')]
 class AdminPanelController extends AbstractController
 {
+    private $userRepository;
 
     #[Route('', name: 'app_admin_redirect')]
     public function adminRedirect(): Response
@@ -39,12 +42,16 @@ class AdminPanelController extends AbstractController
     #[Route('/list-users',name: 'app_admin_list_users')]
     public function list_users(UserRepository $userRepository): Response
     {
+        $user = $this->getUser();
+        if ($user == null) {
+            return $this->redirectToRoute('app_home');
+        } 
         return $this->render('admin/adminUsers.html.twig', [
-            'users' => $userRepository->findAll(),
+            'users' => $userRepository->findAll(),'user' => $user
         ]);
     }
 
-    #[Route('/admin/add-role', name: 'app_admin_add_role', methods: ['POST'])]
+    #[Route('/add-role', name: 'app_admin_add_role', methods: ['POST'])]
     public function addRole(Request $request, UserRepository $userRepository, EntityManagerInterface $entityManager): Response
     {
         $data = json_decode($request->getContent(), true);
@@ -79,7 +86,7 @@ class AdminPanelController extends AbstractController
     }
 
 
-    #[Route('/admin/del-user', name: 'app_admin_del_user', methods: ['POST'])]
+    #[Route('/del-user', name: 'app_admin_del_user', methods: ['POST'])]
     public function delUser(Request $request, UserRepository $userRepository, EntityManagerInterface $entityManager): Response
     {
         $data = json_decode($request->getContent(), true);
@@ -96,5 +103,22 @@ class AdminPanelController extends AbstractController
         $entityManager->flush();
     
         return $this->json(['success' => 'User deleted successfully']);
+    }
+
+    #[Route('/incarner', name:'app_admin_incarner')]
+    public function incarner(): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $user = $this->userIncarner();
+        if ($user) {
+            return $this->redirectToRoute('app_home', ['_switch_user' => $user->getEmail()]);
+        }
+        
+        return new Response('Utilisateur non trouvé', Response::HTTP_NOT_FOUND);
+    }
+
+    private function userIncarner(): ?User
+    {
+        return $this->userRepository->findOneBy(['email' => 'user@user.com']);
     }
 }

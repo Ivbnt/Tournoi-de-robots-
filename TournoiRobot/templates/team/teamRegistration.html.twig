@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Robot Cup - Team Registration{% endblock %}
+
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Cup - Team Registration</title>
+    <script>
+        function addMember() {
+            const memberContainer = document.getElementById('memberContainer');
+            const memberCount = memberContainer.children.length + 1;
+
+            const memberDiv = document.createElement('div');
+            memberDiv.classList.add('member');
+            
+            const emailLabel = document.createElement('label');
+            emailLabel.textContent = `Member ${memberCount} Email:`;
+            memberDiv.appendChild(emailLabel);
+
+            const emailInput = document.createElement('input');
+            emailInput.type = 'email';
+            emailInput.name = `memberEmail${memberCount}`;
+            emailInput.required = true;
+            memberDiv.appendChild(emailInput);
+
+            memberContainer.appendChild(memberDiv);
+        }
+
+        function removeMember() {
+            const memberContainer = document.getElementById('memberContainer');
+            const members = memberContainer.children;
+
+            // Vérifier qu'il reste des membres à supprimer
+            if (members.length > 1) { // Garde au moins le premier membre
+                memberContainer.removeChild(members[members.length - 1]);
+            } else {
+                alert('At least one member must remain.');
+            }
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>ROBOT CUP TOURNOI</h1>
+        <button><a href="{{ path('app_home') }}">MENU</a></button>
+    </header>
+
+    <main>
+        <h2>TEAM REGISTRATION</h2>
+
+        <form method="post" action="{{ path('app_team_registration') }}">
+            <div>
+                <label for="teamName">Team Name:</label>
+                <input type="text" id="teamName" name="teamName" required>
+            </div>
+            <div id="memberContainer">
+                <!-- Afficher automatiquement le créateur -->
+                <div class="member">
+                    <label for="creatorEmail">Member 1 (Creator) Email:</label>
+                    <input type="email" id="creatorEmail" name="creatorEmail" value="{{ app.user.email }}" readonly>
+                </div>
+            </div>
+            <div>
+                <button type="button" onclick="addMember()">Add Member</button>
+                <button type="button" onclick="removeMember()">Remove Member</button>
+            </div>
+            <button type="submit">Create Team</button>
+        </form>
+    </main>
+</body>
+</html>
+{% endblock %}
