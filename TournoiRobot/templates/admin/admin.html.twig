@@ -1,11 +1,3 @@
-{% extends 'base.html.twig' %}
-
-{% block body %}
-    hello {{ user.prenomUser }}
-    <form action="{{ path('app_admin_list_users') }}">
-        <button type="submit" class="btn btn-primary">utilisateurs</button>
-    </form>
-{% endblock %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,7 +26,7 @@
   <!-- Main Content -->
   <main class="flex-1 flex items-center justify-center px-4">
     <div class="w-full max-w-md bg-gray-800 p-8 rounded-lg shadow-lg">
-    <button><a href="{{ path('app_incarner') }}" >INCARNER USER</a></button>
+    <button><a href="{{ path('app_admin_incarner') }}" >INCARNER USER</a></button>
     </div>
   </main>
 </body>

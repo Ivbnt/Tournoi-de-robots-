@@ -81,7 +81,7 @@
         <!-- User actions -->
         <div class="flex space-x-4">
             {% if user %}
-            <h1 class="text-gray-100">Bienvenue {{ user.prenomUser }}</h1>
+            <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
             <a href="{{ path('app_logout') }}">
                 <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
                     Déconnexion

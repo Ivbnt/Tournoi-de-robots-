@@ -127,7 +127,17 @@ class AdminPanelController extends AbstractController
     {
         $user = $this->getUser();
         //$error = $authenticationUtils->getLastAuthenticationError();
-        return $this->render('home/admin/adminTeams.html.twig', [
+        return $this->render('admin/adminTeams.html.twig', [
+            'controller_name' => 'AdminPanelController', 'user' => $user
+        ]);
+    }
+
+    #[Route('/gestion-tournament', name: 'app_adminTournament')]
+    public function indexAdminTournament(): Response
+    {
+        $user = $this->getUser();
+        //$error = $authenticationUtils->getLastAuthenticationError();
+        return $this->render('admin/adminTournament.html.twig', [
             'controller_name' => 'AdminPanelController', 'user' => $user
         ]);
     }
