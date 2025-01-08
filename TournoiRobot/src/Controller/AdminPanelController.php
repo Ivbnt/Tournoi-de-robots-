@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
 
 
+
 #[Route('/admin')]
 class AdminPanelController extends AbstractController
 {
