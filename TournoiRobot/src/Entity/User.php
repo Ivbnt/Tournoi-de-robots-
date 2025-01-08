@@ -3,8 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -35,47 +33,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
-    /**
-     * @var Collection<int, Team>
-     */
-    #[ORM\OneToMany(targetEntity: Team::class, mappedBy: 'creator')]
-    private Collection $teamCreator;
+    #[ORM\Column(length: 255)]
+    private ?string $nomUser = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $userFirstName = null;
+    private ?string $prenomUser = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $userLastName = null;
-
-        // $this->teams = new ArrayCollection(); // Removed undefined property
-    public function __construct()
-    {
-        $this->teamCreator = new ArrayCollection();
-    }
-
-    public function getUserFirstName(): ?string
-    {
-        return $this->userFirstName;
-    }
-
-    public function setUserFirstName(string $userFirstName): static
-    {
-        $this->userFirstName = $userFirstName;
-
-        return $this;
-    }
-
-    public function getUserLastName(): ?string
-    {
-        return $this->userLastName;
-    }
-
-    public function setUserLastName(string $userLastName): static
-    {
-        $this->userLastName = $userLastName;
-
-        return $this;
-    }
     public function getId(): ?int
     {
         return $this->id;
@@ -150,24 +113,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // If you store any temporary, sensitive data on the user, clear it here
         // $this->plainPassword = null;
     }
-    /**
-     * @return Collection<int, Team>
-     */
-    public function getTeamCreator(): Collection
+
+    public function getNomUser(): ?string
     {
-        return $this->teamCreator;
+        return $this->nomUser;
     }
 
-    public function removeTeamCreator(Team $teamCreator): static
+    public function setNomUser(string $nomUser): static
     {
-        if ($this->teamCreator->removeElement($teamCreator)) {
-            // set the owning side to null (unless already changed)
-            if ($teamCreator->getCreator() === $this) {
-                $teamCreator->setCreator(null);
-            }
-        }
+        $this->nomUser = $nomUser;
 
         return $this;
     }
 
+    public function getPrenomUser(): ?string
+    {
+        return $this->prenomUser;
+    }
+
+    public function setPrenomUser(string $prenomUser): static
+    {
+        $this->prenomUser = $prenomUser;
+
+        return $this;
+    }
 }
