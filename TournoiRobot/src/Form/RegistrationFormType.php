@@ -43,8 +43,8 @@ class RegistrationFormType extends AbstractType
                     ]),
                 ],
             ])
-            ->add('nomUser')
-            ->add('prenomUser')
+            ->add('userLastName')
+            ->add('userFirstName')
         ;
     }
 
