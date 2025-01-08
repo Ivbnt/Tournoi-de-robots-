@@ -52,12 +52,13 @@
         <!-- Navbar avec les onglets -->
         <div class="flex flex-grow space-x-4">
             <nav class="flex space-x-4">
-                <a href="#" class="hover:text-yellow-500 tracking-wider">EVENEMENT</a>
-                <a href="#" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
+                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
                 <a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
                 <div class="relative group">
                     <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
-                        <span>MORE</span>
+                       <!-- <span>MORE</span> 
                         <svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg"
                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
@@ -68,32 +69,39 @@
                         <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
                         <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
                     </div>
-                </div>
+                </div> -->
             </nav>
         </div>
 
         <!-- User actions -->
-        <div class="flex space-x-4">
-            {% if user %}
-            <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
-            <a href="{{ path('app_logout') }}">
-                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                    Déconnexion
-                </button>
-            </a>
-            {% else %}
-            <a href="{{ path('app_login') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Connexion
-                </button>
-            </a>
-            <a href="{{ path('app_register') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Inscription
-                </button>
-            </a>
-            {% endif %}
-        </div>
+        <div class="flex space-x-4 flex items-center justify-center">
+      {% if is_granted('IS_IMPERSONATOR') %}
+        <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+        <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
+          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+            Revenir au menu admin
+          </button>
+        </a>
+      {% elseif user %}
+        <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+        <a href="{{ path('app_logout') }}">
+          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+            Déconnexion
+          </button>
+        </a>
+      {% else %}
+        <a href="{{ path('app_login') }}">
+          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Connexion
+          </button>
+        </a>
+        <a href="{{ path('app_register') }}">
+          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Inscription
+          </button>
+        </a>
+      {% endif %}
+    </div>
     </header>
 
     <!-- Sidebar (Menu Latéral) -->

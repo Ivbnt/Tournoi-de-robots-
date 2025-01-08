@@ -136,4 +136,15 @@ class AdminPanelController extends AbstractController
             'controller_name' => 'AdminPanelController', 'user' => $user
         ]);
     }
+
+
+    #[Route('/admin-user-modif', name: 'app_adminModifUser')]
+    public function indexAdminModifUser(): Response
+    {
+        $user = $this->getUser();
+        //$error = $authenticationUtils->getLastAuthenticationError();
+        return $this->render('admin/adminModifUser.html.twig', [
+            'controller_name' => 'AdminPanelController', 'user' => $user
+        ]);
+    }
 }

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Robot Cup - Accueil</title>
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+			document.addEventListener('DOMContentLoaded', () => {
+const toggleSection = document.getElementById('toggle-section');
+const planningList = document.getElementById('planning-list');
+const arrowIcon = document.getElementById('arrow-icon');
+const mainContent = document.getElementById('main-content');
+const planningOverlay = document.getElementById('planning-overlay');
+const closeButton = document.getElementById('close-planning');
+
+toggleSection.addEventListener('click', () => {
+planningOverlay.classList.remove('hidden');
+planningOverlay.classList.add('flex');
+document.body.style.overflow = 'hidden';
+});
+
+closeButton.addEventListener('click', (e) => {
+e.stopPropagation();
+planningOverlay.classList.add('hidden');
+planningOverlay.classList.remove('flex');
+document.body.style.overflow = 'auto';
+});
+
+const moreButton = document.getElementById('more-button');
+const moreDropdown = document.getElementById('more-dropdown');
+const moreArrow = document.getElementById('more-arrow');
+
+moreButton.addEventListener('click', () => {
+moreDropdown.classList.toggle('hidden');
+moreArrow.classList.toggle('rotate-180');
+});
+});
+		</script>
+	</head>
+	<body class="bg-gray-900 text-gray-100 font-sans">
+
+		<header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
+			<div class="flex items-center">
+				<div class="text-yellow-500 font-bold text-xl mr-8">M</div>
+				<nav class="flex space-x-4">
+					<a href="#" class="hover:text-yellow-500 tracking-wider">EVENEMENT</a>
+					<a href="#" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+					<a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+					<div
+						class="relative group">
+						<!-- Dropdown content -->
+						<div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
+							<span>MORE</span>
+							<svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+							</svg>
+						</div>
+						<div id="more-dropdown" class="hidden absolute bg-gray-700 text-gray-100 rounded shadow-lg mt-2 py-2 right-0">
+							<a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 1</a>
+							<a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
+							<a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
+						</div>
+					</div>
+				</nav>
+			</div>
+
+			<!-- User actions -->
+			<div class="flex space-x-4">
+				{% if is_granted('IS_IMPERSONATOR') %}
+					<h1 class="text-gray-100">Bienvenue
+						{{ user.userFirstName }}</h1>
+					<a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
+						<button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+							Revenir au menu admin
+						</button>
+					</a>
+				{% elseif user %}
+					<h1 class="text-gray-100">Bienvenue
+						{{ user.userFirstName }}</h1>
+					<a href="{{ path('app_logout') }}">
+						<button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+							Déconnexion
+						</button>
+					</a>
+				{% else %}
+					<a href="{{ path('app_login') }}">
+						<button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+							Connexion
+						</button>
+					</a>
+					<a href="{{ path('app_register') }}">
+						<button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+							Inscription
+						</button>
+					</a>
+				{% endif %}
+			</div>
+		</header>
+
+		<!-- Main Content -->
+		<main id="main-content" class="p-8">
+			<section class="text-center mb-8">
+				<h1 class="text-4xl font-bold mb-2">ROBOT CUP TOURNOI</h1>
+				<p class="text-gray-400">Les robots ils font du foot et ils tapent la balle et but et c'est marrant les robots foot.</p>
+			</section>
+
+			<section id="toggle-section" class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-4xl mx-auto cursor-pointer hover:bg-gray-700">
+				<div class="flex justify-between items-center">
+					<div class="flex items-center space-x-2">
+						<span class="text-lg font-semibold">Tournoi des IUT</span>
+						<span class="text-gray-400">15 rue Naudet Gradignan (33)</span>
+						<span class="text-gray-400">12 équipes</span>
+					</div>
+					<svg id="arrow-icon" class="w-5 h-5 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+					</svg>
+				</div>
+			</section>
+		</main>
+
+		<!-- Planning Overlay (Plein écran) -->
+		<div id="planning-overlay" class="hidden fixed inset-0 bg-gray-900 z-50 overflow-auto">
+			<div class="w-full min-h-full p-4">
+				<div class="flex justify-end mb-4">
+					<button id="close-planning" class="bg-gray-700 p-2 rounded-full hover:bg-gray-600 transition-colors">
+						<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+						</svg>
+					</button>
+				</div>
+
+				<div class="bg-gray-800 rounded-lg shadow-lg max-w-7xl mx-auto overflow-x-auto">
+					<table class="w-full min-w-full">
+						<thead>
+							<tr>
+								{% for date in schedule|keys %}
+									<th class="bg-gray-700 text-gray-100 p-4 font-semibold border-b border-gray-600">
+										{{ date|date('d/m/Y') }}
+									</th>
+								{% endfor %}
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								{% for matches in schedule %}
+									<td class="border-r border-gray-700 last:border-r-0">
+										{% set currentHour = 9 %}
+										{% for match in matches %}
+											{% if match.pause is defined and match.pause %}
+												<div class="p-4 bg-gray-700 text-gray-300 italic border-b border-gray-600">
+													Pause déjeuner (12h - 14h)
+												</div>
+												{% set currentHour = 14 %}
+											{% else %}
+												{% set matchStartHour = match.start_time|date('G') %}
+												<div class="p-4 border-b border-gray-700">
+													<span class="block text-gray-400 text-sm mb-2">
+														{{ match.start_time }}
+														-
+														{{ match.end_time }}
+													</span>
+													<div class="flex items-center justify-center space-x-4">
+														<span class="text-blue-500 font-semibold">{{ match.match[0] }}</span>
+														<span class="text-gray-400 font-bold">vs</span>
+														<span class="text-green-500 font-semibold">{{ match.match[1] }}</span>
+													</div>
+												</div>
+												{% set currentHour = matchStartHour + 1 %}
+											{% endif %}
+										{% endfor %}
+
+										{# Remplir les heures restantes jusqu'à 17h #}
+										{% for hour in range(currentHour, 16) %}
+											{% if hour == 12 %}
+												<div class="p-4 bg-gray-700 text-gray-300 italic border-b border-gray-600">
+													Pause déjeuner (12h - 14h)
+												</div>
+												{% set hour = 14 %}
+											{% endif %}
+										{% endfor %}
+									</td>
+								{% endfor %}
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>
