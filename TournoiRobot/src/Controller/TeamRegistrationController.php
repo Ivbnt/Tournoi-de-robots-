@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Team;
 use App\Entity\Member;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,35 +16,41 @@ class TeamRegistrationController extends AbstractController
     #[Route("/teamRegistration", name: "app_team_registration", methods: ["GET", "POST"])]
     public function register(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if (!$this->getUser()) {
+            // Rediriger les utilisateurs non connectés vers la page d'accueil
+            return $this->redirectToRoute('app_home');
+        }
         if ($request->isMethod('POST')) {
+            // Vérifier que l'utilisateur connecté est bien une instance de App\Entity\User
+            $creator = $this->getUser();
+            if (!$creator instanceof User) {
+                throw new \LogicException('L\'utilisateur connecté n\'est pas valide ou non authentifié.');
+            }
+
             // Récupérer les données du formulaire
             $teamName = $request->request->get('teamName');
             $members = $request->request->all();
 
-            // Récupérer l'utilisateur connecté
-            $creator = $this->getUser();
-            if (!$creator) {
-                throw $this->createAccessDeniedException("Vous devez être connecté pour créer une équipe.");
-            }
-
             // Créer une nouvelle équipe
             $team = new Team();
             $team->setTeamName($teamName);
-            $team->setCreator($creator); // Associer le créateur à l'équipe, mais ne pas le mettre dans la table Member
+            $team->setCreator($creator);
 
             // Sauvegarder l'équipe dans la base de données
             $entityManager->persist($team);
 
-            // Ajouter les membres fournis dans le formulaire
+            // Ajouter le créateur en tant que membre de l'équipe
+            $creatorMember = new Member();
+            $creatorMember->setEmail($creator->getEmail()); // Utiliser l'email de l'utilisateur connecté
+            $creatorMember->addTeamId($team); // Associer le membre à l'équipe
+            $entityManager->persist($creatorMember);
+
+            // Ajouter les autres membres fournis dans le formulaire
             foreach ($members as $key => $value) {
-                if (preg_match('/^memberName\d+$/', $key)) {
-                    $memberNumber = preg_replace('/\D/', '', $key); // Récupérer le numéro du membre
-                    $emailKey = "memberEmail" . $memberNumber;
-
+                if (preg_match('/^memberEmail\d+$/', $key)) {
                     $member = new Member();
-                    $member->setEmail($members[$emailKey]); // Email fourni dans le formulaire
+                    $member->setEmail($value); // Email fourni dans le formulaire
                     $member->addTeamId($team); // Associer le membre à l'équipe
-
                     $entityManager->persist($member);
                 }
             }
