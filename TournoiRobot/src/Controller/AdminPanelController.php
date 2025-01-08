@@ -39,7 +39,7 @@ class AdminPanelController extends AbstractController
     #[Route('/list-users',name: 'app_admin_list_users')]
     public function list_users(UserRepository $userRepository): Response
     {
-        return $this->render('admin/users.html.twig', [
+        return $this->render('admin/adminUsers.html.twig', [
             'users' => $userRepository->findAll(),
         ]);
     }
