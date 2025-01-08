@@ -24,10 +24,13 @@ class Member
     #[ORM\ManyToMany(targetEntity: Team::class)]
     private Collection $teamId;
 
+    #[ORM\ManyToMany(targetEntity: Team::class, mappedBy: 'members')]
+    private Collection $teams;
 
     public function __construct()
     {
         $this->teamId = new ArrayCollection();
+        $this->teams = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -69,5 +72,10 @@ class Member
         $this->teamId->removeElement($teamId);
 
         return $this;
+    }
+    
+    public function getTeams(): Collection
+    {
+        return $this->teams;
     }
 }
