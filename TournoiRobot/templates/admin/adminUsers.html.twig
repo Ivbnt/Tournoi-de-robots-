@@ -82,6 +82,43 @@
                 xhr.send(data);
             }
         }
+
+        function incarnerUser(userId) {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '{{ path('app_admin_incarner') }}', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        alert("Vous incarnez maintenant l'utilisateur !");
+                        window.location.href = '{{ path('app_home') }}';
+                    } else {
+                        const response = JSON.parse(xhr.responseText);
+                        alert("Erreur : " + (response.error || "Une erreur est survenue."));
+                    }
+                }
+            };
+            const data = JSON.stringify({ userId: userId });
+            xhr.send(data);
+        }
+
+        function incarnerUser(userId) {
+    fetch('{{ path('app_admin_incarner') }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            userId: userId
+        })
+    })
+    .then(response => {
+        if (response.redirected) {
+            window.location.href = response.url;
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
     </script>
 </head>
 
@@ -186,7 +223,9 @@
                             <button onclick="delUser({{ user.id }})" class="bg-green-500 text-white px-4 py-2 rounded">
                                 Delete
                             </button>
-                            <button class="bg-red-500 text-white px-4 py-2 rounded">incarner</button>
+                            <button  onclick="incarnerUser({{ user.id }})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                                Incarner
+                            </button>
                         </div>
                     </li>
                 {% endfor %}
