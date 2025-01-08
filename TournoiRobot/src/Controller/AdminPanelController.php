@@ -159,14 +159,45 @@ class AdminPanelController extends AbstractController
     public function viewUser($id, UserRepository $userRepository): Response
     {
         $user = $userRepository->find($id);
+        $admin = $this->getUser();
 
         if (!$user) {
             return $this->redirectToRoute('app_home');  // or show an error
         }
 
         return $this->render('admin/adminModifUser.html.twig', [
-            'user' => $user
+            'user' => $user,'admin' => $admin
         ]);
+    }
+
+    #[Route('/admin-update-user', name: 'app_admin_update_user', methods: ['POST'])]
+    public function adminUpdateUser(Request $request,UserRepository $userRepository, EntityManagerInterface $entityManager): Response
+    {
+        $data = json_decode($request->getContent(), true);
+        $userId = $data['userId'];
+        $userFirstName = $data['userFirstName'];
+        $userLastName = $data['userLastName'];
+        $userEmail = $data['userEmail'];
+        if ($userId == null || $userFirstName == null || $userLastName == null || $userEmail == null ) {
+            return new JsonResponse(['error' => 'Missing data'], 403);
+        }
+
+
+        $user = $userRepository->find($userId);
+
+        if (!$user) {
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+        
+        $user->setUserFirstName($userFirstName);
+        $user->setUserLastName($userLastName);
+        $user->setEmail($userEmail);
+
+        $entityManager->persist($user);
+        $entityManager->flush();
+    
+
+        return new JsonResponse(['success' => true]);
     }
 
 }
