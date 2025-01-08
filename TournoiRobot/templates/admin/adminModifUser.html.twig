@@ -95,19 +95,19 @@
                     value="{{user.Email}}">
             </div>
 
-                    <!-- Boutons -->
-                    <div class="flex justify-between">
-                        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700">
-                            Sauvegarder les modifications
-                        </button>
-                        <button type="reset" class="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700">
-                            Annuler
-                        </button>
-                    </div>
-                </form>
+            <!-- Boutons -->
+            <div class="flex justify-between">
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                    Sauvegarder les modifications
+                </button>
+                <a href="{{ path('app_admin_list_users') }}"><button type="button" class="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700" >
+                    Annuler
+                </button></a>
             </div>
-        </div>
+        </form>
     </div>
+</div>
+
 </body>
 
 </html>
