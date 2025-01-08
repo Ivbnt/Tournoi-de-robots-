@@ -19,7 +19,7 @@ class PlanningController extends AbstractController
     #[Route('/planning', name: 'app_match_schedule')]
     public function index(): Response
     {
-        $teams = ['LEGRO', 'P.Diddy Lovers', 'MAERI', 'Kanye Best', 'MegaByte', 'Tech-ila', 'Gru Min G'];
+        $teams = ['Equipe1', 'Equipe2', 'Equipe3', 'Equipe4'];
         $user = $this->getUser();
 
         $pairs = $this->schedulerService->generateMaxPairs($teams);
