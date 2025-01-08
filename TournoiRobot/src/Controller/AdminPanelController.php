@@ -141,4 +141,14 @@ class AdminPanelController extends AbstractController
             'controller_name' => 'AdminPanelController', 'user' => $user
         ]);
     }
+
+    #[Route('/admin-index', name: 'app_adminIndex')]
+    public function indexAdmin(): Response
+    {
+        $user = $this->getUser();
+        //$error = $authenticationUtils->getLastAuthenticationError();
+        return $this->render('admin/adminIndex.html.twig', [
+            'controller_name' => 'AdminPanelController', 'user' => $user
+        ]);
+    }
 }
