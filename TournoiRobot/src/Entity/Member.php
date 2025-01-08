@@ -18,12 +18,6 @@ class Member
     #[ORM\Column(length: 255)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $memberName = null;
-
-    #[ORM\Column]
-    private ?bool $isUser = null;
-
     /**
      * @var Collection<int, Team>
      */
@@ -49,30 +43,6 @@ class Member
     public function setEmail(string $email): static
     {
         $this->email = $email;
-
-        return $this;
-    }
-
-    public function getMemberName(): ?string
-    {
-        return $this->memberName;
-    }
-
-    public function setMemberName(string $memberName): static
-    {
-        $this->memberName = $memberName;
-
-        return $this;
-    }
-
-    public function isUser(): ?bool
-    {
-        return $this->isUser;
-    }
-
-    public function setUser(bool $isUser): static
-    {
-        $this->isUser = $isUser;
 
         return $this;
     }

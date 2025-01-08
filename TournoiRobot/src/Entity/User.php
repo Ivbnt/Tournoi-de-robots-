@@ -47,13 +47,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255)]
     private ?string $userLastName = null;
 
-
+        // $this->teams = new ArrayCollection(); // Removed undefined property
     public function __construct()
     {
-        $this->teams = new ArrayCollection();
         $this->teamCreator = new ArrayCollection();
     }
 
+    public function getUserFirstName(): ?string
+    {
+        return $this->userFirstName;
+    }
+
+    public function setUserFirstName(string $userFirstName): static
+    {
+        $this->userFirstName = $userFirstName;
+
+        return $this;
+    }
+
+    public function getUserLastName(): ?string
+    {
+        return $this->userLastName;
+    }
+
+    public function setUserLastName(string $userLastName): static
+    {
+        $this->userLastName = $userLastName;
+
+        return $this;
+    }
     public function getId(): ?int
     {
         return $this->id;
@@ -136,16 +158,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->teamCreator;
     }
 
-    public function addTeamCreator(Team $teamCreator): static
-    {
-        if (!$this->teamCreator->contains($teamCreator)) {
-            $this->teamCreator->add($teamCreator);
-            $teamCreator->setCreator($this);
-        }
-
-        return $this;
-    }
-
     public function removeTeamCreator(Team $teamCreator): static
     {
         if ($this->teamCreator->removeElement($teamCreator)) {
@@ -154,30 +166,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
                 $teamCreator->setCreator(null);
             }
         }
-
-        return $this;
-    }
-
-    public function getUserFirstName(): ?string
-    {
-        return $this->userFirstName;
-    }
-
-    public function setUserFirstName(string $userFirstName): static
-    {
-        $this->userFirstName = $userFirstName;
-
-        return $this;
-    }
-
-    public function getUserLastName(): ?string
-    {
-        return $this->userLastName;
-    }
-
-    public function setUserLastName(string $userLastName): static
-    {
-        $this->userLastName = $userLastName;
 
         return $this;
     }

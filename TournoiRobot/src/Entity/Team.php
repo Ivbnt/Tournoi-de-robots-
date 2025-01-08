@@ -3,8 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\TeamRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TeamRepository::class)]
@@ -18,17 +16,9 @@ class Team
     #[ORM\Column(length: 255)]
     private ?string $teamName = null;
 
-    #[ORM\ManyToOne(inversedBy: 'teamCreator')]
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'teams')]
+    #[ORM\JoinColumn(nullable: false)] // Une équipe doit avoir un créateur
     private ?User $creator = null;
-
-
-
-
-    public function __construct()
-    {
-        $this->creator = new ArrayCollection();
-        $this->teamMembers = new ArrayCollection();
-    }
 
     public function getId(): ?int
     {
@@ -58,5 +48,4 @@ class Team
 
         return $this;
     }
-
 }
