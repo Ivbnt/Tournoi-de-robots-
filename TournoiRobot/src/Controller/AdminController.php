@@ -17,7 +17,6 @@ class AdminController extends AbstractController
         $this->userRepository = $userRepository;
     }
 
-<<<<<<< HEAD
     #[Route('/admin', name: 'app_admin')]
     public function index(): Response
     {
@@ -26,8 +25,6 @@ class AdminController extends AbstractController
             'controller_name' => 'AdminController',
         ]);
     }
-=======
->>>>>>> team
 
     #[Route('/admin/incarner', name:'app_incarner')]
     public function incarner(): Response
