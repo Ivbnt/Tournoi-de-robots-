@@ -13,6 +13,7 @@ class AdminPageController extends AbstractController
 {
     #[Route('/adminTeams', name: 'app_adminTeams')]
     public function indexTeams(): Response
+<<<<<<< HEAD
     {
         $user = $this->getUser();
         //$error = $authenticationUtils->getLastAuthenticationError();
@@ -57,6 +58,33 @@ class AdminPageController extends AbstractController
         return $this->render('adminControl/admin.html.twig', [
             'controller_name' => 'adminControl', 'user' => $user
 >>>>>>> 6d10ffa (TemplateAdminv1)
+=======
+    {
+        $user = $this->getUser();
+        //$error = $authenticationUtils->getLastAuthenticationError();
+        return $this->render('adminControl/adminTeams/adminTeams.html.twig', [
+            'controller_name' => 'AdminPageController', 'user' => $user
+        ]);
+    }
+
+    #[Route('/adminTournament', name: 'app_adminTournament')]
+    public function indexTournament(): Response
+    {
+        $user = $this->getUser();
+        //$error = $authenticationUtils->getLastAuthenticationError();
+        return $this->render('adminControl/adminTournament/adminTournament.html.twig', [
+            'controller_name' => 'AdminPageController', 'user' => $user
+        ]);
+    }
+
+    #[Route('/adminUsers', name: 'app_adminUsers')]
+    public function indexUsers(): Response
+    {
+        $user = $this->getUser();
+        //$error = $authenticationUtils->getLastAuthenticationError();
+        return $this->render('adminControl/adminUsers/adminUsers.html.twig', [
+            'controller_name' => 'AdminPageController', 'user' => $user
+>>>>>>> d40fdf9 (Ajout-routes-admin)
         ]);
     }
 }
