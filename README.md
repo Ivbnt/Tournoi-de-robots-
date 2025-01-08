@@ -1,5 +1,21 @@
 # README
 
+## Guide de déploiement
+
+1. Configuration des dépendances 
+
+se placer dans le dossier TournoiRobots/ et exécuter le script de setup depuis celui ci: 
+
+`$ ./setup.sh`
+
+Attendre le message suivant 
+
+![webpack](media/webpack.png)
+
+quitter le programme (Ctrl-C) 
+
+Il est désormais possible de lancer le serveur via `$ symfony serve`
+
 ## Convention de code
 
 ### Organisation des fichiers en arborescence du projet
