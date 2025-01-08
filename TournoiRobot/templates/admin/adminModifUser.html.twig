@@ -146,14 +146,14 @@
         <!-- User actions -->
         <div class="flex space-x-4 items-center justify-center">
             {% if is_granted('IS_IMPERSONATOR') %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ admin.userFirstName }}</h1>
                 <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
                 <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
                     Revenir au menu admin
                 </button>
                 </a>
             {% elseif user %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ admin.userFirstName }}</h1>
                 <a href="{{ path('app_logout') }}">
                 <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
                     Déconnexion
@@ -192,7 +192,7 @@
                 <h2 class="text-2xl font-semibold text-yellow-500 mb-6">Modifier les informations de l'utilisateur</h2>
 
         <!-- Formulaire de modification -->
-        <form id="update-user-form" action="/update-user" method="POST" class="space-y-6">
+        <form id="update-user-form" class="space-y-6">
             <!-- Nom -->
             <div>
                 <label for="name" class="block text-sm font-medium text-gray-100">Nom</label>
