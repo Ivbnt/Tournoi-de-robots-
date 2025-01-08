@@ -12,24 +12,52 @@
             function addMember() {
                 const memberContainer = document.getElementById('memberContainer');
                 const memberCount = memberContainer.children.length + 1;
-
+            
                 const memberDiv = document.createElement('div');
                 memberDiv.classList.add('mb-4');
-
+            
+                // First Name
+                const firstNameLabel = document.createElement('label');
+                firstNameLabel.textContent = `Member ${memberCount} First Name:`;
+                firstNameLabel.classList.add('text-white', 'block');
+                memberDiv.appendChild(firstNameLabel);
+            
+                const firstNameInput = document.createElement('input');
+                firstNameInput.type = 'text';
+                firstNameInput.name = `memberFirstName${memberCount}`;
+                firstNameInput.classList.add('w-full', 'p-2', 'bg-gray-700', 'text-white', 'rounded-md', 'border-2', 'border-blue-500', 'focus:outline-none', 'shadow-md');
+                firstNameInput.required = true;
+                memberDiv.appendChild(firstNameInput);
+            
+                // Last Name
+                const lastNameLabel = document.createElement('label');
+                lastNameLabel.textContent = `Member ${memberCount} Last Name:`;
+                lastNameLabel.classList.add('text-white', 'block');
+                memberDiv.appendChild(lastNameLabel);
+            
+                const lastNameInput = document.createElement('input');
+                lastNameInput.type = 'text';
+                lastNameInput.name = `memberLastName${memberCount}`;
+                lastNameInput.classList.add('w-full', 'p-2', 'bg-gray-700', 'text-white', 'rounded-md', 'border-2', 'border-blue-500', 'focus:outline-none', 'shadow-md');
+                lastNameInput.required = true;
+                memberDiv.appendChild(lastNameInput);
+            
+                // Email
                 const emailLabel = document.createElement('label');
                 emailLabel.textContent = `Member ${memberCount} Email:`;
                 emailLabel.classList.add('text-white', 'block');
                 memberDiv.appendChild(emailLabel);
-
+            
                 const emailInput = document.createElement('input');
                 emailInput.type = 'email';
                 emailInput.name = `memberEmail${memberCount}`;
-                emailInput.classList.add('w-full', 'p-2', 'bg-gray-700', 'text-white', 'rounded-md', 'border-2', 'border-blue-500', 'focus:outline-none', 'shadow-md' );
+                emailInput.classList.add('w-full', 'p-2', 'bg-gray-700', 'text-white', 'rounded-md', 'border-2', 'border-blue-500', 'focus:outline-none', 'shadow-md');
                 emailInput.required = true;
                 memberDiv.appendChild(emailInput);
-
+            
                 memberContainer.appendChild(memberDiv);
             }
+            
 
             function removeMember() {
                 const memberContainer = document.getElementById('memberContainer');
@@ -135,6 +163,10 @@
                         <div class="mb-4">
                             <label for="creatorEmail" class="text-white">Member 1 (Creator) Email:</label>
                             <input type="email" id="creatorEmail" name="creatorEmail" value="{{ app.user.email }}" class="w-full p-2 bg-gray-700 text-white rounded-md border-2 border-blue-500 focus:outline-none  shadow-md" readonly>
+                            <label for="creatorEmail" class="text-white">Member 1 (Creator) NOM:</label>
+                            <input type="email" id="creatorEmail" name="creatorEmail" value="{{ app.user.userLastName }}" class="w-full p-2 bg-gray-700 text-white rounded-md border-2 border-blue-500 focus:outline-none  shadow-md" readonly>
+                            <label for="creatorEmail" class="text-white">Member 1 (Creator) PRENOM:</label>
+                            <input type="email" id="creatorEmail" name="creatorEmail" value="{{ app.user.userFirstName }}" class="w-full p-2 bg-gray-700 text-white rounded-md border-2 border-blue-500 focus:outline-none  shadow-md" readonly>
                         </div>
                     </div>
 

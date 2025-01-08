@@ -17,22 +17,13 @@ class TeamRegistrationController extends AbstractController
     public function register(Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
-
+        if (!$user instanceof User) {
+            throw new \LogicException('L\'utilisateur connecté n\'est pas une instance valide.');
+        }
+        
         if (!$this->getUser()) {
             // Rediriger les utilisateurs non connectés vers la page d'accueil
             return $this->redirectToRoute('app_home');
-        }
-
-        // Vérifier le nombre d'équipes existantes pour cet utilisateur
-        $userTeams = $entityManager->getRepository(Team::class)->findBy(['creator' => $user]);
-
-        // Si l'utilisateur a déjà 3 équipes, ne lui permettez pas de créer une nouvelle équipe
-        if (count($userTeams) >= 3) {
-            $this->addFlash('error', 'You cannot create more than 3 teams.');
-            return $this->render('team/teamRegistration.html.twig', [
-                'existingTeam' => null, // Pas d'équipe existante à afficher
-                'maxTeamsReached' => true, // Indiquer que l'utilisateur a atteint la limite
-            ]);
         }
 
          // Vérifier si l'utilisateur a déjà une équipe
@@ -78,18 +69,41 @@ class TeamRegistrationController extends AbstractController
             // Ajouter le créateur en tant que membre de l'équipe
             $creatorMember = new Member();
             $creatorMember->setEmail($creator->getEmail()); // Utiliser l'email de l'utilisateur connecté
+            $creatorMember->setMemberFirstName($creator->getUserFirstName()); // Utiliser l'email de l'utilisateur connecté
+            $creatorMember->setMemberLastName($creator->getUserLastName()); // Utiliser l'email de l'utilisateur connecté
             $creatorMember->addTeamId($team); // Associer le membre à l'équipe
             $entityManager->persist($creatorMember);
 
             // Ajouter les autres membres fournis dans le formulaire
             foreach ($request->request->all() as $key => $value) {
                 if (preg_match('/^memberEmail\\d+$/', $key)) {
+                    $index = preg_replace('/[^0-9]/', '', $key);
+            
+                    // Récupérer les prénoms et noms associés
+                    $firstNameKey = "memberFirstName{$index}";
+                    $lastNameKey = "memberLastName{$index}";
+            
+                    $firstName = $request->request->get($firstNameKey);
+                    $lastName = $request->request->get($lastNameKey);
+            
+                    // Validation stricte : Vérifiez que tous les champs sont remplis
+                    if (empty($firstName) || empty($lastName) || empty($value)) {
+                        $this->addFlash('error', "Member {$index} must have a first name, last name, and email.");
+                        return $this->redirectToRoute('app_team_registration');
+                    }
+            
+                    // Créer un membre uniquement si toutes les données sont valides
                     $member = new Member();
-                    $member->setEmail($value); // Email fourni dans le formulaire
-                    $member->addTeamId($team); // Associer le membre à l'équipe
+                    $member->setEmail($value);
+                    $member->setMemberFirstName($firstName);
+                    $member->setMemberLastName($lastName);
+                    $member->addTeamId($team);
+            
                     $entityManager->persist($member);
                 }
             }
+            
+            
 
             // Flusher les données dans la base de données
             $entityManager->flush();
