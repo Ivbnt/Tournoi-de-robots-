@@ -91,7 +91,7 @@
                 if (xhr.readyState === 4) {
                     if (xhr.status === 200) {
                         alert("Vous incarnez maintenant l'utilisateur !");
-                        window.location.href = '{{ path('app_home') }}'; // Redirection si nécessaire
+                        window.location.href = '{{ path('app_home') }}';
                     } else {
                         const response = JSON.parse(xhr.responseText);
                         alert("Erreur : " + (response.error || "Une erreur est survenue."));
