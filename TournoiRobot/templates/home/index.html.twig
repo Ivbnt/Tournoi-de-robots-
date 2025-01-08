@@ -1,153 +1,111 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Robot Cup - Team Registration{% endblock %}
-
-{% block body %}
 <!DOCTYPE html>
-<html lang="fr">
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Robot Cup - Team Registration</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Fonction pour ajouter un membre
-            function addMember() {
-                const memberContainer = document.getElementById('memberContainer');
-                const memberCount = memberContainer.children.length + 1;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robot Cup - Accueil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toggleSection = document.getElementById('toggle-section');
+      const planningList = document.getElementById('planning-list');
+      const arrowIcon = document.getElementById('arrow-icon');
 
-                const memberDiv = document.createElement('div');
-                memberDiv.classList.add('mb-4');
+      toggleSection.addEventListener('click', () => {
+        planningList.classList.toggle('hidden');
+        arrowIcon.classList.toggle('rotate-90');
+      });
 
-                const emailLabel = document.createElement('label');
-                emailLabel.textContent = `Member ${memberCount} Email:`;
-                emailLabel.classList.add('text-white', 'block');
-                memberDiv.appendChild(emailLabel);
+      const moreButton = document.getElementById('more-button');
+      const moreDropdown = document.getElementById('more-dropdown');
+      const moreArrow = document.getElementById('more-arrow');
 
-                const emailInput = document.createElement('input');
-                emailInput.type = 'email';
-                emailInput.name = `memberEmail${memberCount}`;
-                emailInput.classList.add('w-full', 'p-2', 'bg-gray-700', 'text-white', 'rounded-md', 'focus:outline-none', 'focus:ring-2', 'focus:ring-yellow-500');
-                emailInput.required = true;
-                memberDiv.appendChild(emailInput);
-
-                memberContainer.appendChild(memberDiv);
-            }
-
-            // Fonction pour supprimer un membre
-            function removeMember() {
-                const memberContainer = document.getElementById('memberContainer');
-                const members = memberContainer.children;
-
-                if (members.length > 1) {
-                    memberContainer.removeChild(members[members.length - 1]);
-                } else {
-                    alert('At least one member must remain.');
-                }
-            }
-
-            // Attachement des fonctions aux boutons
-            document.getElementById('addMemberButton').addEventListener('click', addMember);
-            document.getElementById('removeMemberButton').addEventListener('click', removeMember);
-        });
-    </script>
+      moreButton.addEventListener('click', () => {
+        moreDropdown.classList.toggle('hidden');
+        moreArrow.classList.toggle('rotate-180');
+      });
+    });
+  </script>
 </head>
-
 <body class="bg-gray-900 text-gray-100 font-sans">
-    <!-- Navbar -->
-    <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
-        <div class="flex items-center">
-            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
-            <nav class="flex space-x-4">
-                <a href="#" class="text-white hover:text-yellow-500">EVENEMENT</a>
-                <a href="#" class="text-white hover:text-yellow-500">EQUIPE</a>
-                <a href="#" class="text-white hover:text-yellow-500">CHAMPIONNAT</a>
-                <div class="relative group">
-                    <!-- Dropdown content -->
-                    <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
-                        <span>MORE</span>
-                        <svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        </svg>
-                    </div>
-                    <div id="more-dropdown" class="hidden absolute bg-gray-700 text-gray-100 rounded shadow-lg mt-2 py-2 right-0">
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 1</a>
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
-                    </div>
-                </div>
-            </nav>
+  <!-- Navbar -->
+  <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
+    <div class="flex items-center">
+      <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
+      <nav class="flex space-x-4">
+        <a href="#" class="hover:text-yellow-500 tracking-wider">EVENEMENT</a>
+        <a href="#" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+        <a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+        <div class="relative group">
+          <!-- Dropdown content -->
+          <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
+            <span>MORE</span>
+            <svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+            </svg>
+          </div>
+          <div id="more-dropdown" class="hidden absolute bg-gray-700 text-gray-100 rounded shadow-lg mt-2 py-2 right-0">
+            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 1</a>
+            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
+            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
+          </div>
         </div>
+      </nav>
+    </div>
 
-        <!-- User actions -->
-        <div class="flex space-x-4">
-            {% if is_granted('IS_IMPERSONATOR') %}
-                <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
-                <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
-                    <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                        Revenir au menu admin
-                    </button>
-                </a>
-            {% elseif user %}
-                <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
-                <a href="{{ path('app_logout') }}">
-                    <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                        Déconnexion
-                    </button>
-                </a>
-            {% else %}
-                <a href="{{ path('app_login') }}">
-                    <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                        Connexion
-                    </button>
-                </a>
-                <a href="{{ path('app_register') }}">
-                    <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                        Inscription
-                    </button>
-                </a>
-            {% endif %}
+    <!-- User actions -->
+    <div class="flex space-x-4">
+      {% if is_granted('IS_IMPERSONATOR') %}
+        <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
+        <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
+          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+            Revenir au menu admin
+          </button>
+        </a>
+      {% elseif user %}
+        <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
+        <a href="{{ path('app_logout') }}">
+          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+            Déconnexion
+          </button>
+        </a>
+      {% else %}
+        <a href="{{ path('app_login') }}">
+          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Connexion
+          </button>
+        </a>
+        <a href="{{ path('app_register') }}">
+          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+            Inscription
+          </button>
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="p-8">
+    <section class="text-center mb-8">
+      <h1 class="text-4xl font-bold mb-2">ROBOT CUP TOURNOI</h1>
+      <p class="text-gray-400">Les robots ils font du foot et ils tapent la balle et but et c’est marrant les robots foot.</p>
+    </section>
+
+    <section id="toggle-section" class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-4xl mx-auto cursor-pointer hover:bg-gray-700">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+          <span class="text-lg font-semibold">Tournoi des IUT</span>
+          <span class="text-gray-400">15 rue Naudet Gradignan (33)</span>
+          <span class="text-gray-400">12 équipes</span>
         </div>
-    </header>
-
-    <!-- Main content -->
-    <main class="flex justify-center items-center min-h-screen">
-        <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-4/5 md:w-2/3 lg:w-1/2">
-            <h2 class="text-2xl font-semibold text-white mb-6">TEAM REGISTRATION</h2>
-
-            <form method="post" action="{{ path('app_team_registration') }}">
-                <!-- Team Name -->
-                <div class="mb-4">
-                    <label for="teamName" class="text-white">Team Name:</label>
-                    <input type="text" id="teamName" name="teamName" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
-                </div>
-
-                <!-- Member Container -->
-                <div id="memberContainer">
-                    <!-- Automatically add the creator as the first member -->
-                    <div class="mb-4">
-                        <label for="creatorEmail" class="text-white">Member 1 (Creator) Email:</label>
-                        <input type="email" id="creatorEmail" name="creatorEmail" value="{{ app.user.email }}" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500" readonly>
-                    </div>
-                </div>
-
-                <!-- Add/Remove Member Buttons -->
-                <div class="mb-4 flex space-x-4">
-                    <button type="button" id="addMemberButton" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-500">Add Member</button>
-                    <button type="button" id="removeMemberButton" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-500">Remove Member</button>
-                </div>
-
-                <!-- Submit Button -->
-                <div class="flex justify-end">
-                    <button type="submit" class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Create Team</button>
-                </div>
-            </form>
-        </div>
-    </main>
-
+        <svg id="arrow-icon" class="w-5 h-5 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </div>
+      <div id="planning-list" class="hidden mt-4 border-t border-gray-700 pt-4">
+        <p class="text-gray-400">Le planning là</p>
+      </div>
+    </section>
+  </main>
 </body>
-
 </html>
-{% endblock %}
