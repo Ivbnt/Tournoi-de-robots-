@@ -121,4 +121,14 @@ class AdminPanelController extends AbstractController
     {
         return $this->userRepository->findOneBy(['email' => 'user@user.com']);
     }
+
+    #[Route('/gestion-team', name: 'app_adminTeam')]
+    public function indexAdminTeam(): Response
+    {
+        $user = $this->getUser();
+        //$error = $authenticationUtils->getLastAuthenticationError();
+        return $this->render('home/admin/adminTeams.html.twig', [
+            'controller_name' => 'AdminPanelController', 'user' => $user
+        ]);
+    }
 }
