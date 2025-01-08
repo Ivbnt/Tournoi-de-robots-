@@ -17,14 +17,6 @@ class AdminController extends AbstractController
         $this->userRepository = $userRepository;
     }
 
-    #[Route('/admin', name: 'app_admin')]
-    public function index(): Response
-    {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        return $this->render('admin/admin.html.twig', [
-            'controller_name' => 'AdminController',
-        ]);
-    }
 
     #[Route('/admin/incarner', name:'app_incarner')]
     public function incarner(): Response

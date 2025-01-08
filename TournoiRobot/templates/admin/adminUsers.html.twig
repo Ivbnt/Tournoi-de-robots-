@@ -123,7 +123,7 @@
         <!-- User actions -->
         <div class="flex space-x-4">
             {% if user %}
-            <h1 class="text-gray-100">Bienvenue {{ user.prenomUser }}</h1>
+            <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
             <a href="{{ path('app_logout') }}">
                 <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
                     Déconnexion
@@ -170,7 +170,7 @@
                 <!-- Exemple de personne -->
                 {% for user in users %}
                     <li id="user-row-{{ user.id }}" class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
-                        <span class="text-white">{{ user.nomuser }} {{ user.prenomuser }}</span>
+                        <span class="text-white">{{ user.userLastName }} {{ user.userFirstName }}</span>
                         <div class="space-x-4">
                             <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class="bg-blue-500 text-white px-4 py-2 rounded">
                                 Toggle orga
