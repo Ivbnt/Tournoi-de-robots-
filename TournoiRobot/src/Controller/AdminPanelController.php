@@ -21,24 +21,6 @@ class AdminPanelController extends AbstractController
         return $this->redirectToRoute('app_admin_index');
     }
 
-    #[Route('/index', name:'app_admin_index', methods: ['GET'])]
-    public function index(): Response
-    {
-        $user = $this->getUser();
-        if ($user == null) {
-            return $this->redirectToRoute('app_home');
-        } 
-        $roles = $user->getRoles();
-        if (!in_array("ROLE_ADMIN" ,$roles)) {
-            return $this->redirectToRoute('app_home');
-        }
-
-
-        return $this->render('admin/admin.html.twig', [
-            'controller_name' => 'HomeController', 'user' => $user
-        ]);
-    }
-
     #[Route('/list-users',name: 'app_admin_list_users')]
     public function list_users(UserRepository $userRepository): Response
     {
@@ -105,21 +87,24 @@ class AdminPanelController extends AbstractController
         return $this->json(['success' => 'User deleted successfully']);
     }
 
-    #[Route('/incarner', name:'app_admin_incarner')]
-    public function incarner(): Response
+    #[Route('/incarner', name: 'app_admin_incarner', methods: ['POST'])]
+    public function incarner(Request $request, UserRepository $userRepository): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        $user = $this->userIncarner();
-        if ($user) {
-            return $this->redirectToRoute('app_home', ['_switch_user' => $user->getEmail()]);
+        
+        $data = json_decode($request->getContent(), true);
+        if (!isset($data['userId'])) {
+            return $this->json(['error' => 'userId is required'], Response::HTTP_BAD_REQUEST);
         }
         
-        return new Response('Utilisateur non trouvé', Response::HTTP_NOT_FOUND);
-    }
-
-    private function userIncarner(): ?User
-    {
-        return $this->userRepository->findOneBy(['email' => 'user@user.com']);
+        $userId = $data['userId'];
+        $user = $userRepository->find($userId);
+        
+        if (!$user) {
+            return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
+        }
+        
+        return $this->redirectToRoute('app_home', ['_switch_user' => $user->getUserIdentifier()]);
     }
 
     #[Route('/gestion-team', name: 'app_adminTeam')]
