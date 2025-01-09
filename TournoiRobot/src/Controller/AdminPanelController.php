@@ -161,13 +161,12 @@ class AdminPanelController extends AbstractController
     }
 
     #[Route('/set-score', name: 'app_set_score')]
-    public function setScorePost(EncounterRepository $encounterRepository, TournamentRepository $tournamentRepository): Response
+    public function setScorePost(TournamentRepository $tournamentRepository): Response
     {
-        $encounters = $this->scoreService->ongoingMatch($encounterRepository);
         $tournaments = $this->tournamentService->ongoingTournament($tournamentRepository);
+        $teams = $this->tournamentService->teamInTournament($tournamentRepository);
         return $this->render('set_score/scoreIndex.html.twig', [
-            'tournaments' => $tournaments,
-            'encounters' => $encounters,
+            'tournaments' => $tournaments
         ]);
     }
 }

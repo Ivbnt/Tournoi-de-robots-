@@ -21,5 +21,9 @@ class TournamentService{
             return $qb->getQuery()->getResult();
         }
 
-
+    public function teamInTournament(TournamentRepository $tournamentRepository): array
+    {
+        $qb = $tournamentRepository->createQueryBuilder('t')
+            ->where('t.');
+    }
 }

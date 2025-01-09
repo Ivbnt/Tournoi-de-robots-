@@ -59,7 +59,7 @@
     <main class="flex justify-center items-start min-h-screen pt-20">
         <div class="w-full max-w-4xl">
             <form method="POST" action="#">
-                <label for="match">Choisissez un match :</label>
+                <label for="match">Choisissez un tournoi :</label>
                     <select id="match" name="match">
                     {% for tournament in tournaments %}
                         <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
