@@ -28,6 +28,9 @@ class Team
     #[ORM\ManyToMany(targetEntity: Member::class, mappedBy: 'teamId')]
     private Collection $members;
 
+    #[ORM\ManyToOne(inversedBy: 'teamId')]
+    private ?Tournament $tournament = null;
+
     public function __construct()
     {
         $this->members = new ArrayCollection();
@@ -87,6 +90,18 @@ class Team
         if ($this->members->removeElement($member)) {
             $member->removeTeamId($this);
         }
+
+        return $this;
+    }
+
+    public function getTournament(): ?Tournament
+    {
+        return $this->tournament;
+    }
+
+    public function setTournament(?Tournament $tournament): static
+    {
+        $this->tournament = $tournament;
 
         return $this;
     }

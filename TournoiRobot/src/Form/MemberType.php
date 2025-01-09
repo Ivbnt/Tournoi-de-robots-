@@ -4,10 +4,10 @@ namespace App\Form;
 
 use App\Entity\Member;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 
 class MemberType extends AbstractType
 {
@@ -15,16 +15,13 @@ class MemberType extends AbstractType
     {
         $builder
             ->add('memberFirstName', TextType::class, [
-                'label' => 'First Name',
-                'attr' => ['class' => 'form-control'],
+                'label' => 'Prénom'
             ])
             ->add('memberLastName', TextType::class, [
-                'label' => 'Last Name',
-                'attr' => ['class' => 'form-control'],
+                'label' => 'Nom'
             ])
             ->add('email', EmailType::class, [
-                'label' => 'Email',
-                'attr' => ['class' => 'form-control'],
+                'label' => 'Email'
             ]);
     }
 
