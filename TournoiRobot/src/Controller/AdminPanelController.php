@@ -6,14 +6,26 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\UserRepository;
+use App\Repository\EncounterRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
+use App\Repository\TournamentRepository;
+use App\Service\ScoreMatchService;
+use App\Service\TournamentService;
 
 #[Route('/admin')]
 class AdminPanelController extends AbstractController
 {
-    private $userRepository;
+
+    private ScoreMatchService $scoreService;
+    private TournamentService $tournamentService;
+
+    public function __construct(ScoreMatchService $scoreService, TournamentService $tournamentService)
+    {
+        $this->scoreService = $scoreService;
+        $this->tournamentService = $tournamentService;
+    }
 
     #[Route('', name: 'app_admin_redirect')]
     public function adminRedirect(): Response
@@ -145,6 +157,17 @@ class AdminPanelController extends AbstractController
         //$error = $authenticationUtils->getLastAuthenticationError();
         return $this->render('admin/adminModifUser.html.twig', [
             'controller_name' => 'AdminPanelController', 'user' => $user
+        ]);
+    }
+
+    #[Route('/set-score', name: 'app_set_score')]
+    public function setScorePost(EncounterRepository $encounterRepository, TournamentRepository $tournamentRepository): Response
+    {
+        $encounters = $this->scoreService->ongoingMatch($encounterRepository);
+        $tournaments = $this->tournamentService->ongoingTournament($tournamentRepository);
+        return $this->render('set_score/scoreIndex.html.twig', [
+            'tournaments' => $tournaments,
+            'encounters' => $encounters,
         ]);
     }
 }
