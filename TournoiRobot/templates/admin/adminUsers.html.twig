@@ -27,26 +27,119 @@
             });
         });
 
-        // Fonction pour ajouter un rôle
+        document.addEventListener('DOMContentLoaded', () => {
+            const burgerMenu = document.getElementById('burger-menu');
+            const sidebar = document.getElementById('sidebar');
+            const closeSidebar = document.getElementById('close-sidebar');
+            const searchInput = document.getElementById('search-input');
+            const userList = document.getElementById('user-list');
+            
+            // Afficher/Masquer le menu burger
+            burgerMenu.addEventListener('click', () => {
+                sidebar.classList.toggle('hidden'); // Afficher/Masquer le menu burger
+            });
+
+            // Fermer le menu burger (en appuyant sur la croix dans le menu)
+            closeSidebar.addEventListener('click', () => {
+                sidebar.classList.add('hidden'); // Cacher le menu burger
+            });
+
+            // Filtrer la liste des utilisateurs
+            searchInput.addEventListener('input', () => {
+                const filter = searchInput.value.toLowerCase();
+                const users = userList.getElementsByTagName('li');
+                
+                for (let i = 0; i < users.length; i++) {
+                    const userName = users[i].getElementsByTagName('span')[0].textContent.toLowerCase();
+                    if (userName.indexOf(filter) > -1) {
+                        users[i].style.display = '';
+                    } else {
+                        users[i].style.display = 'none';
+                    }
+                }
+            });
+        });
+
+        // Fonction pour ajouter un rôle à un utilisateur
         function addRole(userId, role) {
-            if (confirm("Êtes-vous sûr de vouloir ajouter ce rôle ?")) {
-                console.log(`Role ${role} ajouté à l'utilisateur ${userId}`);
+            if (confirm("Êtes-vous sûr de vouloir ajouter ce rôle à l'utilisateur ?")) {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', '{{ path('app_admin_add_role') }}', true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4 && xhr.status === 200) {
+                        // Mise à jour de l'interface sans recharger la page
+                        alert("Rôle ajouté avec succès !");
+                    }
+                };
+
+                const data = JSON.stringify({ userId: userId, role: role });
+                xhr.send(data);
             }
         }
 
         // Fonction pour supprimer un utilisateur
         function delUser(userId) {
             if (confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")) {
-                console.log(`Utilisateur ${userId} supprimé`);
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', '{{ path('app_admin_del_user') }}', true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4 && xhr.status === 200) {
+                        // Mise à jour de l'interface sans recharger la page
+                        alert("Utilisateur supprimé avec succès !");
+                        // Dynamically remove the user row (assuming the user row has the user id as part of the class)
+                        const userRow = document.getElementById('user-row-' + userId);
+                        if (userRow) {
+                            userRow.remove();
+                        }
+                    }
+                };
+
+                const data = JSON.stringify({ userId: userId });
+                xhr.send(data);
             }
         }
 
-        // Fonction pour incarner un utilisateur
         function incarnerUser(userId) {
-            if (confirm("Êtes-vous sûr de vouloir incarner cet utilisateur ?")) {
-                console.log(`Incarner l'utilisateur ${userId}`);
-            }
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '{{ path('app_admin_incarner') }}', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        alert("Vous incarnez maintenant l'utilisateur !");
+                        window.location.href = '{{ path('app_home') }}';
+                    } else {
+                        const response = JSON.parse(xhr.responseText);
+                        alert("Erreur : " + (response.error || "Une erreur est survenue."));
+                    }
+                }
+            };
+            const data = JSON.stringify({ userId: userId });
+            xhr.send(data);
         }
+
+        function incarnerUser(userId) {
+    fetch('{{ path('app_admin_incarner') }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            userId: userId
+        })
+    })
+    .then(response => {
+        if (response.redirected) {
+            window.location.href = response.url;
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
     </script>
 </head>
 
@@ -55,6 +148,7 @@
     <header class="bg-gray-800 px-8 py-4 flex items-center justify-between border-b border-gray-700">
         <!-- Navbar avec les onglets -->
         <div class="flex flex-grow space-x-4">
+        
             <nav class="flex space-x-4">
                 <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
                 <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
