@@ -25,6 +25,14 @@
                 });
             });
 
+            document.querySelectorAll('.view-button').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const team = event.target.closest('.team-item');
+                    const membersList = team.querySelector('.members-list');
+                    membersList.classList.toggle('hidden');
+                });
+            });
+
             document.querySelectorAll('.accept-button').forEach(button => {
                 button.addEventListener('click', (event) => {
                     const team = event.target.closest('.team-item');
@@ -50,6 +58,17 @@
                         const updatedCount = acceptedList.children.length;
                         acceptedTeamsCounter.textContent = `${updatedCount}/16`;
                     });
+                });
+            });
+
+            document.querySelectorAll('.team-item .bg-red-500').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const team = event.target.closest('.team-item');
+                    const teamName = team.querySelector('.team-name').textContent;
+
+                    if (confirm(`Êtes-vous sûr de vouloir refuser ${teamName} ?`)) {
+                        team.remove();
+                    }
                 });
             });
 
@@ -93,113 +112,141 @@
 
 <body class="bg-gray-900 text-gray-100 font-sans">
     <!-- Navbar -->
-  <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
-    <div class="flex items-center">
-      <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
-      <nav class="flex space-x-4">
-        <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-        <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
-        <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
-        {% if is_granted("ROLE_ADMIN") %}
-          <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
-        {% endif %}
-        <div class="relative group">
-          <!-- Dropdown content -->
-          <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
-          <!--  <span>MORE</span> 
-            <svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-            </svg>
-          </div>
-          <div id="more-dropdown" class="hidden absolute bg-gray-700 text-gray-100 rounded shadow-lg mt-2 py-2 right-0">
-            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 1</a>
-            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
-            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
-          </div>
-        </div> -->
-      </nav>
-    </div>
+    <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
+            <nav class="flex space-x-4">
+                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
+                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+                <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+                {% if is_granted("ROLE_ADMIN") %}
+                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
+                {% endif %}
+            </nav>
+        </div>
 
-    <!-- User actions -->
-    <div class="flex space-x-4 flex items-center justify-center">
-      {% if is_granted('IS_IMPERSONATOR') %}
-        <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
-        <a href="{{ path('app_adminIndex', {'_switch_user': '_exit'}) }}">
-          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-            Revenir au menu admin
-          </button>
-        </a>
-      {% elseif user %}
-        <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
-        <a href="{{ path('app_logout') }}">
-          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-            Déconnexion
-          </button>
-        </a>
-      {% else %}
-        <a href="{{ path('app_login') }}">
-          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-            Connexion
-          </button>
-        </a>
-        <a href="{{ path('app_register') }}">
-          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-            Inscription
-          </button>
-        </a>
-      {% endif %}
-    </div>
-  </header>
+        <!-- User actions -->
+        <div class="flex space-x-4 flex items-center justify-center">
+            {% if is_granted('IS_IMPERSONATOR') %}
+            <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
+            <a href="{{ path('app_adminIndex', {'_switch_user': '_exit'}) }}">
+                <button type="button" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-700">
+                    Revenir au menu admin
+                </button>
+            </a>
+            {% elseif user %}
+            <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+            <a href="{{ path('app_logout') }}">
+                <button type="button" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-700">
+                    Déconnexion
+                </button>
+            </a>
+            {% else %}
+            <a href="{{ path('app_login') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Connexion
+                </button>
+            </a>
+            <a href="{{ path('app_register') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Inscription
+                </button>
+            </a>
+            {% endif %}
+        </div>
+    </header>
 
     <!-- Title -->
     <div class="text-center my-8">
         <h1 class="text-4xl font-bold text-yellow-500">DashBoard Tournois (Nom du Tournoi)</h1>
     </div>
 
-    <div class="flex flex-wrap gap-6 p-6 justify-center">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 justify-center">
         <!-- Teams List -->
-        <div class="border border-blue-500 bg-transparent p-6 rounded-lg shadow-lg flex-1 w-full max-w-sm">
-            <h2 class="text-2xl font-semibold mb-4">Liste des équipes</h2>
+        <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold mb-4">Liste des équipes</h2>
             <input id="search-input" type="text" placeholder="Rechercher une équipe" 
-                class="bg-gray-700 text-gray-400 py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500 mb-6">
-            <ul class="space-y-4">
-                <li class="team-item flex justify-between items-center bg-transparent border border-gray-700 p-4 rounded-lg">
-                    <span class="team-name text-lg">Équipe 1</span>
-                    <div class="space-x-4">
-                        <button class="accept-button bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Accepter</button>
-                        <button class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Refuser</button>
+                class="bg-gray-700 text-gray-400 py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500 mb-4">
+            <ul class="space-y-2">
+                <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                        <span class="team-name text-l font-semibold mb-2">Équipe 1</span>
+                        <div class="flex space-x-2">
+                            <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
+                            <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Refuser</button>
+                        </div>
                     </div>
+                    <ul class="members-list hidden mt-4 text-sm text-gray-400 space-y-2">
+                        <li>Jean Dupont - jean.dupont@example.com</li>
+                        <li>Marie Curie - marie.curie@example.com</li>
+                    </ul>
                 </li>
-                <li class="team-item flex justify-between items-center bg-transparent border border-gray-700 p-4 rounded-lg">
-                    <span class="team-name text-lg">Équipe 2</span>
-                    <div class="space-x-4">
-                        <button class="accept-button bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Accepter</button>
-                        <button class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Refuser</button>
+                <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                        <span class="team-name text-l font-semibold mb-2">Équipe 2</span>
+                        <div class="flex space-x-2">
+                            <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
+                            <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Refuser</button>
+                        </div>
                     </div>
+                    <ul class="members-list hidden mt-4 text-sm text-gray-400 space-y-2">
+                        <li>Albert Einstein - albert.einstein@example.com</li>
+                        <li>Isaac Newton - isaac.newton@example.com</li>
+                    </ul>
                 </li>
             </ul>
         </div>
 
         <!-- Accepted Teams -->
-        <div class="border border-blue-500 bg-transparent p-6 rounded-lg shadow-lg flex-1 w-full max-w-sm">
+        <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
             <div class="flex justify-between items-center mb-4">
-                <h2 class="text-2xl font-semibold">Équipes Acceptées</h2>
+                <h2 class="text-xl font-semibold">Équipes Acceptées</h2>
                 <span id="accepted-teams-counter" class="text-sm font-semibold text-blue-500">0/16</span>
             </div>
-            <ul id="accepted-teams-list" class="space-y-4">
+            <ul id="accepted-teams-list" class="space-y-2">
                 <!-- Accepted teams will be added here dynamically -->
             </ul>
-            <button id="generate-matches" class="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 mt-4 w-full">
+            <button id="generate-matches" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 mt-4 w-full">
                 Générer les affrontements
             </button>
         </div>
 
         <!-- Match Generator -->
-        <div id="matches-module" class="hidden border border-blue-500 bg-transparent p-6 rounded-lg shadow-lg flex-1 w-full max-w-sm">
+        <div id="matches-module" class="hidden border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
             <!-- Matches will be dynamically generated here -->
         </div>
+
+        <!-- Tournament Edit Module -->
+        <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold mb-4">Modifier le tournoi</h2>
+            <form>
+                <div class="mb-4">
+                    <label for="tournament-name" class="block text-sm font-medium text-gray-400 mb-2">Nom du tournoi</label>
+                    <input type="text" id="tournament-name" placeholder="Nom du tournoi" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="tournament-place" class="block text-sm font-medium text-gray-400 mb-2">Lieu</label>
+                    <input type="text" id="tournament-place" placeholder="Lieu" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="tournament-start" class="block text-sm font-medium text-gray-400 mb-2">Date de début</label>
+                    <input type="date" id="tournament-start" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="tournament-end" class="block text-sm font-medium text-gray-400 mb-2">Date de fin</label>
+                    <input type="date" id="tournament-end" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full">Enregistrer</button>
+            </form>
+        </div>
+
     </div>
-    
 </body>
 
 </html>
