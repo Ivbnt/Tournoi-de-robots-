@@ -146,14 +146,15 @@
 <body class="bg-gray-900 text-gray-100 font-sans">
     <!-- Navbar -->
     <header class="bg-gray-800 px-8 py-4 flex items-center justify-between border-b border-gray-700">
-        <!-- Navbar avec les onglets -->
-        <div class="flex flex-grow space-x-4">
-        <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
+        <div class="flex items-center">
+            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
             <nav class="flex space-x-4">
                 <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
-                <a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+                <a href="{{ path('app_team_registration') }}" class="text-white hover:text-yellow-500">EQUIPE</a>
+                <a href="#" class="text-white hover:text-yellow-500">CHAMPIONNAT</a>
+                {% if is_granted("ROLE_ADMIN") %}
                 <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
+                {% endif %}
             </nav>
         </div>
 
@@ -166,8 +167,8 @@
                     Revenir au menu admin
                 </button>
                 </a>
-            {% elseif user %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+            {% elseif app.user %}
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ app.user.userFirstName }}</h1>
                 <a href="{{ path('app_logout') }}">
                 <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
                     Déconnexion
