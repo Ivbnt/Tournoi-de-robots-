@@ -16,6 +16,14 @@ class EncounterRepository extends ServiceEntityRepository
         parent::__construct($registry, Encounter::class);
     }
 
+    public function save(Encounter $encounter, bool $flush = false): void
+    {
+        $this->getEntityManager()->persist($encounter);
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
+
     //    /**
     //     * @return Encounter[] Returns an array of Encounter objects
     //     */

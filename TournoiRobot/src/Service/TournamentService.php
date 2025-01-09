@@ -15,15 +15,9 @@ class TournamentService{
     public function ongoingTournament(TournamentRepository $tournamentRepository): array 
         {
             $qb = $tournamentRepository->createQueryBuilder('t')
-                ->where('t.startDate > :currentTime')
-                ->andWhere('t.endDate > :currentTime')
+            ->where('t.startDate <= :currentTime')
+            ->andWhere('t.endDate >= :currentTime')
                 ->setParameter('currentTime', new \DateTime());
             return $qb->getQuery()->getResult();
         }
-
-    public function teamInTournament(TournamentRepository $tournamentRepository): array
-    {
-        $qb = $tournamentRepository->createQueryBuilder('t')
-            ->where('t.');
-    }
 }

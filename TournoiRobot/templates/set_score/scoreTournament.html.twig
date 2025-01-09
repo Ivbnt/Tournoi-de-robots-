@@ -58,9 +58,9 @@
     <!-- Main content -->
     <main class="flex justify-center items-start min-h-screen pt-20">
         <div class="w-full max-w-4xl">
-            <form method="POST" action="#">
-                <label for="match">Choisissez un tournoi :</label>
-                    <select id="match" name="match">
+            <form method="POST" action="{{ path('app_admin_set_score_team')}}">
+                <label for="id">Choisissez un tournoi :</label>
+                    <select id="id" name="id">
                     {% for tournament in tournaments %}
                         <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
                     {% else %}
