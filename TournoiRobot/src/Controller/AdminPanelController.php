@@ -197,14 +197,14 @@ class AdminPanelController extends AbstractController
         // Vérifier que toutes les informations sont présentes
         if (empty($equipeBleueId) || empty($equipeVerteId) || empty($scoreBleu) || empty($scoreVert)) {
             $this->addFlash('error', 'Veuillez remplir tous les champs du formulaire.');
-            return $this->redirectToRoute('app_adminIndex');
+            return $this->redirectToRoute('app_admin_set_score_tournament');
         }
 
         // Trouver le tournoi
         $tournament = $tournamentRepository->find($tournamentId);
         if (!$tournament) {
             $this->addFlash('error', 'Tournoi introuvable.');
-            return $this->redirectToRoute('app_adminIndex');
+            return $this->redirectToRoute('app_admin_set_score_tournament');
         }
 
         // Trouver les équipes
@@ -213,7 +213,7 @@ class AdminPanelController extends AbstractController
         
         if (!$equipeBleue || !$equipeVerte) {
             $this->addFlash('error', 'Une ou plusieurs équipes sont introuvables.');
-            return $this->redirectToRoute('app_adminIndex');
+            return $this->redirectToRoute('app_admin_set_score_tournament');
         }
 
         // Trouver l'instance de rencontre
@@ -225,7 +225,7 @@ class AdminPanelController extends AbstractController
 
         if (!$encounter) {
             $this->addFlash('error', 'Aucune rencontre trouvée pour ces équipes.');
-            return $this->redirectToRoute('app_adminIndex');
+            return $this->redirectToRoute('app_admin_set_score_tournament');
         }
 
         // Mettre à jour les scores
@@ -239,9 +239,6 @@ class AdminPanelController extends AbstractController
         $this->addFlash('success', 'Les scores ont été mis à jour avec succès.');
 
         // Renvoyer à la vue avec les équipes et le tournoi
-        return $this->render('home/index.html.twig', [
-            'teams' => [$equipeBleue, $equipeVerte],
-            'tournamentId' => $tournamentId
-        ]);
+        return $this->redirectToRoute('app_admin_set_score_tournament');
     }
 }
