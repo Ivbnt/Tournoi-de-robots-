@@ -12,12 +12,14 @@ use Doctrine\ORM\EntityManager;
 
 class TournamentService{
 
-public function ongoingTournament(TournamentRepository $tournamentRepository): array 
-    {
-        $qb = $tournamentRepository->createQueryBuilder('t')
-            ->where('t.startDate > :currentTime')
-            ->andWhere('t.endDate > :currentTime')
-            ->setParameter('currentTime', new \DateTime());
-        return $qb->getQuery()->getResult();
-    }
+    public function ongoingTournament(TournamentRepository $tournamentRepository): array 
+        {
+            $qb = $tournamentRepository->createQueryBuilder('t')
+                ->where('t.startDate > :currentTime')
+                ->andWhere('t.endDate > :currentTime')
+                ->setParameter('currentTime', new \DateTime());
+            return $qb->getQuery()->getResult();
+        }
+
+
 }
