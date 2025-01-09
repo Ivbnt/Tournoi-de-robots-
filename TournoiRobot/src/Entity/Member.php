@@ -18,20 +18,26 @@ class Member
     #[ORM\Column(length: 255)]
     private ?string $email = null;
 
+    #[ORM\Column(length: 255)]
+    private ?string $memberFirstName = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $memberLastName = null;
+
+    #[ORM\ManyToOne(inversedBy: 'members')]
+    private ?User $userId = null;
+
     /**
      * @var Collection<int, Team>
      */
-    #[ORM\ManyToMany(targetEntity: Team::class)]
+    #[ORM\ManyToMany(targetEntity: Team::class, inversedBy: 'members')]
     private Collection $teamId;
-
-    #[ORM\ManyToMany(targetEntity: Team::class, mappedBy: 'members')]
-    private Collection $teams;
 
     public function __construct()
     {
         $this->teamId = new ArrayCollection();
-        $this->teams = new ArrayCollection();
     }
+
 
     public function getId(): ?int
     {
@@ -46,6 +52,43 @@ class Member
     public function setEmail(string $email): static
     {
         $this->email = $email;
+
+        return $this;
+    }
+    
+
+    public function getMemberFirstName(): ?string
+    {
+        return $this->memberFirstName;
+    }
+
+    public function setMemberFirstName(string $memberFirstName): static
+    {
+        $this->memberFirstName = $memberFirstName;
+
+        return $this;
+    }
+
+    public function getMemberLastName(): ?string
+    {
+        return $this->memberLastName;
+    }
+
+    public function setMemberLastName(string $memberLastName): static
+    {
+        $this->memberLastName = $memberLastName;
+
+        return $this;
+    }
+
+    public function getUserId(): ?User
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(?User $userId): static
+    {
+        $this->userId = $userId;
 
         return $this;
     }
@@ -72,10 +115,5 @@ class Member
         $this->teamId->removeElement($teamId);
 
         return $this;
-    }
-    
-    public function getTeams(): Collection
-    {
-        return $this->teams;
     }
 }

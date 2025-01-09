@@ -37,9 +37,16 @@ class Tournament
     #[ORM\OneToMany(targetEntity: Encounter::class, mappedBy: 'tournament')]
     private Collection $encounters;
 
+    /**
+     * @var Collection<int, Team>
+     */
+    #[ORM\OneToMany(targetEntity: Team::class, mappedBy: 'tournament')]
+    private Collection $teamId;
+
     public function __construct()
     {
         $this->encounters = new ArrayCollection();
+        $this->teamId = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -131,6 +138,36 @@ class Tournament
             // set the owning side to null (unless already changed)
             if ($encounter->getTournament() === $this) {
                 $encounter->setTournament(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Team>
+     */
+    public function getTeamId(): Collection
+    {
+        return $this->teamId;
+    }
+
+    public function addTeamId(Team $teamId): static
+    {
+        if (!$this->teamId->contains($teamId)) {
+            $this->teamId->add($teamId);
+            $teamId->setTournament($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTeamId(Team $teamId): static
+    {
+        if ($this->teamId->removeElement($teamId)) {
+            // set the owning side to null (unless already changed)
+            if ($teamId->getTournament() === $this) {
+                $teamId->setTournament(null);
             }
         }
 

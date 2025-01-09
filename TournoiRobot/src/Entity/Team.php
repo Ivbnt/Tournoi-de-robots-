@@ -22,14 +22,21 @@ class Team
     #[ORM\JoinColumn(nullable: false)] // Une équipe doit avoir un créateur
     private ?User $creator = null;
 
-    #[ORM\ManyToMany(targetEntity: Member::class, inversedBy: 'teams')]
-    #[ORM\JoinTable(name: 'member_team')]
+    /**
+     * @var Collection<int, Member>
+     */
+    #[ORM\ManyToMany(targetEntity: Member::class, mappedBy: 'teamId')]
     private Collection $members;
+
+    #[ORM\ManyToOne(inversedBy: 'teamId')]
+    private ?Tournament $tournament = null;
 
     public function __construct()
     {
         $this->members = new ArrayCollection();
     }
+
+
 
     public function getId(): ?int
     {
@@ -60,6 +67,9 @@ class Team
         return $this;
     }
 
+    /**
+     * @return Collection<int, Member>
+     */
     public function getMembers(): Collection
     {
         return $this->members;
@@ -69,6 +79,7 @@ class Team
     {
         if (!$this->members->contains($member)) {
             $this->members->add($member);
+            $member->addTeamId($this);
         }
 
         return $this;
@@ -76,7 +87,21 @@ class Team
 
     public function removeMember(Member $member): static
     {
-        $this->members->removeElement($member);
+        if ($this->members->removeElement($member)) {
+            $member->removeTeamId($this);
+        }
+
+        return $this;
+    }
+
+    public function getTournament(): ?Tournament
+    {
+        return $this->tournament;
+    }
+
+    public function setTournament(?Tournament $tournament): static
+    {
+        $this->tournament = $tournament;
 
         return $this;
     }
