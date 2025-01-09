@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu</title>
+    <title>Championnat</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -25,91 +25,105 @@
             });
         });
     </script>
+    <style>
+        .tournament-card:hover {
+            transform: scale(1.05);
+            border-color: #fbbf24;
+        }
+    </style>
 </head>
 
 <body class="bg-gray-900 text-gray-100 font-sans">
     <!-- Navbar -->
-  <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
-    <div class="flex items-center">
-      <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
-      <nav class="flex space-x-4">
-        <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-        <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
-        <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
-        {% if is_granted("ROLE_ADMIN") %}
-          <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
-        {% endif %}
-        <div class="relative group">
-          <!-- Dropdown content -->
-          <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
-          <!--  <span>MORE</span> 
-            <svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-            </svg>
-          </div>
-          <div id="more-dropdown" class="hidden absolute bg-gray-700 text-gray-100 rounded shadow-lg mt-2 py-2 right-0">
-            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 1</a>
-            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
-            <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
-          </div>
-        </div> -->
-      </nav>
-    </div>
+    <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
+            <nav class="flex space-x-4">
+                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
+                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+                <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+                {% if is_granted("ROLE_ADMIN") %}
+                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
+                {% endif %}
+            </nav>
+        </div>
 
-    <!-- User actions -->
-    <div class="flex space-x-4 flex items-center justify-center">
-      {% if is_granted('IS_IMPERSONATOR') %}
-        <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
-        <a href="{{ path('app_adminIndex', {'_switch_user': '_exit'}) }}">
-          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-            Revenir au menu admin
-          </button>
-        </a>
-      {% elseif user %}
-        <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
-        <a href="{{ path('app_logout') }}">
-          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-            Déconnexion
-          </button>
-        </a>
-      {% else %}
-        <a href="{{ path('app_login') }}">
-          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-            Connexion
-          </button>
-        </a>
-        <a href="{{ path('app_register') }}">
-          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-            Inscription
-          </button>
-        </a>
-      {% endif %}
-    </div>
-  </header>
+        <!-- User actions -->
+        <div class="flex space-x-4 flex items-center justify-center">
+            {% if user %}
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+                <a href="{{ path('app_logout') }}">
+                    <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+                        Déconnexion
+                    </button>
+                </a>
+            {% else %}
+                <a href="{{ path('app_login') }}">
+                    <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                        Connexion
+                    </button>
+                </a>
+                <a href="{{ path('app_register') }}">
+                    <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                        Inscription
+                    </button>
+                </a>
+            {% endif %}
+        </div>
+    </header>
 
-        <!-- Main Content -->
-        <main class="flex-1 bg-gray-900 p-6">
-            <div class="bg-transparent p-8 rounded-lg shadow-lg max-w-4xl w-full mx-auto">
-                <h1 class="text-5xl font-extrabold text-center text-yellow-500 mb-16 leading-normal tracking-[2px]">Bienvenue Dans la Section<br>Championnat</h1>
-                <div class="flex items-center space-x-4 mb-8">
-                    <input id="search-input" type="text" placeholder="Recherche" 
-                        class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-yellow-500">
-                    <button class="bg-gray-600 text-white py-2 px-6 rounded-lg hover:bg-gray-500">Create</button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <a href="#" class="tournament-card bg-gray-800 p-10 rounded-lg text-center shadow-lg hover:shadow-2xl transition">
-                        <span class="text-xl font-semibold">Tournois 1</span>
-                    </a>
-                    <a href="#" class="tournament-card bg-gray-800 p-10 rounded-lg text-center shadow-lg hover:shadow-2xl transition">
-                        <span class="text-xl font-semibold">Tournois 2</span>
-                    </a>
-                    <a href="#" class="tournament-card bg-gray-800 p-10 rounded-lg text-center shadow-lg hover:shadow-2xl transition">
-                        <span class="text-xl font-semibold">Tournois 3</span>
-                    </a>
-                </div>
+    <!-- Main Content -->
+    <main class="flex-1 bg-gray-900 p-6">
+        <div class="bg-transparent p-8 rounded-lg shadow-lg max-w-6xl w-full mx-auto">
+            <h1 class="text-5xl font-extrabold text-center text-yellow-500 mb-16 leading-normal tracking-[2px]">
+                Bienvenue Dans la Section<br>Championnat
+            </h1>
+            <div class="flex items-center space-x-4 mb-8">
+                <input id="search-input" type="text" placeholder="Recherche" 
+                    class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-yellow-500">
+                <button class="bg-gray-600 text-white py-2 px-6 rounded-lg hover:bg-gray-500">Create</button>
             </div>
-        </main>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Sample Tournament Cards -->
+                <a href="#" class="tournament-card bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-2xl transition relative block border border-gray-700">
+                    <h2 class="text-xl font-semibold mb-2">Tournoi de Football</h2>
+                    <p class="text-gray-400 text-sm">Lieu : Paris</p>
+                    <p class="text-gray-400 text-sm">Du : 10/03/2023</p>
+                    <p class="text-gray-400 text-sm">Au : 12/03/2023</p>
+                    {% if is_granted('ROLE_ORGANISATEUR') %}
+                    <button onclick="location.href='{{ path('app_tournoisDashboard') }}'" class="absolute bottom-4 right-4 bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600">
+                        Modifier
+                    </button>
+                    {% endif %}
+                </a>
+
+                <a href="#" class="tournament-card bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-2xl transition relative block border border-gray-700">
+                    <h2 class="text-xl font-semibold mb-2">Tournoi de Basketball</h2>
+                    <p class="text-gray-400 text-sm">Lieu : Lyon</p>
+                    <p class="text-gray-400 text-sm">Du : 15/04/2023</p>
+                    <p class="text-gray-400 text-sm">Au : 17/04/2023</p>
+                    {% if is_granted('ROLE_ORGANISATEUR') %}
+                    <button onclick="location.href='{{ path('app_tournoisDashboard') }}'" class="absolute bottom-4 right-4 bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600">
+                        Modifier
+                    </button>
+                    {% endif %}
+                </a>
+
+                <a href="#" class="tournament-card bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-2xl transition relative block border border-gray-700">
+                    <h2 class="text-xl font-semibold mb-2">Tournoi d'Échecs</h2>
+                    <p class="text-gray-400 text-sm">Lieu : Marseille</p>
+                    <p class="text-gray-400 text-sm">Du : 20/05/2023</p>
+                    <p class="text-gray-400 text-sm">Au : 22/05/2023</p>
+                    {% if is_granted('ROLE_ORGANISATEUR') %}
+                    <button onclick="location.href='{{ path('app_tournoisDashboard') }}'" class="absolute bottom-4 right-4 bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600">
+                        Modifier
+                    </button>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </main>
 </body>
 
 </html>
