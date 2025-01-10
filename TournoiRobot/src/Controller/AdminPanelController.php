@@ -219,22 +219,46 @@ class AdminPanelController extends AbstractController
             'greenTeam' => $equipeVerte,
             'tournament' => $tournament
         ]);
+
         if($encounter){
             $encounter->setScoreBlue($scoreBleu);
             $encounter->setScoreGreen($scoreVert);
             $encounter->setState("Terminé");
+            if ($scoreBleu == $scoreVert){
+                $equipeBleue->setTotalPoint() = $equipeBleue->getTotalPoint() + 1;
+                $equipeVerte->setTotalPoint() = $equipeVerte->getTotalPoint() + 1;
+            }
+            else if ($scoreBleu > $scoreVert){
+                $equipeBleue->setTotalPoint() = $equipeBleue->getTotalPoint() + 3;
+            }
+            else {
+                $equipeVerte->setTotalPoint() = $equipeVerte->getTotalPoint() + 3;
+            }
         }
+
+        $equipeTemp = $equipeBleue;
+        $equipeBleue = $equipeVerte;
+        $equipeVerte = $equipeTemp;
+
 
         if(!$encounter){
             $encounter = $encounterRepository->findOneBy([
-                'blueTeam' => $equipeVerte,
-                'greenTeam' => $equipeBleue,
+                'blueTeam' => $equipeBleue,
+                'greenTeam' => $equipeVerte,
                 'tournament' => $tournament
             ]);
-            if($encounter){
-                $encounter->setScoreBlue($scoreVert);
-                $encounter->setScoreGreen($scoreBleu);
-                $encounter->setState("Terminé");
+            $encounter->setScoreBlue($scoreBleu);
+            $encounter->setScoreGreen($scoreVert);
+            $encounter->setState("Terminé");
+            if ($scoreBleu == $scoreVert){
+                $equipeBleue->setTotalPoint() = $equipeBleue->getTotalPoint() + 1;
+                $equipeVerte->setTotalPoint() = $equipeVerte->getTotalPoint() + 1;
+            }
+            else if ($scoreBleu > $scoreVert){
+                $equipeBleue->setTotalPoint() = $equipeBleue->getTotalPoint() + 3;
+            }
+            else {
+                $equipeVerte->setTotalPoint() = $equipeVerte->getTotalPoint() + 3;
             }
         }
 
@@ -242,6 +266,7 @@ class AdminPanelController extends AbstractController
             $this->addFlash('error', 'Aucune rencontre trouvée pour ces équipes.');
             return $this->redirectToRoute('app_home_set_score_team');
         }
+        
 
         $encounterRepository->save($encounter, true);
 
