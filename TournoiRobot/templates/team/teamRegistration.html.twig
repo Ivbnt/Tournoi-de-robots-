@@ -330,6 +330,17 @@
                                             </form>
                                         </div>
                                     {% endif %}
+                                    {% if team.status == 'rejected' %}
+                                        <form method="post" action="{{ path('app_team_resubmit', {'id': team.id}) }}">
+                                            <button
+                                                type="submit"
+                                                class="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+                                                onclick="return confirm('Voulez-vous vraiment repasser l\'équipe en attente ?');"
+                                            >
+                                                Redemander la validation
+                                            </button>
+                                        </form>
+                                    {% endif %}
                                 </ul>
                             </div>
                             

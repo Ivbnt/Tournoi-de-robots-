@@ -129,7 +129,7 @@ class TeamRegistrationController extends AbstractController
 
         
         $team = $member->getTeamId()->first();
-        
+
         $status = $team->getStatus();
         if (in_array($status, ['accepted'])) {
             $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
@@ -236,6 +236,22 @@ class TeamRegistrationController extends AbstractController
         $em->flush();
 
         $this->addFlash('success', 'Équipe supprimée avec succès !');
+        return $this->redirectToRoute('app_team_registration');
+    }
+
+    #[Route('/team/{id}/resubmit', name: 'app_team_resubmit', methods: ['POST'])]
+    public function resubmitTeam(Team $team, EntityManagerInterface $em): Response
+    {
+        if ($team->getStatus() !== 'rejected') {
+            $this->addFlash('error', "Impossible de redemander la validation si l'équipe n'est pas rejetée.");
+            return $this->redirectToRoute('app_team_registration');
+        }
+
+        // On remet l’équipe en "pending"
+        $team->setStatus('pending');
+        $em->flush();
+
+        $this->addFlash('success', 'Vous avez redemandé la validation de votre équipe.');
         return $this->redirectToRoute('app_team_registration');
     }
 
