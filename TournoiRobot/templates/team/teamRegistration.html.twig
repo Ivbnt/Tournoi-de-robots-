@@ -84,7 +84,7 @@
             <nav class="flex space-x-4">
                 <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
                 <a href="{{ path('app_team_registration') }}" class="text-white hover:text-yellow-500">EQUIPE</a>
-                <a href="#" class="text-white hover:text-yellow-500">CHAMPIONNAT</a>
+                <a href="{{ path('app_championnat') }}" class="text-white hover:text-yellow-500">CHAMPIONNAT</a>
                 {% if is_granted("ROLE_ADMIN") %}
                 <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
                 {% endif %}

@@ -10,6 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\UserRepository;
 use App\Repository\EncounterRepository;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
 use App\Repository\TeamRepository;
@@ -151,14 +152,64 @@ class AdminPanelController extends AbstractController
     }
 
 
-    #[Route('/admin-user-modif', name: 'app_adminModifUser')]
-    public function indexAdminModifUser(): Response
+    #[Route('/admin-user-modif', name: 'app_admin_modif_user', methods: ['POST'])]
+    public function indexAdminModifUser(Request $request,UserRepository $userRepository): Response
     {
-        $user = $this->getUser();
-        //$error = $authenticationUtils->getLastAuthenticationError();
+        $data = json_decode($request->getContent(), true);
+        $userId = $data['userId'];
+        $user = $userRepository->find($userId);
+
+        if (!$user) {
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+        
+        return new JsonResponse(['redirect' => $this->generateUrl('app_admin_view_user', ['id' => $user->getId()])]);
+    
+    }
+
+    #[Route('/admin-user/{id}', name: 'app_admin_view_user')]
+    public function viewUser($id, UserRepository $userRepository): Response
+    {
+        $user = $userRepository->find($id);
+        $admin = $this->getUser();
+
+        if (!$user) {
+            return $this->redirectToRoute('app_home');  // or show an error
+        }
+
         return $this->render('admin/adminModifUser.html.twig', [
-            'controller_name' => 'AdminPanelController', 'user' => $user
+            'user' => $user,'admin' => $admin
         ]);
+    }
+
+    #[Route('/admin-update-user', name: 'app_admin_update_user', methods: ['POST'])]
+    public function adminUpdateUser(Request $request,UserRepository $userRepository, EntityManagerInterface $entityManager): Response
+    {
+        $data = json_decode($request->getContent(), true);
+        $userId = $data['userId'];
+        $userFirstName = $data['userFirstName'];
+        $userLastName = $data['userLastName'];
+        $userEmail = $data['userEmail'];
+        if ($userId == null || $userFirstName == null || $userLastName == null || $userEmail == null ) {
+            return new JsonResponse(['error' => 'Missing data'], 403);
+        }
+
+
+        $user = $userRepository->find($userId);
+
+        if (!$user) {
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+        
+        $user->setUserFirstName($userFirstName);
+        $user->setUserLastName($userLastName);
+        $user->setEmail($userEmail);
+
+        $entityManager->persist($user);
+        $entityManager->flush();
+    
+
+        return new JsonResponse(['success' => true]);
     }
 
     #[Route('/set-score-tournament', name: 'app_admin_set_score_tournament')]
