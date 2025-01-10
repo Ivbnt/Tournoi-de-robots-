@@ -58,6 +58,7 @@ class TeamRegistrationController extends AbstractController
             $team->setCreator($user);
             $team->setTournament($tournament);
             $team->setStatus('pending');
+            $team->setTotalPoint(0);
 
             $entityManager->persist($team);
             $entityManager->flush();

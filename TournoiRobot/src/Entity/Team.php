@@ -34,6 +34,9 @@ class Team
     #[ORM\Column(length: 255)]
     private ?string $status = null;
 
+    #[ORM\Column]
+    private ?int $totalPoint = null;
+
     public function __construct()
     {
         $this->members = new ArrayCollection();
@@ -117,6 +120,18 @@ class Team
     public function setStatus(string $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    public function getTotalPoint(): ?int
+    {
+        return $this->totalPoint;
+    }
+
+    public function setTotalPoint(int $totalPoint): static
+    {
+        $this->totalPoint = $totalPoint;
 
         return $this;
     }
