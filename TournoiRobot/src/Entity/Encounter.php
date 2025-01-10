@@ -22,14 +22,20 @@ class Encounter
     #[ORM\Column(nullable: true)]
     private ?int $scoreBlue = null;
 
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    private ?Team $greenTeam = null;
-
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    private ?Team $blueTeam = null;
-
     #[ORM\ManyToOne(inversedBy: 'encounters')]
     private ?Tournament $tournament = null;
+
+    #[ORM\ManyToOne(inversedBy: 'matches')]
+    private ?KnockoutTournament $knockoutTournament = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $roundNumber = null;
+
+    #[ORM\ManyToOne(inversedBy: 'encounters')]
+    private ?Team $greenTeam = null;
+
+    #[ORM\ManyToOne(inversedBy: 'encounters')]
+    private ?Team $blueTeam = null;
 
     public function getId(): ?int
     {
@@ -72,6 +78,42 @@ class Encounter
         return $this;
     }
 
+    public function getTournament(): ?Tournament
+    {
+        return $this->tournament;
+    }
+
+    public function setTournament(?Tournament $tournament): static
+    {
+        $this->tournament = $tournament;
+
+        return $this;
+    }
+
+    public function getKnockoutTournament(): ?KnockoutTournament
+    {
+        return $this->knockoutTournament;
+    }
+
+    public function setKnockoutTournament(?KnockoutTournament $knockoutTournament): static
+    {
+        $this->knockoutTournament = $knockoutTournament;
+
+        return $this;
+    }
+
+    public function getRoundNumber(): ?int
+    {
+        return $this->roundNumber;
+    }
+
+    public function setRoundNumber(?int $roundNumber): static
+    {
+        $this->roundNumber = $roundNumber;
+
+        return $this;
+    }
+
     public function getGreenTeam(): ?Team
     {
         return $this->greenTeam;
@@ -92,18 +134,6 @@ class Encounter
     public function setBlueTeam(?Team $blueTeam): static
     {
         $this->blueTeam = $blueTeam;
-
-        return $this;
-    }
-
-    public function getTournament(): ?Tournament
-    {
-        return $this->tournament;
-    }
-
-    public function setTournament(?Tournament $tournament): static
-    {
-        $this->tournament = $tournament;
 
         return $this;
     }

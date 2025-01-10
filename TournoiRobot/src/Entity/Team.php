@@ -37,9 +37,16 @@ class Team
     #[ORM\Column]
     private ?int $totalPoint = null;
 
+    /**
+     * @var Collection<int, Encounter>
+     */
+    #[ORM\OneToMany(targetEntity: Encounter::class, mappedBy: 'greenTeam')]
+    private Collection $encounters;
+
     public function __construct()
     {
         $this->members = new ArrayCollection();
+        $this->encounters = new ArrayCollection();
     }
 
 
@@ -132,6 +139,36 @@ class Team
     public function setTotalPoint(int $totalPoint): static
     {
         $this->totalPoint = $totalPoint;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Encounter>
+     */
+    public function getEncounters(): Collection
+    {
+        return $this->encounters;
+    }
+
+    public function addEncounter(Encounter $encounter): static
+    {
+        if (!$this->encounters->contains($encounter)) {
+            $this->encounters->add($encounter);
+            $encounter->setGreenTeam($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEncounter(Encounter $encounter): static
+    {
+        if ($this->encounters->removeElement($encounter)) {
+            // set the owning side to null (unless already changed)
+            if ($encounter->getGreenTeam() === $this) {
+                $encounter->setGreenTeam(null);
+            }
+        }
 
         return $this;
     }

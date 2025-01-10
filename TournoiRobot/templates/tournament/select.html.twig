@@ -1,0 +1,31 @@
+<form method="post" action="{{ path('select_tournament') }}" class="mt-4">
+    <div class="mb-4">
+        <label for="tournament" class="block text-lg font-medium">Tournoi :</label>
+        <select id="tournament" name="tournamentId" class="w-full p-3 bg-gray-700 text-white rounded-lg">
+            <option value="">-- Sélectionnez un tournoi --</option>
+            {% for tournament in tournaments %}
+                <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-4">
+        <label for="treeDepth" class="block text-lg font-medium">Profondeur de l’arbre :</label>
+        <input type="number" id="treeDepth" name="treeDepth" class="w-full p-3 bg-gray-700 text-white rounded-lg"
+               min="0" max="5" placeholder="Entrez une profondeur (0-5)">
+    </div>
+
+    <button type="submit" class="mt-3 p-2 bg-blue-600 text-white rounded-lg">Générer l’arbre</button>
+</form>
+
+{% for message in app.flashes('warning') %}
+    <div class="bg-yellow-500 text-white p-3 rounded-lg mt-2">
+        {{ message }}
+    </div>
+{% endfor %}
+
+{% for message in app.flashes('error') %}
+    <div class="bg-red-500 text-white p-3 rounded-lg mt-2">
+        {{ message }}
+    </div>
+{% endfor %}

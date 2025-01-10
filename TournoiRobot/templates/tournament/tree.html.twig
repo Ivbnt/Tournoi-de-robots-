@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arbre de Tournoi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media (max-width: 768px) {
+            .arbre {
+                transform: scale(0.75);
+                transform-origin: top;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .arbre {
+                transform: scale(0.5);
+                transform-origin: top;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-gray-100 font-sans">
+    {% include 'navbar.html.twig' %}
+
+    <!-- Main Content -->
+    <main class="p-8">
+        <!-- Arbre de Rencontre -->
+        <section class="mb-12 text-center">
+            <h2 class="text-3xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
+            <div class="flex space-x-6 justify-center items-center arbre">
+                {% for round in tree %}
+                    <!-- Round -->
+                    <div class="flex flex-col {% if loop.last %}space-y-24{% else %}space-y-4{% endif %} justify-center">
+                        <h3 class="text-lg font-semibold text-yellow-500 mb-4">{{ round.round }}</h3>
+                        {% for match in round.matches %}
+                            <div class="flex items-center">
+                                <div class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
+                                    {{ match.team1 is not null ? match.team1 : 'En attente' }}
+                                </div>
+                                <span class="mx-2 text-yellow-500">vs</span>
+                                <div class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
+                                    {{ match.team2 is not null ? match.team2 : 'En attente' }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+        <form method="post" action="{{ path('add_teams_to_tournament', { id: tournament.id }) }}">
+            <button type="submit" class="p-2 bg-blue-600 text-white rounded-lg">Ajouter les équipes</button>
+        </form>
+        
+    </main>
+
+</body>
+
+</html>
