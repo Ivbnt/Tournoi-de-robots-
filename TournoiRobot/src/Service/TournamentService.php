@@ -20,4 +20,12 @@ class TournamentService{
             ->setParameter('currentTime', new \DateTime());
             return $qb->getQuery()->getResult();
         }
+
+    public function endedTournament(TournamentRepository $tournamentRepository): array 
+        {
+            $qb = $tournamentRepository->createQueryBuilder('t')
+            ->where('t.endDate < :currentTime')
+            ->setParameter('currentTime', new \DateTime());
+            return $qb->getQuery()->getResult();
+        }
 }

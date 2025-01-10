@@ -5,27 +5,57 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Entity\Encounter;
+use App\Entity\Tournament;
+use App\Repository\UserRepository;
+use App\Repository\EncounterRepository;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\User;
+use App\Repository\TeamRepository;
+use App\Repository\TournamentRepository;
+use App\Service\ScoreMatchService;
+use App\Service\TournamentService;
 
 
 class championnat extends AbstractController
 {
+
+    private TournamentService $tournamentService;
+
+    public function __construct(TournamentService $tournamentService)
+    {
+        $this->tournamentService = $tournamentService;
+    }
+
     #[Route('/championnat', name: 'app_championnat')]
-    public function index(): Response
+    public function index(TournamentRepository $tournamentRepository): Response
     {
         $user = $this->getUser();
+        $ingoingTournaments = $this->tournamentService->ongoingTournament($tournamentRepository);
+        $endedTournaments = $this->tournamentService->endedTournament($tournamentRepository);
         //$error = $authenticationUtils->getLastAuthenticationError();
         return $this->render('championnats/championnat.html.twig', [
-            'controller_name' => 'ChampionnatController', 'user' => $user
+            'controller_name' => 'ChampionnatController',
+            'user' => $user,
+            'ingoingTournaments' => $ingoingTournaments,
+            'endedTournaments' => $endedTournaments
         ]);
     }
 
-    #[Route('/tournois-dashboard', name: 'app_tournoisDashboard')]
-    public function indexTournois(): Response
+    #[Route('/tournois-dashboard/{id}', name: 'app_tournoisDashboard')]
+    public function indexTournois(int $id, TournamentRepository $tournamentRepository): Response
     {
         $user = $this->getUser();
+        $tournament = $tournamentRepository->find($id);
+        $teams = $tournament->getTeamId();
         //$error = $authenticationUtils->getLastAuthenticationError();
         return $this->render('championnats/tournoisDashBoard.html.twig', [
-            'controller_name' => 'TournoisController', 'user' => $user
+            'controller_name' => 'TournoisController',
+            'user' => $user,
+            'tournament' => $tournament,
+            'teams' => $teams
         ]);
     }
 
@@ -35,10 +65,128 @@ class championnat extends AbstractController
         $user = $this->getUser();
         //$error = $authenticationUtils->getLastAuthenticationError();
         return $this->render('championnats/tournoiDetails.html.twig', [
-            'controller_name' => 'TournoisController', 'user' => $user
+            'controller_name' => 'TournoisController',
+            'user' => $user
         ]);
     }
 
+    #[Route('/set-score-done/{tournamentId}', name: 'app_admin_set_score_done', methods: 'POST')]
+    public function setScoreDone(
+        Request $request, 
+        TeamRepository $teamRepository, 
+        TournamentRepository $tournamentRepository,
+        EncounterRepository $encounterRepository,
+        EntityManagerInterface $entityManager,
+        int $tournamentId
+    ): Response
+    {
+        $equipeBleueId = $request->request->get('id1');
+        $equipeVerteId = $request->request->get('id2');
+        $scoreBleu = $request->request->get('scoreBleu');
+        $scoreVert = $request->request->get('scoreVert');
+
+        $tournament = $tournamentRepository->find($tournamentId);
+        $equipeBleue = $teamRepository->find($equipeBleueId);
+        $equipeVerte = $teamRepository->find($equipeVerteId);
         
+        if (!$tournament || !$equipeBleue || !$equipeVerte) {
+            $this->addFlash('error', 'Données invalides.');
+            return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
+        }
+
+        $encounter = $encounterRepository->findOneBy([
+            'blueTeam' => $equipeBleue,
+            'greenTeam' => $equipeVerte,
+            'tournament' => $tournament
+        ]);
+
+        if (!$encounter) {
+            $encounter = $encounterRepository->findOneBy([
+                'blueTeam' => $equipeVerte,
+                'greenTeam' => $equipeBleue,
+                'tournament' => $tournament
+            ]);
+            if ($encounter) {
+                $tempEquipe = $equipeBleue;
+                $equipeBleue = $equipeVerte;
+                $equipeVerte = $tempEquipe;
+                
+                $tempScore = $scoreBleu;
+                $scoreBleu = $scoreVert;
+                $scoreVert = $tempScore;
+            }
+        }
+
+        if (!$encounter) {
+            $this->addFlash('error', 'Aucune rencontre trouvée pour ces équipes.');
+            return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
+        }
+
+        $oldScoreBleu = $encounter->getScoreBlue();
+        $oldScoreVert = $encounter->getScoreGreen();
+
+        if ($oldScoreBleu !== null && $oldScoreVert !== null) {
+            if ($oldScoreBleu === 'F') {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+            } elseif ($oldScoreVert === 'F') {
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+            } elseif ($oldScoreBleu === $oldScoreVert) {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+            } elseif ($oldScoreBleu > $oldScoreVert) {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 3);
+            } else {
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 3);
+            }
+        }
+
+        if (strtoupper($scoreBleu) === 'F') {
+            $encounter->setScoreBlue(0);
+            $encounter->setScoreGreen(0);
+            $encounter->setForfeitBlue(true);
+            $encounter->setForfeitGreen(false);
+            $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+            $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
+        } elseif (strtoupper($scoreVert) === 'F') {
+            $encounter->setScoreBlue(0);
+            $encounter->setScoreGreen(0);
+            $encounter->setForfeitBlue(false);
+            $encounter->setForfeitGreen(true);
+            $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+            $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+
+        } elseif (strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F'){
+            $encounter->setScoreBlue(0);
+            $encounter->setScoreGreen(0);
+            $encounter->setForfeitBlue(true);
+            $encounter->setForfeitGreen(true);
+            $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+            $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+        } else {
+            $encounter->setScoreBlue((int)$scoreBleu);
+            $encounter->setScoreGreen((int)$scoreVert);
+            $encounter->setForfeitBlue(false);
+            $encounter->setForfeitGreen(false);
+            if ($encounter->getScoreBlue() === $encounter->getScoreGreen()) {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
+            } elseif ($encounter->getScoreBlue() > $encounter->getScoreGreen()) {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 3);
+            } else {
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 3);
+            }
+        }
+        $encounter->setState("Terminé");
+
+        $entityManager->persist($encounter);
+        $entityManager->persist($equipeBleue);
+        $entityManager->persist($equipeVerte);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Les scores ont été mis à jour avec succès.');
+        return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
+    }
 
 }
