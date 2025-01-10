@@ -8,171 +8,136 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const burgerMenu = document.getElementById('burger-menu');
-            const sidebar = document.getElementById('sidebar');
-            const closeSidebar = document.getElementById('close-sidebar');
+            // Fonction pour supprimer une équipe
+            function deleteTeam(teamId) {
+                alert(`L'équipe avec l'ID ${teamId} a été supprimée.`);
+                // Logique de suppression de l'équipe ici (par exemple via une requête AJAX)
+            }
 
-            // Afficher/Masquer le menu burger
-            burgerMenu.addEventListener('click', () => {
-                sidebar.classList.toggle('hidden'); // Afficher/Masquer le menu burger
-            });
-
-            // Fermer le menu burger (en appuyant sur la croix dans le menu)
-            closeSidebar.addEventListener('click', () => {
-                sidebar.classList.add('hidden'); // Cacher le menu burger
-            });
+            // Fonction pour supprimer un joueur
+            function deletePlayer(playerId) {
+                alert(`Le joueur avec l'ID ${playerId} a été supprimé.`);
+                // Logique de suppression du joueur
+            }
         });
-
-        // Fonction pour supprimer une équipe
-        function deleteTeam(teamId) {
-            alert(`L'équipe avec l'ID ${teamId} a été supprimée.`);
-            // Logique de suppression de l'équipe ici (par exemple via une requête AJAX)
-        }
-
-        // Fonction pour supprimer un joueur
-        function deletePlayer(playerId) {
-            alert(`Le joueur avec l'ID ${playerId} a été supprimé.`);
-            // Logique de suppression du joueur
-        }
     </script>
 </head>
 
 <body class="bg-gray-900 text-gray-100 font-sans">
     <!-- Navbar -->
-    <header class="bg-gray-800 px-8 py-4 flex items-center justify-between">
-        <!-- Menu Burger en haut de la page -->
-        <div class="flex p-4">
-            <button id="burger-menu" class="text-white">
-                <div class="w-6 h-1 bg-white mb-1"></div>
-                <div class="w-6 h-1 bg-white mb-1"></div>
-                <div class="w-6 h-1 bg-white mb-1"></div>
-            </button>
-        </div>
-
-        <!-- Navbar avec les onglets -->
-        <div class="flex flex-grow space-x-4">
+    <header class="bg-gray-800 px-8 py-4 flex items-center justify-between border-b border-gray-700">
+        <div class="flex items-center">
+            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
             <nav class="flex space-x-4">
                 <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
-                <a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+                <a href="{{ path('app_team_registration') }}" class="text-white hover:text-yellow-500">EQUIPE</a>
+                <a href="{{ path('app_championnat') }}" class="text-white hover:text-yellow-500">CHAMPIONNAT</a>
+                {% if is_granted("ROLE_ADMIN") %}
                 <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
-                <div class="relative group">
-                    <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
-                       <!-- <span>MORE</span> 
-                        <svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        </svg>
-                    </div>
-                    <div id="more-dropdown" class="hidden absolute bg-gray-700 text-gray-100 rounded shadow-lg mt-2 py-2 right-0">
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 1</a>
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
-                    </div>
-                </div> -->
+                {% endif %}
             </nav>
         </div>
 
         <!-- User actions -->
         <div class="flex space-x-4 flex items-center justify-center">
-      {% if is_granted('IS_IMPERSONATOR') %}
-        <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
-        <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
-          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-            Revenir au menu admin
-          </button>
-        </a>
-      {% elseif user %}
-        <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
-        <a href="{{ path('app_logout') }}">
-          <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-            Déconnexion
-          </button>
-        </a>
-      {% else %}
-        <a href="{{ path('app_login') }}">
-          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-            Connexion
-          </button>
-        </a>
-        <a href="{{ path('app_register') }}">
-          <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-            Inscription
-          </button>
-        </a>
-      {% endif %}
-    </div>
+            {% if is_granted('IS_IMPERSONATOR') %}
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+                <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
+                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+                    Revenir au menu admin
+                </button>
+                </a>
+            {% elseif app.user %}
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ app.user.userFirstName }}</h1>
+                <a href="{{ path('app_logout') }}">
+                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+                    Déconnexion
+                </button>
+                </a>
+            {% else %}
+                <a href="{{ path('app_login') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Connexion
+                </button>
+                </a>
+                <a href="{{ path('app_register') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Inscription
+                </button>
+                </a>
+            {% endif %}
+        </div>
     </header>
 
-    <!-- Sidebar (Menu Latéral) -->
-    <div id="sidebar" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 z-50 p-6 w-64 space-y-6">
-        <div class="flex justify-end">
-            <button id="close-sidebar" class="text-white text-2xl">&times;</button>
-        </div>
-        <ul class="space-y-6">
-            <li><a href="#" class="text-white">Utilisateurs</a></li>
-            <li><a href="#" class="text-white">Teams</a></li>
-            <li><a href="#" class="text-white">Abonnements</a></li>
-        </ul>
-    </div>
-
-    <!-- Container pour la gestion des équipes -->
-    <div class="flex justify-center items-center min-h-screen">
-        <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-4/5 md:w-2/3 lg:w-1/2">
-            <h2 class="text-2xl font-semibold text-white mb-4">Gestion des équipes</h2>
-
-            <!-- Sélection du tournoi -->
-            <div class="mb-4">
-                <label for="tournament-select" class="text-white">Sélectionner un tournoi</label>
-                <select id="tournament-select" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                    <option value="Tournoi A">Tournoi A</option>
-                    <option value="Tournoi B">Tournoi B</option>
-                </select>
-            </div>
-
-            <!-- Liste des équipes du tournoi sélectionné -->
-            <ul id="team-list" class="space-y-4">
-                <!-- Les équipes seront générées dynamiquement en fonction du tournoi sélectionné -->
-                <!-- Exemple d'équipe -->
-                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
-                    <div class="flex items-center">
-                        <span class="text-white">Équipe A</span>
-                        <span class="ml-4 text-gray-400">Joueurs : 5</span>
-                    </div>
-                    <div class="space-x-4">
-                        <button onclick="deleteTeam(1)" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
-                        <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
-                    </div>
-                </li>
-                <!-- Exemple d'équipe -->
-                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
-                    <div class="flex items-center">
-                        <span class="text-white">Équipe B</span>
-                        <span class="ml-4 text-gray-400">Joueurs : 6</span>
-                    </div>
-                    <div class="space-x-4">
-                        <button onclick="deleteTeam(2)" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
-                        <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
-                    </div>
-                </li>
+    <!-- Sidebar intégrée -->
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700">
+            <h2 class="text-lg font-semibold">Menu</h2>
+            <ul class="space-y-2">
+                <li><a href="#" class="block px-4 py-2 hover:bg-gray-700 rounded">Dashboard</a></li>
+                <li><a href="#" class="block px-4 py-2 hover:bg-gray-700 rounded">Utilisateurs</a></li>
+                <li><a href="#" class="block px-4 py-2 hover:bg-gray-700 rounded">Équipes</a></li>
+                <li><a href="#" class="block px-4 py-2 hover:bg-gray-700 rounded">Tournois</a></li>
             </ul>
+        </aside>
 
-            <!-- Ajout d'un joueur -->
-            <div class="mt-6">
-                <h3 class="text-lg text-white mb-4">Ajouter un joueur à une équipe</h3>
-                <form>
-                    <select class="w-full p-2 bg-gray-700 text-white rounded-md mb-4" name="team">
-                        <option value="1">Équipe A</option>
-                        <option value="2">Équipe B</option>
+        <!-- Contenu principal -->
+        <main class="flex-1 bg-gray-900 p-6">
+            <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-3xl mx-auto">
+                <h2 class="text-2xl font-semibold text-white mb-4">Gestion des équipes</h2>
+
+                <!-- Sélection du tournoi -->
+                <div class="mb-4">
+                    <label for="tournament-select" class="text-white">Sélectionner un tournoi</label>
+                    <select id="tournament-select" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <option value="Tournoi A">Tournoi A</option>
+                        <option value="Tournoi B">Tournoi B</option>
                     </select>
-                    <input type="text" placeholder="Nom du joueur"
-                        class="w-full p-2 bg-gray-700 text-white rounded-md mb-4">
-                    <button class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-700">Ajouter le joueur</button>
-                </form>
-            </div>
-        </div>
-    </div>
+                </div>
 
+                <!-- Liste des équipes du tournoi sélectionné -->
+                <ul id="team-list" class="space-y-4">
+                    <!-- Exemple d'équipe -->
+                    <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
+                        <div class="flex items-center">
+                            <span class="text-white">Équipe A</span>
+                            <span class="ml-4 text-gray-400">Joueurs : 5</span>
+                        </div>
+                        <div class="space-x-4">
+                            <button onclick="deleteTeam(1)" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
+                            <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
+                        </div>
+                    </li>
+                    <!-- Exemple d'équipe -->
+                    <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
+                        <div class="flex items-center">
+                            <span class="text-white">Équipe B</span>
+                            <span class="ml-4 text-gray-400">Joueurs : 6</span>
+                        </div>
+                        <div class="space-x-4">
+                            <button onclick="deleteTeam(2)" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
+                            <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
+                        </div>
+                    </li>
+                </ul>
+
+                <!-- Ajout d'un joueur -->
+                <div class="mt-6">
+                    <h3 class="text-lg text-white mb-4">Ajouter un joueur à une équipe</h3>
+                    <form>
+                        <select class="w-full p-2 bg-gray-700 text-white rounded-md mb-4" name="team">
+                            <option value="1">Équipe A</option>
+                            <option value="2">Équipe B</option>
+                        </select>
+                        <input type="text" placeholder="Nom du joueur"
+                            class="w-full p-2 bg-gray-700 text-white rounded-md mb-4">
+                        <button class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-700">Ajouter le joueur</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
 </body>
 
 </html>

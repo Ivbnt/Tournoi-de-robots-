@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournois</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('search-input');
+            const teams = document.querySelectorAll('.team-item');
+            const acceptedTeamsCounter = document.getElementById('accepted-teams-counter');
+
+            searchInput.addEventListener('input', (event) => {
+                const searchText = event.target.value.toLowerCase();
+
+                teams.forEach(team => {
+                    const teamName = team.querySelector('.team-name').textContent.toLowerCase();
+                    if (teamName.includes(searchText)) {
+                        team.classList.remove('hidden');
+                    } else {
+                        team.classList.add('hidden');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.view-button').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const team = event.target.closest('.team-item');
+                    const membersList = team.querySelector('.members-list');
+                    membersList.classList.toggle('hidden');
+                });
+            });
+
+            document.querySelectorAll('.accept-button').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const team = event.target.closest('.team-item');
+                    const acceptedList = document.getElementById('accepted-teams-list');
+
+                    const teamName = team.querySelector('.team-name').textContent;
+                    const acceptedTeamItem = document.createElement('li');
+                    acceptedTeamItem.classList.add('accepted-team', 'bg-transparent', 'border', 'border-gray-700', 'p-4', 'rounded-lg', 'text-lg', 'flex', 'justify-between', 'items-center');
+                    acceptedTeamItem.innerHTML = `
+                        <span>${teamName}</span>
+                        <button class="remove-button bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Retirer</button>
+                    `;
+
+                    acceptedList.appendChild(acceptedTeamItem);
+
+                    const currentCount = acceptedList.children.length;
+                    acceptedTeamsCounter.textContent = `${currentCount}/16`;
+
+                    team.remove();
+
+                    acceptedTeamItem.querySelector('.remove-button').addEventListener('click', () => {
+                        acceptedTeamItem.remove();
+                        const updatedCount = acceptedList.children.length;
+                        acceptedTeamsCounter.textContent = `${updatedCount}/16`;
+                    });
+                });
+            });
+
+            document.querySelectorAll('.team-item .bg-red-500').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const team = event.target.closest('.team-item');
+                    const teamName = team.querySelector('.team-name').textContent;
+
+                    if (confirm(`Êtes-vous sûr de vouloir refuser ${teamName} ?`)) {
+                        team.remove();
+                    }
+                });
+            });
+
+            const generateMatchesButton = document.getElementById('generate-matches');
+            generateMatchesButton.addEventListener('click', () => {
+                const acceptedTeams = document.querySelectorAll('.accepted-team span');
+                const teams = Array.from(acceptedTeams).map(team => team.textContent);
+
+                if (teams.length < 2) {
+                    alert('Il faut au moins deux équipes pour générer des affrontements.');
+                    return;
+                }
+
+                const matchesModule = document.getElementById('matches-module');
+                matchesModule.innerHTML = '<h2 class="text-2xl font-semibold mb-4">Liste des affrontements</h2>';
+
+                for (let i = 0; i < teams.length; i += 2) {
+                    const team1 = teams[i];
+                    const team2 = teams[i + 1] || '---';
+                    matchesModule.innerHTML += `
+                        <div class="bg-gray-700 p-4 rounded-lg mb-4">
+                            <div class="flex justify-between items-center">
+                                <span>${team1}</span>
+                                <span>VS</span>
+                                <span>${team2}</span>
+                            </div>
+                            <div class="flex space-x-4 mt-4">
+                                <input type="number" placeholder="Score ${team1}" class="bg-gray-600 text-white py-2 px-4 rounded-lg w-full focus:outline-none">
+                                <input type="number" placeholder="Score ${team2}" class="bg-gray-600 text-white py-2 px-4 rounded-lg w-full focus:outline-none">
+                            </div>
+                            <button class="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 mt-4 w-full">Valider le gagnant</button>
+                        </div>
+                    `;
+                }
+
+                matchesModule.classList.remove('hidden');
+            });
+        });
+    </script>
+</head>
+
+<body class="bg-gray-900 text-gray-100 font-sans">
+    <!-- Navbar -->
+    <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
+            <nav class="flex space-x-4">
+                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
+                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
+                <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+                {% if is_granted("ROLE_ADMIN") %}
+                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <!-- User actions -->
+        <div class="flex space-x-4 flex items-center justify-center">
+            {% if is_granted('IS_IMPERSONATOR') %}
+            <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
+            <a href="{{ path('app_adminIndex', {'_switch_user': '_exit'}) }}">
+                <button type="button" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-700">
+                    Revenir au menu admin
+                </button>
+            </a>
+            {% elseif user %}
+            <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+            <a href="{{ path('app_logout') }}">
+                <button type="button" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-700">
+                    Déconnexion
+                </button>
+            </a>
+            {% else %}
+            <a href="{{ path('app_login') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Connexion
+                </button>
+            </a>
+            <a href="{{ path('app_register') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Inscription
+                </button>
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Title -->
+    <div class="text-center my-8">
+        <h1 class="text-4xl font-bold text-yellow-500">DashBoard Tournois (Nom du Tournoi)</h1>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 justify-center">
+        <!-- Teams List -->
+        <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold mb-4">Liste des équipes</h2>
+            <input id="search-input" type="text" placeholder="Rechercher une équipe" 
+                class="bg-gray-700 text-gray-400 py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500 mb-4">
+            <ul class="space-y-2">
+                <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                        <span class="team-name text-l font-semibold mb-2">Équipe 1</span>
+                        <div class="flex space-x-2">
+                            <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
+                            <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Refuser</button>
+                        </div>
+                    </div>
+                    <ul class="members-list hidden mt-4 text-sm text-gray-400 space-y-2">
+                        <li>Jean Dupont - jean.dupont@example.com</li>
+                        <li>Marie Curie - marie.curie@example.com</li>
+                    </ul>
+                </li>
+                <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                        <span class="team-name text-l font-semibold mb-2">Équipe 2</span>
+                        <div class="flex space-x-2">
+                            <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
+                            <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Refuser</button>
+                        </div>
+                    </div>
+                    <ul class="members-list hidden mt-4 text-sm text-gray-400 space-y-2">
+                        <li>Albert Einstein - albert.einstein@example.com</li>
+                        <li>Isaac Newton - isaac.newton@example.com</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Accepted Teams -->
+        <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Équipes Acceptées</h2>
+                <span id="accepted-teams-counter" class="text-sm font-semibold text-blue-500">0/16</span>
+            </div>
+            <ul id="accepted-teams-list" class="space-y-2">
+                <!-- Accepted teams will be added here dynamically -->
+            </ul>
+            <button id="generate-matches" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 mt-4 w-full">
+                Générer les affrontements
+            </button>
+        </div>
+
+        <!-- Match Generator -->
+        <div id="matches-module" class="hidden border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
+            <!-- Matches will be dynamically generated here -->
+        </div>
+
+        <!-- Tournament Edit Module -->
+        <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold mb-4">Modifier le tournoi</h2>
+            <form>
+                <div class="mb-4">
+                    <label for="tournament-name" class="block text-sm font-medium text-gray-400 mb-2">Nom du tournoi</label>
+                    <input type="text" id="tournament-name" placeholder="Nom du tournoi" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="tournament-place" class="block text-sm font-medium text-gray-400 mb-2">Lieu</label>
+                    <input type="text" id="tournament-place" placeholder="Lieu" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="tournament-start" class="block text-sm font-medium text-gray-400 mb-2">Date de début</label>
+                    <input type="date" id="tournament-start" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="tournament-end" class="block text-sm font-medium text-gray-400 mb-2">Date de fin</label>
+                    <input type="date" id="tournament-end" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full">Enregistrer</button>
+            </form>
+        </div>
+
+    </div>
+</body>
+
+</html>
