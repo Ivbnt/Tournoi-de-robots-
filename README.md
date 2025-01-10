@@ -2,7 +2,19 @@
 
 ## Guide de déploiement
 
-1. Configuration des dépendances 
+### Prérequis 
+
+- php 8.1+
+- composer
+- node.js 18+
+- npm
+- symfony cli
+
+créer un fichier .env et y mettre les variables requises (`DATABASE_URL`,`MESSENGER_TRANSPORT_DSN`)
+
+valeur par défaut `MESSENGER_TRANSPORT_DSN=doctrine://default?auto_setup=0`
+
+### Configuration des dépendances 
 
 se placer dans le dossier TournoiRobots/ et exécuter le script de setup depuis celui ci: 
 

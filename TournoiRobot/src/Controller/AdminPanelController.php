@@ -7,8 +7,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
+
+
 
 #[Route('/admin')]
 class AdminPanelController extends AbstractController
@@ -19,24 +22,6 @@ class AdminPanelController extends AbstractController
     public function adminRedirect(): Response
     {
         return $this->redirectToRoute('app_admin_index');
-    }
-
-    #[Route('/index', name:'app_admin_index', methods: ['GET'])]
-    public function index(): Response
-    {
-        $user = $this->getUser();
-        if ($user == null) {
-            return $this->redirectToRoute('app_home');
-        } 
-        $roles = $user->getRoles();
-        if (!in_array("ROLE_ADMIN" ,$roles)) {
-            return $this->redirectToRoute('app_home');
-        }
-
-
-        return $this->render('admin/admin.html.twig', [
-            'controller_name' => 'HomeController', 'user' => $user
-        ]);
     }
 
     #[Route('/list-users',name: 'app_admin_list_users')]
@@ -105,21 +90,24 @@ class AdminPanelController extends AbstractController
         return $this->json(['success' => 'User deleted successfully']);
     }
 
-    #[Route('/incarner', name:'app_admin_incarner')]
-    public function incarner(): Response
+    #[Route('/incarner', name: 'app_admin_incarner', methods: ['POST'])]
+    public function incarner(Request $request, UserRepository $userRepository): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        $user = $this->userIncarner();
-        if ($user) {
-            return $this->redirectToRoute('app_home', ['_switch_user' => $user->getEmail()]);
+        
+        $data = json_decode($request->getContent(), true);
+        if (!isset($data['userId'])) {
+            return $this->json(['error' => 'userId is required'], Response::HTTP_BAD_REQUEST);
         }
         
-        return new Response('Utilisateur non trouvé', Response::HTTP_NOT_FOUND);
-    }
-
-    private function userIncarner(): ?User
-    {
-        return $this->userRepository->findOneBy(['email' => 'user@user.com']);
+        $userId = $data['userId'];
+        $user = $userRepository->find($userId);
+        
+        if (!$user) {
+            return $this->json(['error' => 'User not found'], Response::HTTP_NOT_FOUND);
+        }
+        
+        return $this->redirectToRoute('app_home', ['_switch_user' => $user->getUserIdentifier()]);
     }
 
     #[Route('/gestion-team', name: 'app_adminTeam')]
@@ -151,4 +139,66 @@ class AdminPanelController extends AbstractController
             'controller_name' => 'AdminPanelController', 'user' => $user
         ]);
     }
+
+
+    #[Route('/admin-user-modif', name: 'app_admin_modif_user', methods: ['POST'])]
+    public function indexAdminModifUser(Request $request,UserRepository $userRepository): Response
+    {
+        $data = json_decode($request->getContent(), true);
+        $userId = $data['userId'];
+        $user = $userRepository->find($userId);
+
+        if (!$user) {
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+        
+        return new JsonResponse(['redirect' => $this->generateUrl('app_admin_view_user', ['id' => $user->getId()])]);
+    
+    }
+
+    #[Route('/admin-user/{id}', name: 'app_admin_view_user')]
+    public function viewUser($id, UserRepository $userRepository): Response
+    {
+        $user = $userRepository->find($id);
+        $admin = $this->getUser();
+
+        if (!$user) {
+            return $this->redirectToRoute('app_home');  // or show an error
+        }
+
+        return $this->render('admin/adminModifUser.html.twig', [
+            'user' => $user,'admin' => $admin
+        ]);
+    }
+
+    #[Route('/admin-update-user', name: 'app_admin_update_user', methods: ['POST'])]
+    public function adminUpdateUser(Request $request,UserRepository $userRepository, EntityManagerInterface $entityManager): Response
+    {
+        $data = json_decode($request->getContent(), true);
+        $userId = $data['userId'];
+        $userFirstName = $data['userFirstName'];
+        $userLastName = $data['userLastName'];
+        $userEmail = $data['userEmail'];
+        if ($userId == null || $userFirstName == null || $userLastName == null || $userEmail == null ) {
+            return new JsonResponse(['error' => 'Missing data'], 403);
+        }
+
+
+        $user = $userRepository->find($userId);
+
+        if (!$user) {
+            return new JsonResponse(['error' => 'User not found'], 404);
+        }
+        
+        $user->setUserFirstName($userFirstName);
+        $user->setUserLastName($userLastName);
+        $user->setEmail($userEmail);
+
+        $entityManager->persist($user);
+        $entityManager->flush();
+    
+
+        return new JsonResponse(['success' => true]);
+    }
+
 }
