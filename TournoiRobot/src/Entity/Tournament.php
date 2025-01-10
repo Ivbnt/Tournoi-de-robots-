@@ -28,9 +28,6 @@ class Tournament
     #[ORM\Column(length: 255)]
     private ?string $place = null;
 
-    #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    private ?User $tournamentCreator = null;
-
     /**
      * @var Collection<int, Encounter>
      */
@@ -42,6 +39,9 @@ class Tournament
      */
     #[ORM\OneToMany(targetEntity: Team::class, mappedBy: 'tournament')]
     private Collection $teamId;
+
+    #[ORM\ManyToOne(inversedBy: 'tournaments')]
+    private ?User $tournamentCreatorId = null;
 
     public function __construct()
     {
@@ -102,18 +102,6 @@ class Tournament
         return $this;
     }
 
-    public function getTournamentCreator(): ?User
-    {
-        return $this->tournamentCreator;
-    }
-
-    public function setTournamentCreator(?User $tournamentCreator): static
-    {
-        $this->tournamentCreator = $tournamentCreator;
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, Encounter>
      */
@@ -170,6 +158,18 @@ class Tournament
                 $teamId->setTournament(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getTournamentCreatorId(): ?User
+    {
+        return $this->tournamentCreatorId;
+    }
+
+    public function setTournamentCreatorId(?User $tournamentCreatorId): static
+    {
+        $this->tournamentCreatorId = $tournamentCreatorId;
 
         return $this;
     }

@@ -136,7 +136,42 @@
                             <h4 class="text-lg text-white">
                                 Team Name: {{ team.teamName }}
                             </h4>
-                            
+                            <!-- Nom du tournoi (si l'équipe est liée à un Tournament) -->
+                            <p class="text-white">
+                                Tournament:
+                                {% if team.tournament %}
+                                    {{ team.tournament.tournamentName }}
+                                {% else %}
+                                    Aucune compétition
+                                {% endif %}
+                            </p>
+
+                            <!-- Statut de l'équipe -->
+                            <p class="text-white">
+                                Statut:
+                                {% if team.status == 'pending' %}
+                                    <span class="text-yellow-300">En attente</span>
+                                {% elseif team.status == 'approved' %}
+                                    <span class="text-green-300">Acceptée</span>
+                                {% elseif team.status == 'rejected' %}
+                                    <span class="text-red-300">Refusée</span>
+                                {% else %}
+                                    <span>Indéfini</span>
+                                {% endif %}
+                            </p>
+
+                            <!-- Bouton "Supprimer" seulement si status != pending et != rejected -->
+                            {% if team.status in ['pending', 'rejected'] %}
+                                <form 
+                                    method="post"
+                                    action="{{ path('app_team_delete', {'id': team.id}) }}"
+                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette équipe ?');"
+                                >
+                                    <button class="bg-red-600 text-white px-2 py-1 rounded" type="submit">
+                                        Supprimer l'équipe
+                                    </button>
+                                </form>
+                            {% endif %}
                             <!-- Bouton/flèche pour toggler l'affichage des membres -->
                             <button
                                 type="button"
@@ -156,140 +191,156 @@
                                             <div>
                                                 {{ member.memberFirstName }} {{ member.memberLastName }} - {{ member.email }}
                                             </div>
-                                            
-                                            {% if not isCreator %}
-                                                <!-- Bouton pour dérouler/replier le formulaire de modification -->
-                                                <button
-                                                    type="button"
-                                                    class="bg-blue-700 hover:bg-blue-800 text-white px-2 py-1 rounded ml-2"
-                                                    onclick="document.getElementById('edit-member-form-{{ member.id }}').classList.toggle('hidden')"
-                                                >
-                                                    Modifier
-                                                </button>
 
-                                                <form 
-                                                    method="post" 
-                                                    action="{{ path('app_member_delete', {'id': member.id}) }}"
-                                                    style="display:inline;"
-                                                    onsubmit="return confirm('Voulez-vous vraiment supprimer ce membre ?');"
-                                                >
-                                                    <button type="submit" class="bg-red-600 hover:bg-red-800 text-white px-2 py-1 rounded">
-                                                        Supprimer
-                                                    </button>
-                                                </form>
-
-                                                <!-- Formulaire inline caché par défaut -->
-                                                <div
-                                                    id="edit-member-form-{{ member.id }}"
-                                                    class="hidden mt-2 p-2 bg-gray-800 rounded"
-                                                >
-                                                    <form 
-                                                        method="post"
-                                                        action="{{ path('app_member_edit_inline', {'id': member.id}) }}"
+                                            {%if isCreator%}
+                                            <!-- Vous pouvez afficher un badge "Créateur" ou rien du tout -->
+                                                    <span class="ml-4 text-sm font-semibold bg-gray-600 px-2 py-1 rounded">Créateur</span>
+                                            {% endif %}
+                                            {% if team.status in ['pending', 'rejected'] %}
+                                                {% if not isCreator %}
+                                                    <!-- Bouton pour dérouler/replier le formulaire de modification -->
+                                                    <button
+                                                        type="button"
+                                                        class="bg-blue-700 hover:bg-blue-800 text-white px-2 py-1 rounded ml-2"
+                                                        onclick="document.getElementById('edit-member-form-{{ member.id }}').classList.toggle('hidden')"
                                                     >
-                                                        <div class="mb-2">
-                                                            <label for="firstName-{{ member.id }}" class="block text-white">Prénom :</label>
-                                                            <input
-                                                                type="text"
-                                                                name="firstName"
-                                                                id="firstName-{{ member.id }}"
-                                                                value="{{ member.memberFirstName }}"
-                                                                class="w-full p-2 bg-gray-700 text-white rounded-md"
-                                                                required
-                                                            >
-                                                        </div>
+                                                        Modifier
+                                                    </button>
 
-                                                        <div class="mb-2">
-                                                            <label for="lastName-{{ member.id }}" class="block text-white">Nom :</label>
-                                                            <input
-                                                                type="text"
-                                                                name="lastName"
-                                                                id="lastName-{{ member.id }}"
-                                                                value="{{ member.memberLastName }}"
-                                                                class="w-full p-2 bg-gray-700 text-white rounded-md"
-                                                                required
-                                                            >
-                                                        </div>
-
-                                                        <div class="mb-2">
-                                                            <label for="email-{{ member.id }}" class="block text-white">Email :</label>
-                                                            <input
-                                                                type="email"
-                                                                name="email"
-                                                                id="email-{{ member.id }}"
-                                                                value="{{ member.email }}"
-                                                                class="w-full p-2 bg-gray-700 text-white rounded-md"
-                                                                required
-                                                            >
-                                                        </div>
-
-                                                        <button
-                                                            type="submit"
-                                                            class="bg-green-600 hover:bg-green-500 text-white px-3 py-1 rounded"
-                                                        >
-                                                            Enregistrer
+                                                    <form 
+                                                        method="post" 
+                                                        action="{{ path('app_member_delete', {'id': member.id}) }}"
+                                                        style="display:inline;"
+                                                        onsubmit="return confirm('Voulez-vous vraiment supprimer ce membre ?');"
+                                                    >
+                                                        <button type="submit" class="bg-red-600 hover:bg-red-800 text-white px-2 py-1 rounded">
+                                                            Supprimer
                                                         </button>
                                                     </form>
-                                                </div>
-                                            {% else %}
-                                                <!-- Vous pouvez afficher un badge "Créateur" ou rien du tout -->
-                                                <span class="ml-4 text-sm font-semibold bg-gray-600 px-2 py-1 rounded">Créateur</span>
+
+                                                    <!-- Formulaire inline caché par défaut -->
+                                                    <div
+                                                        id="edit-member-form-{{ member.id }}"
+                                                        class="hidden mt-2 p-2 bg-gray-800 rounded"
+                                                    >
+                                                        <form 
+                                                            method="post"
+                                                            action="{{ path('app_member_edit_inline', {'id': member.id}) }}"
+                                                        >
+                                                            <div class="mb-2">
+                                                                <label for="firstName-{{ member.id }}" class="block text-white">Prénom :</label>
+                                                                <input
+                                                                    type="text"
+                                                                    name="firstName"
+                                                                    id="firstName-{{ member.id }}"
+                                                                    value="{{ member.memberFirstName }}"
+                                                                    class="w-full p-2 bg-gray-700 text-white rounded-md"
+                                                                    required
+                                                                >
+                                                            </div>
+
+                                                            <div class="mb-2">
+                                                                <label for="lastName-{{ member.id }}" class="block text-white">Nom :</label>
+                                                                <input
+                                                                    type="text"
+                                                                    name="lastName"
+                                                                    id="lastName-{{ member.id }}"
+                                                                    value="{{ member.memberLastName }}"
+                                                                    class="w-full p-2 bg-gray-700 text-white rounded-md"
+                                                                    required
+                                                                >
+                                                            </div>
+
+                                                            <div class="mb-2">
+                                                                <label for="email-{{ member.id }}" class="block text-white">Email :</label>
+                                                                <input
+                                                                    type="email"
+                                                                    name="email"
+                                                                    id="email-{{ member.id }}"
+                                                                    value="{{ member.email }}"
+                                                                    class="w-full p-2 bg-gray-700 text-white rounded-md"
+                                                                    required
+                                                                >
+                                                            </div>
+
+                                                            <button
+                                                                type="submit"
+                                                                class="bg-green-600 hover:bg-green-500 text-white px-3 py-1 rounded"
+                                                            >
+                                                                Enregistrer
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                {% endif %}
                                             {% endif %}
                                             <!-- (Optionnel) Bouton supprimer, etc. -->
                                         </li>
                                     {% endfor %}
-                                    <button
-                                        type="button"
-                                        class="mt-4 bg-green-600 text-white px-3 py-1 rounded hover:bg-green-500"
-                                        onclick="document.getElementById('add-member-form-{{ team.id }}').classList.toggle('hidden')"
-                                    >
-                                        + Ajouter un membre
-                                    </button>
+                                    {% if team.status in ['pending', 'rejected'] %}
+                                        <button
+                                            type="button"
+                                            class="mt-4 bg-green-600 text-white px-3 py-1 rounded hover:bg-green-500"
+                                            onclick="document.getElementById('add-member-form-{{ team.id }}').classList.toggle('hidden')"
+                                        >
+                                            + Ajouter un membre
+                                        </button>
 
-                                    <!-- Formulaire caché par défaut -->
-                                    <div id="add-member-form-{{ team.id }}" class="hidden mt-4 p-4 bg-gray-800 rounded">
-                                        <form method="post" action="{{ path('app_team_add_member', {'id': team.id}) }}">
-                                            <div class="mb-2">
-                                                <label for="firstName" class="block text-white">Prénom :</label>
-                                                <input 
-                                                    type="text" 
-                                                    name="firstName" 
-                                                    id="firstName" 
-                                                    required 
-                                                    class="w-full p-2 bg-gray-700 text-white rounded-md"
+                                        <!-- Formulaire caché par défaut -->
+                                        <div id="add-member-form-{{ team.id }}" class="hidden mt-4 p-4 bg-gray-800 rounded">
+                                            <form method="post" action="{{ path('app_team_add_member', {'id': team.id}) }}">
+                                                <div class="mb-2">
+                                                    <label for="firstName" class="block text-white">Prénom :</label>
+                                                    <input 
+                                                        type="text" 
+                                                        name="firstName" 
+                                                        id="firstName" 
+                                                        required 
+                                                        class="w-full p-2 bg-gray-700 text-white rounded-md"
+                                                    >
+                                                </div>
+
+                                                <div class="mb-2">
+                                                    <label for="lastName" class="block text-white">Nom :</label>
+                                                    <input 
+                                                        type="text" 
+                                                        name="lastName" 
+                                                        id="lastName" 
+                                                        required 
+                                                        class="w-full p-2 bg-gray-700 text-white rounded-md"
+                                                    >
+                                                </div>
+
+                                                <div class="mb-2">
+                                                    <label for="email" class="block text-white">Email :</label>
+                                                    <input 
+                                                        type="email" 
+                                                        name="email" 
+                                                        id="email" 
+                                                        required 
+                                                        class="w-full p-2 bg-gray-700 text-white rounded-md"
+                                                    >
+                                                </div>
+
+                                                <button 
+                                                    type="submit" 
+                                                    class="mt-2 bg-green-600 text-white px-3 py-1 rounded hover:bg-green-500"
                                                 >
-                                            </div>
-
-                                            <div class="mb-2">
-                                                <label for="lastName" class="block text-white">Nom :</label>
-                                                <input 
-                                                    type="text" 
-                                                    name="lastName" 
-                                                    id="lastName" 
-                                                    required 
-                                                    class="w-full p-2 bg-gray-700 text-white rounded-md"
-                                                >
-                                            </div>
-
-                                            <div class="mb-2">
-                                                <label for="email" class="block text-white">Email :</label>
-                                                <input 
-                                                    type="email" 
-                                                    name="email" 
-                                                    id="email" 
-                                                    required 
-                                                    class="w-full p-2 bg-gray-700 text-white rounded-md"
-                                                >
-                                            </div>
-
-                                            <button 
-                                                type="submit" 
-                                                class="mt-2 bg-green-600 text-white px-3 py-1 rounded hover:bg-green-500"
+                                                    Enregistrer
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                    {% if team.status == 'rejected' %}
+                                        <form method="post" action="{{ path('app_team_resubmit', {'id': team.id}) }}">
+                                            <button
+                                                type="submit"
+                                                class="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+                                                onclick="return confirm('Voulez-vous vraiment repasser l\'équipe en attente ?');"
                                             >
-                                                Enregistrer
+                                                Redemander la validation
                                             </button>
                                         </form>
-                                    </div>
+                                    {% endif %}
                                 </ul>
                             </div>
                             
@@ -333,6 +384,13 @@
                         <button type="button" id="addMemberButton" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-500">Add Member</button>
                         <button type="button" id="removeMemberButton" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-500">Remove Member</button>
                     </div>
+
+                    <label for="tournament" class="text-white">Tournament:</label>
+                        <select id="tournament" name="tournamentId" class="w-full p-3 bg-gray-700 text-white rounded-lg ...">
+                            {% for tournament in tournaments %}
+                                <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
+                            {% endfor %}
+                        </select>
 
                     <div class="flex justify-end">
                         <button type="submit" class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Create Team</button>
