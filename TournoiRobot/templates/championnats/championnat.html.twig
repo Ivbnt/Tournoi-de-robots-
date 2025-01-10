@@ -50,23 +50,30 @@
 
         <!-- User actions -->
         <div class="flex space-x-4 flex items-center justify-center">
-            {% if user %}
+            {% if is_granted('IS_IMPERSONATOR') %}
                 <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+                <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
+                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+                    Revenir au menu admin
+                </button>
+                </a>
+            {% elseif app.user %}
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ app.user.userFirstName }}</h1>
                 <a href="{{ path('app_logout') }}">
-                    <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                        Déconnexion
-                    </button>
+                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+                    Déconnexion
+                </button>
                 </a>
             {% else %}
                 <a href="{{ path('app_login') }}">
-                    <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                        Connexion
-                    </button>
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Connexion
+                </button>
                 </a>
                 <a href="{{ path('app_register') }}">
-                    <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                        Inscription
-                    </button>
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Inscription
+                </button>
                 </a>
             {% endif %}
         </div>

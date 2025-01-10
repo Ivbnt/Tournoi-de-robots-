@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AdminTeams</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleButton = document.getElementById('toggle-tournament-actions');
+            const dropdownContent = document.getElementById('tournament-actions-dropdown');
+
+            toggleButton.addEventListener('click', () => {
+                dropdownContent.classList.toggle('hidden');
+            });
+
+            dropdownContent.addEventListener('mouseleave', () => {
+                dropdownContent.classList.add('hidden');
+            });
+        });
+    </script>
 </head>
 
 <body class="bg-gray-900 text-gray-100 font-sans">
@@ -62,9 +76,23 @@
 
             <!-- Action Buttons -->
             <div class="flex justify-center space-x-4">
-                <a href="{{ path('app_adminTeam') }}"><button class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Gérer les équipes</button></a>
-                <a href="{{ path('app_admin_list_users') }}"><button class="bg-green-500 text-white py-2 px-6 rounded-md hover:bg-green-700">Gérer les utilisateurs</button></a>
-                <a href="{{ path('app_adminTournament') }}"><button class="bg-yellow-500 text-white py-2 px-6 rounded-md hover:bg-yellow-700">Gérer les tournois</button></a>
+                <a href="{{ path('app_adminTeam') }}">
+                    <button class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Gérer les équipes</button>
+                </a>
+                <a href="{{ path('app_admin_list_users') }}">
+                    <button class="bg-green-500 text-white py-2 px-6 rounded-md hover:bg-green-700">Gérer les utilisateurs</button>
+                </a>
+
+                <!-- Dropdown Button for Tournaments -->
+                <div class="relative">
+                    <button id="toggle-tournament-actions" class="bg-yellow-500 text-white py-2 px-6 rounded-md hover:bg-yellow-700">
+                        Gérer les tournois
+                    </button>
+                    <div id="tournament-actions-dropdown" class="hidden absolute bg-gray-800 text-white rounded-md shadow-lg mt-2 w-full">
+                        <a href="{{ path('app_adminTournament') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Créer</a>
+                        <a href="{{ path('app_championnat') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Modifier</a>
+                    </div>
+                </div>
             </div>
         </div>
     </main>

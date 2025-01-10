@@ -106,6 +106,25 @@
 
                 matchesModule.classList.remove('hidden');
             });
+
+            // Modifier la taille du tournoi
+            const updateSizeButton = document.getElementById('update-tournament-size');
+            const tournamentSizeInput = document.getElementById('tournament-size');
+
+            updateSizeButton.addEventListener('click', () => {
+                const newSize = parseInt(tournamentSizeInput.value);
+
+                if (isNaN(newSize) || newSize <= 0) {
+                    alert('Veuillez entrer une taille valide pour le tournoi.');
+                    return;
+                }
+
+                const acceptedTeamsList = document.getElementById('accepted-teams-list');
+                const currentCount = acceptedTeamsList.children.length;
+
+                acceptedTeamsCounter.textContent = `${currentCount}/${newSize}`;
+                alert(`La taille du tournoi a été mise à jour à ${newSize} équipes.`);
+            });
         });
     </script>
 </head>
@@ -170,7 +189,10 @@
             <ul class="space-y-2">
                 <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
                     <div class="flex justify-between items-center">
-                        <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                        <div>
+                            <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                            <button class=" bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 mr-2">modifier</button>
+                        </div>
                         <span class="team-name text-l font-semibold mb-2">Équipe 1</span>
                         <div class="flex space-x-2">
                             <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
@@ -184,7 +206,10 @@
                 </li>
                 <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
                     <div class="flex justify-between items-center">
-                        <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                        <div>
+                            <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                            <button class=" bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 mr-2">modifier</button>
+                        </div>
                         <span class="team-name text-l font-semibold mb-2">Équipe 2</span>
                         <div class="flex space-x-2">
                             <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
@@ -242,7 +267,12 @@
                     <input type="date" id="tournament-end" 
                         class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
                 </div>
-                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full">Enregistrer</button>
+                <div class="mb-4">
+                    <label for="tournament-size" class="block text-sm font-medium text-gray-400 mb-2">Taille du tournoi (nombre d'équipes)</label>
+                    <input type="number" id="tournament-size" placeholder="Nombre d'équipes" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full mt-4">Enregistrer</button>
             </form>
         </div>
 
