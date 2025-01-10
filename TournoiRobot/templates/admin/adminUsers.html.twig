@@ -254,37 +254,7 @@
             </ul>
         </aside>
 
-        <!-- Contenu principal -->
-        <main class="flex-1 bg-gray-900 p-6">
-            <div class="bg-gray-800 p-4 rounded-lg shadow-lg w-full max-w-3xl mx-auto">
-                <!-- Barre de recherche -->
-                <div class="mb-4">
-                    <input type="text" id="search-input" placeholder="Rechercher une personne..."
-                        class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                </div>
 
-                <h2 class="text-2xl font-semibold text-white mb-4">Liste des personnes inscrites</h2>
-                <ul id="user-list" class="space-y-4">
-                    <!-- Exemple de personne -->
-                    {% for user in users %}
-                        <li id="user-row-{{ user.id }}" class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
-                            <span class="text-white">{{ user.userLastName }} {{ user.userFirstName }}</span>
-                            <div class="space-x-4">
-                                <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class="bg-blue-500 text-white px-4 py-2 rounded">
-                                    Toggle orga
-                                </button>
-                                <button onclick="delUser({{ user.id }})" class="bg-green-500 text-white px-4 py-2 rounded">
-                                    Delete
-                                </button>
-                                <button  onclick="incarnerUser({{ user.id }})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
-                                    Incarner
-                                </button>
-                            </div>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </main>
     </div>
 </body>
 
