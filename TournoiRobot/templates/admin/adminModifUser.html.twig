@@ -49,7 +49,6 @@
 
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState === 4 && xhr.status === 200) {
-                        // Mise à jour de l'interface sans recharger la page
                         alert("Rôle ajouté avec succès !");
                     }
                 };
@@ -59,7 +58,6 @@
             }
         }
 
-        // Fonction pour supprimer un utilisateur
         function delUser(userId) {
             if (confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")) {
                 const xhr = new XMLHttpRequest();
@@ -68,9 +66,7 @@
 
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState === 4 && xhr.status === 200) {
-                        // Mise à jour de l'interface sans recharger la page
                         alert("Utilisateur supprimé avec succès !");
-                        // Dynamically remove the user row (assuming the user row has the user id as part of the class)
                         const userRow = document.getElementById('user-row-' + userId);
                         if (userRow) {
                             userRow.remove();
@@ -83,7 +79,7 @@
             }
         }
 
-        function updateUser(userId)  {
+        function updateUser(userId) {
             const firstName = document.getElementById('first-name').value;
             const lastName = document.getElementById('name').value;
             const email = document.getElementById('email').value;
@@ -92,18 +88,16 @@
             xhr.open('POST', '{{ path('app_admin_update_user') }}', true);
             xhr.setRequestHeader('Content-Type', 'application/json');
 
-
             const data = JSON.stringify({ 
                 userId: userId , 
                 userFirstName: firstName,
                 userLastName: lastName,
-                userEmail: email});
+                userEmail: email });
 
             xhr.onload = function() {
                 if (xhr.status === 200) {
                     const response = JSON.parse(xhr.responseText);
                     if (response.success) {
-                        // Redirect to the list of users
                         window.location.href = '{{ path('app_admin_list_users') }}';
                     } else {
                         alert(response.error || 'An error occurred');
@@ -114,135 +108,63 @@
             };
             xhr.send(data);
         }
-        
-        
     </script>
 </head>
 
 <body class="bg-gray-900 text-gray-100 font-sans">
-    <!-- Navbar -->
-    <header class="bg-gray-800 px-8 py-4 flex items-center justify-between">
-        <!-- Menu Burger en haut de la page -->
-        <div class="flex p-4">
-            <button id="burger-menu" class="text-white">
-                <div class="w-6 h-1 bg-white mb-1"></div>
-                <div class="w-6 h-1 bg-white mb-1"></div>
-                <div class="w-6 h-1 bg-white mb-1"></div>
-            </button>
-        </div>
+    {% include 'navbar.html.twig' %}
 
-        <!-- Navbar avec les onglets -->
-        <div class="flex flex-grow space-x-4">
-            <nav class="flex space-x-4">
-                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
-                <a href="#" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
-                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
-                <div class="relative group">
-                    <div id="more-button" class="relative cursor-pointer flex items-center space-x-1">
-                      <!--  <span>MORE</span> 
-                        <svg id="more-arrow" class="w-4 h-4 transform transition-transform" xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        </svg>
-                    </div>
-                    <div id="more-dropdown" class="hidden absolute bg-gray-700 text-gray-100 rounded shadow-lg mt-2 py-2 right-0">
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 1</a>
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 2</a>
-                        <a href="#" class="block px-4 py-2 hover:bg-gray-600">Option 3</a>
-                    </div>
-                </div> -->
-            </nav>
-        </div>
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700">
+            <h2 class="text-lg font-semibold">Menu</h2>
+            <ul class="space-y-2">
+                <li><a href="{{ path('app_adminIndex') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Dashboard</a></li>
+                <li><a href="{{ path('app_admin_list_users') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Utilisateurs</a></li>
+                <li><a href="{{ path('app_adminTeam') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Équipes</a></li>
+                <li><a href="{{ path('app_adminTournament') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Créer Tournois</a></li>
+                <li><a href="{{ path('app_championnat') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Tournois</a></li>
+            </ul>
+        </aside>
 
-        <!-- User actions -->
-        <div class="flex space-x-4 flex items-center justify-center">
-            {% if is_granted('IS_IMPERSONATOR') %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ admin.userFirstName }}</h1>
-                <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
-                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                    Revenir au menu admin
-                </button>
-                </a>
-            {% elseif user %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ admin.userFirstName }}</h1>
-                <a href="{{ path('app_logout') }}">
-                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                    Déconnexion
-                </button>
-                </a>
-            {% else %}
-                <a href="{{ path('app_login') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Connexion
-                </button>
-                </a>
-                <a href="{{ path('app_register') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Inscription
-                </button>
-                </a>
-            {% endif %}
-        </div>
-    </header>
+        <!-- Main Section -->
+        <div class="flex-1 p-6">
 
-    <!-- Sidebar (Menu Latéral) -->
-    <div id="sidebar" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 z-50 p-6 w-64 space-y-6">
-        <div class="flex justify-end">
-            <button id="close-sidebar" class="text-white text-2xl">&times;</button>
+            <div class="flex justify-center items-center min-h-screen">
+                <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-4/5 md:w-2/3 lg:w-1/2">
+                    <h2 class="text-2xl font-semibold text-yellow-500 mb-6">Modifier les informations de l'utilisateur</h2>
+                    <form id="update-user-form" class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-100">Nom</label>
+                            <input type="text" id="name" name="name" placeholder="Entrez le nom"
+                                class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                                value="{{user.userLastName}}">
+                        </div>
+                        <div>
+                            <label for="first-name" class="block text-sm font-medium text-gray-100">Prénom</label>
+                            <input type="text" id="first-name" name="first-name" placeholder="Entrez le prénom"
+                                class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                                value="{{user.userFirstName}}">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-100">Email</label>
+                            <input type="email" id="email" name="email" placeholder="Entrez l'email"
+                                class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                                value="{{user.Email}}">
+                        </div>
+                        <div class="flex justify-between">
+                            <button type="button" onclick="updateUser({{ user.id }})" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                                Sauvegarder les modifications
+                            </button>
+                            <a href="{{ path('app_admin_list_users') }}">
+                                <button type="button" class="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700">Annuler</button>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-        <ul class="space-y-6">
-            <li><a href="#" class="text-white">Utilisateurs</a></li>
-            <li><a href="#" class="text-white">Teams</a></li>
-            <li><a href="#" class="text-white">Abonnements</a></li>
-        </ul>
     </div>
-
-    <!-- Main Section -->
-<div class="flex justify-center items-center min-h-screen">
-    <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-4/5 md:w-2/3 lg:w-1/2">
-        <h2 class="text-2xl font-semibold text-yellow-500 mb-6">Modifier les informations de l'utilisateur</h2>
-
-        <!-- Formulaire de modification -->
-        <form id="update-user-form" class="space-y-6">
-            <!-- Nom -->
-            <div>
-                <label for="name" class="block text-sm font-medium text-gray-100">Nom</label>
-                <input type="text" id="name" name="name" placeholder="Entrez le nom"
-                    class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    value="{{user.userLastName}}">
-                    
-            </div>
-
-            <!-- Prénom -->
-            <div>
-                <label for="first-name" class="block text-sm font-medium text-gray-100">Prénom</label>
-                <input type="text" id="first-name" name="first-name" placeholder="Entrez le prénom"
-                    class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    value="{{user.userFirstName}}">
-            </div>
-
-            <!-- Email -->
-            <div>
-                <label for="email" class="block text-sm font-medium text-gray-100">Email</label>
-                <input type="email" id="email" name="email" placeholder="Entrez l'email"
-                    class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                    value="{{user.Email}}">
-            </div>
-
-            <!-- Boutons -->
-            <div class="flex justify-between">
-                <button type="button" onclick="updateUser({{ user.id }})" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700">
-                    Sauvegarder les modifications
-                </button>
-                <a href="{{ path('app_admin_list_users') }}"><button type="button" class="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700" >
-                    Annuler
-                </button></a>
-            </div>
-        </form>
-    </div>
-</div>
-
 </body>
 
 </html>
