@@ -49,46 +49,38 @@
                 <button  onclick="location.href='{{ path('app_adminTournament') }}'" class="bg-gray-600 text-white py-2 px-6 rounded-lg hover:bg-gray-500">Create</button>
                 {% endif %}
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Sample Tournament Cards -->
-                <a href="{{ path('app_tournois') }}" class="tournament-card bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-2xl transition relative block border border-gray-700">
-                    <h2 class="text-xl font-semibold mb-2">Tournoi de Football</h2>
-                    <p class="text-gray-400 text-sm">Lieu : Paris</p>
-                    <p class="text-gray-400 text-sm">Du : 10/03/2023</p>
-                    <p class="text-gray-400 text-sm">Au : 12/03/2023</p>
-                    {% if is_granted('ROLE_ORGANISATEUR') %}
-                    <button onclick="location.href='{{ path('app_tournoisDashboard') }}'" class="absolute bottom-4 right-4 bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600">
-                        Modifier
-                    </button>
-                    {% endif %}
-                </a>
-
-                <a href="#" class="tournament-card bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-2xl transition relative block border border-gray-700">
-                    <h2 class="text-xl font-semibold mb-2">Tournoi de Basketball</h2>
-                    <p class="text-gray-400 text-sm">Lieu : Lyon</p>
-                    <p class="text-gray-400 text-sm">Du : 15/04/2023</p>
-                    <p class="text-gray-400 text-sm">Au : 17/04/2023</p>
-                    {% if is_granted('ROLE_ORGANISATEUR') %}
-                    <button onclick="location.href='{{ path('app_tournoisDashboard') }}'" class="absolute bottom-4 right-4 bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600">
-                        Modifier
-                    </button>
-                    {% endif %}
-                </a>
-
-                <a href="#" class="tournament-card bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-2xl transition relative block border border-gray-700">
-                    <h2 class="text-xl font-semibold mb-2">Tournoi d'Échecs</h2>
-                    <p class="text-gray-400 text-sm">Lieu : Marseille</p>
-                    <p class="text-gray-400 text-sm">Du : 20/05/2023</p>
-                    <p class="text-gray-400 text-sm">Au : 22/05/2023</p>
-                    {% if is_granted('ROLE_ORGANISATEUR') %}
-                    <button onclick="location.href='{{ path('app_tournoisDashboard') }}'" class="absolute bottom-4 right-4 bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600">
-                        Modifier
-                    </button>
-                    {% endif %}
-                </a>
-
-                
+                {% for tournament in ingoingTournaments %}
+                    <a href="{{ path('app_tournois', {'id': tournament.id}) }}" class="tournament-card bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-2xl transition relative block border border-gray-700">
+                        <h2 class="text-xl font-semibold mb-2">{{ tournament.tournamentName}}</h2>
+                        <p class="text-gray-400 text-sm">Lieu : {{ tournament.place }}</p>
+                        <p class="text-gray-400 text-sm">Du : {{ tournament.startDate|date('d-m-Y')}}</p>
+                        <p class="text-gray-400 text-sm">Au : {{ tournament.endDate|date('d-m-Y')}}</p>
+                        {% if is_granted('ROLE_ORGANISATEUR') %}
+                        <button onclick="event.preventDefault(); event.stopPropagation(); window.location.href='{{ path('app_tournoisDashboard', {'id': tournament.id}) }}';" class="absolute bottom-4 right-4 bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600">
+                            Modifier
+                        </button>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+                {% for tournament in endedTournaments %}
+                    <a href="{{ path('app_tournois', {'id': tournament.id}) }}" class="tournament-card bg-gray-800 opacity-60 cursor-not-allowed p-6 rounded-lg shadow-lg transition relative block border border-gray-700">
+                        <div class="relative">
+                            <h2 class="text-xl font-semibold mb-2">{{ tournament.tournamentName}}</h2>
+                            <p class="text-gray-400 text-sm">Lieu : {{ tournament.place }}</p>
+                            <p class="text-gray-400 text-sm">Du : {{ tournament.startDate|date('d-m-Y')}}</p>
+                            <p class="text-gray-400 text-sm">Au : {{ tournament.endDate|date('d-m-Y')}}</p>
+                            <div class="absolute top-0 right-0 bg-gray-600 text-white text-xs px-2 py-1 rounded">
+                                Terminé
+                            </div>
+                        </div>
+                        {% if is_granted('ROLE_ORGANISATEUR') %}
+                        <button onclick="event.preventDefault(); event.stopPropagation(); window.location.href='{{ path('app_tournoisDashboard', {'id': tournament.id}) }}';" class="absolute bottom-4 right-4 bg-yellow-500 text-white py-2 px-4 rounded-lg hover:bg-yellow-600">
+                            Modifier
+                        </button>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
             </div>
         </div>
     </main>

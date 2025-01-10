@@ -60,6 +60,7 @@
                     });
                 });
             });
+            
 
             document.querySelectorAll('.team-item .bg-red-500').forEach(button => {
                 button.addEventListener('click', (event) => {
@@ -83,28 +84,168 @@
                 }
 
                 const matchesModule = document.getElementById('matches-module');
-                matchesModule.innerHTML = '<h2 class="text-2xl font-semibold mb-4">Liste des affrontements</h2>';
-
-                for (let i = 0; i < teams.length; i += 2) {
-                    const team1 = teams[i];
-                    const team2 = teams[i + 1] || '---';
+                matchesModule.innerHTML = '<h2 class="text-2xl font-semibold mb-4">Ajouter un score</h2>';
+                const tournamentId = {{ tournament.id }};
+                    
                     matchesModule.innerHTML += `
-                        <div class="bg-gray-700 p-4 rounded-lg mb-4">
-                            <div class="flex justify-between items-center">
-                                <span>${team1}</span>
-                                <span>VS</span>
-                                <span>${team2}</span>
-                            </div>
-                            <div class="flex space-x-4 mt-4">
-                                <input type="number" placeholder="Score ${team1}" class="bg-gray-600 text-white py-2 px-4 rounded-lg w-full focus:outline-none">
-                                <input type="number" placeholder="Score ${team2}" class="bg-gray-600 text-white py-2 px-4 rounded-lg w-full focus:outline-none">
-                            </div>
-                            <button class="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 mt-4 w-full">Valider le gagnant</button>
-                        </div>
-                    `;
-                }
+                      <div class="bg-gray-700 p-4 rounded-lg mb-4">
+    {# Messages d'erreur #}
+    {% for message in app.flashes('error') %}
+        <div class="bg-red-500 text-white p-3 rounded-lg mb-4">
+            {{ message }}
+        </div>
+    {% endfor %}
 
+    {# Messages de succès #}
+    {% for message in app.flashes('success') %}
+        <div class="bg-green-500 text-white p-3 rounded-lg mb-4">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <form method="POST" action="{{ path('app_admin_set_score_done', { 'tournamentId': tournament.id }) }}" class="space-y-4">
+        <!-- Labels des équipes -->
+        <div class="flex justify-between mb-2">
+            <label for="id1" class="text-white font-semibold">Équipe bleue</label>
+            <label for="id2" class="text-white font-semibold">Équipe verte</label>
+        </div>
+
+        <!-- Select des équipes -->
+        <div class="flex gap-4 mb-4">
+            <select id="id1" name="id1" required class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none">
+                <option value="">Sélectionnez une équipe</option>
+                {% for team in teams %}
+                    <option value="{{ team.id }}">{{ team.teamName }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="flex items-center text-white font-medium">
+                contre
+            </div>
+
+            <select id="id2" name="id2" required class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none">
+                <option value="">Sélectionnez une équipe</option>
+                {% for team in teams %}
+                    <option value="{{ team.id }}">{{ team.teamName }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Labels des scores -->
+        <div class="flex justify-between mb-2">
+            <label for="scoreBleu" class="text-white font-semibold">Score</label>
+            <div class="text-white font-semibold">-</div>
+            <label for="scoreVert" class="text-white font-semibold">Score</label>
+        </div>
+
+        <!-- Inputs des scores -->
+        <div class="flex gap-4 mb-4">
+            <input type="text" id="scoreBleu" name="scoreBleu" required
+                class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none"
+                pattern="[0-9Ff]*"
+                title="Entrez un nombre ou F pour forfait"
+                oninvalid="this.setCustomValidity('Veuillez entrer un nombre ou F pour forfait')"
+                oninput="this.setCustomValidity('')"/>
+            
+            <input type="text" id="scoreVert" name="scoreVert" required
+                class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none"
+                pattern="[0-9Ff]*"
+                title="Entrez un nombre ou F pour forfait"
+                oninvalid="this.setCustomValidity('Veuillez entrer un nombre ou F pour forfait')"
+                oninput="this.setCustomValidity('')"/>
+        </div>
+
+        <!-- Bouton de validation -->
+        <button type="submit" class="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 w-full">
+            Envoyer
+        </button>
+    </form>
+</div>
+
+
+
+                    `;
                 matchesModule.classList.remove('hidden');
+            });
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const form = document.querySelector('form');
+                const select1 = document.getElementById('id1');
+                const select2 = document.getElementById('id2');
+                
+                form.addEventListener('submit', function(e) {
+                    // Vérification que les deux équipes sont différentes
+                    if (select1.value === select2.value && select1.value !== '') {
+                        e.preventDefault();
+                        alert('Une équipe ne peut pas jouer contre elle-même');
+                        return;
+                    }
+
+                    // Vérification que les équipes sont sélectionnées
+                    if (select1.value === '' || select2.value === '') {
+                        e.preventDefault();
+                        alert('Veuillez sélectionner les deux équipes');
+                        return;
+                    }
+                });
+            });
+
+            const select1 = document.getElementById('id1');
+            const select2 = document.getElementById('id2');
+
+            function updateOptions() {
+                const selectedTeam1 = select1.value;
+                Array.from(select2.options).forEach(option => {
+                    if (option.value === selectedTeam1) {
+                        option.disabled = true;
+                    } else {
+                        option.disabled = false;
+                    }
+                });
+            }
+
+            select1.addEventListener('change', updateOptions);
+            select2.addEventListener('change', updateOptions);
+            updateOptions();
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const form = document.querySelector('form');
+                const select1 = document.getElementById('id1');
+                const select2 = document.getElementById('id2');
+                const scoreBleu = document.getElementById('scoreBleu');
+                const scoreVert = document.getElementById('scoreVert');
+                
+                form.addEventListener('submit', function(e) {
+                    // Réinitialisation des styles d'erreur
+                    select1.classList.remove('border-red-500');
+                    select2.classList.remove('border-red-500');
+                    
+                    // Vérification que les équipes sont sélectionnées
+                    if (select1.value === '' || select2.value === '') {
+                        e.preventDefault();
+                        alert('Veuillez sélectionner les deux équipes');
+                        if (select1.value === '') select1.classList.add('border-red-500');
+                        if (select2.value === '') select2.classList.add('border-red-500');
+                        return;
+                    }
+
+                    // Vérification que les deux équipes sont différentes
+                    if (select1.value === select2.value) {
+                        e.preventDefault();
+                        alert('Une équipe ne peut pas jouer contre elle-même');
+                        select1.classList.add('border-red-500');
+                        select2.classList.add('border-red-500');
+                        return;
+                    }
+
+                    // Validation du format des scores
+                    const scorePattern = /^[0-9Ff]*$/;
+                    if (!scorePattern.test(scoreBleu.value) || !scorePattern.test(scoreVert.value)) {
+                        e.preventDefault();
+                        alert('Les scores doivent être des nombres ou F pour forfait');
+                        return;
+                    }
+                });
             });
 
             // Modifier la taille du tournoi

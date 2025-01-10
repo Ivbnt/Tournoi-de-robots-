@@ -31,6 +31,12 @@ class Encounter
     #[ORM\ManyToOne(inversedBy: 'encounters')]
     private ?Tournament $tournament = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?bool $isForfeitBlue = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?bool $isForfeitGreen = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -104,6 +110,30 @@ class Encounter
     public function setTournament(?Tournament $tournament): static
     {
         $this->tournament = $tournament;
+
+        return $this;
+    }
+
+    public function isForfeitBlue(): ?bool
+    {
+        return $this->isForfeitBlue;
+    }
+
+    public function setForfeitBlue(?bool $isForfeitBlue): static
+    {
+        $this->isForfeitBlue = $isForfeitBlue;
+
+        return $this;
+    }
+
+    public function isForfeitGreen(): ?bool
+    {
+        return $this->isForfeitGreen;
+    }
+
+    public function setForfeitGreen(?bool $isForfeitGreen): static
+    {
+        $this->isForfeitGreen = $isForfeitGreen;
 
         return $this;
     }

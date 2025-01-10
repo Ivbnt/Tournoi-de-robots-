@@ -16,6 +16,13 @@ class TournamentRepository extends ServiceEntityRepository
         parent::__construct($registry, Tournament::class);
     }
 
+    public function findByExampleField(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
     //     * @return Tournament[] Returns an array of Tournament objects
     //     */
