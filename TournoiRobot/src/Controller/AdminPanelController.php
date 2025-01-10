@@ -187,30 +187,26 @@ class AdminPanelController extends AbstractController
     }
     
     #[Route('/set-score-done/{tournamentId}', name: 'app_admin_set_score_done', methods: 'POST')]
-    public function setScoreDone(Request $request, TeamRepository $teamRepository, TeamRepository $tournamentRepository,EncounterRepository $encounterRepository, int $tournamentId): Response
+    public function setScoreDone(
+        Request $request, 
+        TeamRepository $teamRepository, 
+        TournamentRepository $tournamentRepository,
+        EncounterRepository $encounterRepository,
+        EntityManagerInterface $entityManager,
+        int $tournamentId
+    ): Response
     {
-
         $equipeBleueId = $request->request->get('id1');
         $equipeVerteId = $request->request->get('id2');
         $scoreBleu = $request->request->get('scoreBleu');
         $scoreVert = $request->request->get('scoreVert');
-        
-        if (empty($equipeBleueId) || empty($equipeVerteId) || empty($scoreBleu) || empty($scoreVert)) {
-            $this->addFlash('error', 'Veuillez remplir tous les champs du formulaire.');
-            return $this->redirectToRoute('app_admin_set_score_tournament');
-        }
 
         $tournament = $tournamentRepository->find($tournamentId);
-        if (!$tournament) {
-            $this->addFlash('error', 'Tournoi introuvable.');
-            return $this->redirectToRoute('app_admin_set_score_tournament');
-        }
-
         $equipeBleue = $teamRepository->find($equipeBleueId);
         $equipeVerte = $teamRepository->find($equipeVerteId);
         
-        if (!$equipeBleue || !$equipeVerte) {
-            $this->addFlash('error', 'Une ou plusieurs équipes sont introuvables.');
+        if (!$tournament || !$equipeBleue || !$equipeVerte) {
+            $this->addFlash('error', 'Données invalides.');
             return $this->redirectToRoute('app_admin_set_score_tournament');
         }
 
@@ -220,58 +216,92 @@ class AdminPanelController extends AbstractController
             'tournament' => $tournament
         ]);
 
-        if($encounter){
-            $encounter->setScoreBlue($scoreBleu);
-            $encounter->setScoreGreen($scoreVert);
-            $encounter->setState("Terminé");
-            if ($scoreBleu == $scoreVert){
-                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
-                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
-            }
-            else if ($scoreBleu > $scoreVert){
-                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 3);
-            }
-            else {
-                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 3);
-            }
-        }
-
-        $equipeTemp = $equipeBleue;
-        $equipeBleue = $equipeVerte;
-        $equipeVerte = $equipeTemp;
-
-
-        if(!$encounter){
+        if (!$encounter) {
             $encounter = $encounterRepository->findOneBy([
-                'blueTeam' => $equipeBleue,
-                'greenTeam' => $equipeVerte,
+                'blueTeam' => $equipeVerte,
+                'greenTeam' => $equipeBleue,
                 'tournament' => $tournament
             ]);
-            $encounter->setScoreBlue($scoreBleu);
-            $encounter->setScoreGreen($scoreVert);
-            $encounter->setState("Terminé");
-            if ($scoreBleu == $scoreVert){
-                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
-                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
-            }
-            else if ($scoreBleu > $scoreVert){
-                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 3);
-            }
-            else {
-                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 3);
+            if ($encounter) {
+                $tempEquipe = $equipeBleue;
+                $equipeBleue = $equipeVerte;
+                $equipeVerte = $tempEquipe;
+                
+                $tempScore = $scoreBleu;
+                $scoreBleu = $scoreVert;
+                $scoreVert = $tempScore;
             }
         }
 
         if (!$encounter) {
             $this->addFlash('error', 'Aucune rencontre trouvée pour ces équipes.');
-            return $this->redirectToRoute('app_home_set_score_team');
+            return $this->redirectToRoute('app_admin_set_score_tournament');
         }
-        
 
-        $encounterRepository->save($encounter, true);
+        $oldScoreBleu = $encounter->getScoreBlue();
+        $oldScoreVert = $encounter->getScoreGreen();
+
+        if ($oldScoreBleu !== null && $oldScoreVert !== null) {
+            if ($oldScoreBleu === 'F') {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+            } elseif ($oldScoreVert === 'F') {
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+            } elseif ($oldScoreBleu === $oldScoreVert) {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+            } elseif ($oldScoreBleu > $oldScoreVert) {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 3);
+            } else {
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 3);
+            }
+        }
+
+        if (strtoupper($scoreBleu) === 'F') {
+            $encounter->setScoreBlue(0);
+            $encounter->setScoreGreen(0);
+            $encounter->setForfeitBlue(true);
+            $encounter->setForfeitGreen(false);
+            $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+            $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
+        } elseif (strtoupper($scoreVert) === 'F') {
+            $encounter->setScoreBlue(0);
+            $encounter->setScoreGreen(0);
+            $encounter->setForfeitBlue(false);
+            $encounter->setForfeitGreen(true);
+            $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+            $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+
+        } elseif (strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F'){
+            $encounter->setScoreBlue(0);
+            $encounter->setScoreGreen(0);
+            $encounter->setForfeitBlue(true);
+            $encounter->setForfeitGreen(true);
+            $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+            $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+        } else {
+            $encounter->setScoreBlue((int)$scoreBleu);
+            $encounter->setScoreGreen((int)$scoreVert);
+            $encounter->setForfeitBlue(false);
+            $encounter->setForfeitGreen(false);
+            if ($encounter->getScoreBlue() === $encounter->getScoreGreen()) {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
+            } elseif ($encounter->getScoreBlue() > $encounter->getScoreGreen()) {
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 3);
+            } else {
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 3);
+            }
+        }
+        $encounter->setState("Terminé");
+
+        $entityManager->persist($encounter);
+        $entityManager->persist($equipeBleue);
+        $entityManager->persist($equipeVerte);
+        $entityManager->flush();
 
         $this->addFlash('success', 'Les scores ont été mis à jour avec succès.');
-
         return $this->redirectToRoute('app_admin_set_score_tournament');
     }
 }

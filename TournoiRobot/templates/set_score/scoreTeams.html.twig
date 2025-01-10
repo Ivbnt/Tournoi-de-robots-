@@ -61,21 +61,29 @@
             <form method="POST" action="{{ path('app_admin_set_score_done', { 'tournamentId': tournament.id }) }}">
                 <label for="id1">Choisissez l'equipe bleue :</label>
                     <select id="id1" name="id1">
+                        <option value="1ereValeur">1ere equipe</option>
                     {% for team in teams %}
                         <option value="{{ team.id }}">{{ team.teamName }}</option>
                     {% endfor %}
                     </select>
                     <label for="scoreBleu">score equipe bleue</label>
-                        <input type="text" id="scoreBleu" name="scoreBleu"/>
+                        <input type="text" id="scoreBleu" name="scoreBleu" required
+                        class="mt-1 block w-full rounded-md border-gray-300 bg-gray-700 text-white"
+                        pattern="[0-9Ff]*"
+                        title="Entrez un nombre ou F pour forfait"/>
                     <br>
                 <label for="id2">Choisissez l'equipe verte:</label>
                     <select id="id2" name="id2">
+                    <option value="2ereValeur">2eme equipe</option>
                         {% for team in teams %}
                             <option value="{{ team.id }}">{{ team.teamName }}</option>
                         {% endfor %}
                     </select>
                     <label for="scoreVert">score equipe verte</label>
-                        <input type="text" id="scoreVert" name="scoreVert"/>
+                        <input type="text" id="scoreVert" name="scoreVert" required
+                        class="mt-1 block w-full rounded-md border-gray-300 bg-gray-700 text-white"
+                        pattern="[0-9Ff]*"
+                        title="Entrez un nombre ou F pour forfait"/>
                 <button type="submit">Envoyer</button>
             </form>
         </div>  

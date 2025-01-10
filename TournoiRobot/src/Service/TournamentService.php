@@ -17,7 +17,7 @@ class TournamentService{
             $qb = $tournamentRepository->createQueryBuilder('t')
             ->where('t.startDate <= :currentTime')
             ->andWhere('t.endDate >= :currentTime')
-                ->setParameter('currentTime', new \DateTime());
+            ->setParameter('currentTime', new \DateTime());
             return $qb->getQuery()->getResult();
         }
 }
