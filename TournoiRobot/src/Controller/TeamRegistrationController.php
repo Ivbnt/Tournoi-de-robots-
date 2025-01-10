@@ -126,8 +126,15 @@ class TeamRegistrationController extends AbstractController
     #[Route('/member/{id}/edit-inline', name: 'app_member_edit_inline', methods: ['POST'])]
     public function editInline(Member $member, Request $request, EntityManagerInterface $em, \App\Repository\MemberRepository $memberRepository): Response
     {
-        $team = $member->getTeamId()->first();
 
+        
+        $team = $member->getTeamId()->first();
+        
+        $status = $team->getStatus();
+        if (in_array($status, ['accepted'])) {
+            $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
+            return $this->redirectToRoute('app_team_registration'); // Ou une autre route
+        }
         if ($team && $team->getCreator() && $member->getEmail() === $team->getCreator()->getEmail()) {
             $this->addFlash('error', "Impossible de modifier le créateur de l'équipe.");
             return $this->redirectToRoute('app_team_registration');
@@ -163,6 +170,12 @@ class TeamRegistrationController extends AbstractController
     #[Route('/team/{id}/add-member', name: 'app_team_add_member', methods: ['POST'])]
     public function addMember(Team $team, Request $request, EntityManagerInterface $em, \App\Repository\MemberRepository $memberRepository): Response
     {
+
+        $status = $team->getStatus();
+        if (in_array($status, ['accepted'])) {
+            $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
+            return $this->redirectToRoute('app_team_registration'); // Ou une autre route
+        }
         $firstName = $request->request->get('firstName');
         $lastName = $request->request->get('lastName');
         $email = $request->request->get('email');
