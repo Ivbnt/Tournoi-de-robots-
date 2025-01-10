@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Member;
+use App\Entity\Team;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,19 @@ class MemberRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Member::class);
+    }
+
+    public function findOneByEmailAndTeam(string $email, Team $team): ?Member
+    {
+        return $this->createQueryBuilder('m')
+            ->join('m.teamId', 't')           // 'teamId' est la relation ManyToMany dans Member
+            ->where('m.email = :email')
+            ->andWhere('t.id = :teamId')
+            ->setParameter('email', $email)
+            ->setParameter('teamId', $team->getId())
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
     }
 
     //    /**

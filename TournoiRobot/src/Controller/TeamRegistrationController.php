@@ -5,7 +5,11 @@ namespace App\Controller;
 use App\Entity\Team;
 use App\Entity\Member;
 use App\Entity\User;
+use App\Entity\Tournament;
+use App\Repository\TournamentRepository;
+use App\Repository\TeamRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Repository\Exception\InvalidFindByCall;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,96 +18,242 @@ use Symfony\Component\Routing\Annotation\Route;
 class TeamRegistrationController extends AbstractController
 {
     #[Route("/teamRegistration", name: "app_team_registration", methods: ["GET", "POST"])]
-    public function register(Request $request, EntityManagerInterface $entityManager): Response
-    {
+    public function register(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        TeamRepository $teamRepository,
+        \App\Repository\MemberRepository $memberRepository,
+        TournamentRepository $tournamentRepository 
+    ): Response {
         $user = $this->getUser();
-
-        if (!$this->getUser()) {
-            // Rediriger les utilisateurs non connectés vers la page d'accueil
+        if (!$user instanceof User) {
             return $this->redirectToRoute('app_home');
         }
 
-        // Vérifier le nombre d'équipes existantes pour cet utilisateur
-        $userTeams = $entityManager->getRepository(Team::class)->findBy(['creator' => $user]);
-
-        // Si l'utilisateur a déjà 3 équipes, ne lui permettez pas de créer une nouvelle équipe
-        if (count($userTeams) >= 3) {
-            $this->addFlash('error', 'You cannot create more than 3 teams.');
-            return $this->render('team/teamRegistration.html.twig', [
-                'existingTeam' => null, // Pas d'équipe existante à afficher
-                'maxTeamsReached' => true, // Indiquer que l'utilisateur a atteint la limite
-            ]);
-        }
-
-         // Vérifier si l'utilisateur a déjà une équipe
-        $existingTeam = $entityManager->getRepository(Team::class)->findOneBy(['creator' => $user]);
-
+        $tournaments = $tournamentRepository->findAll();// a changer evec le truc de evan
+        $allTeams = $teamRepository->findAll();
+        $existingTeam = $entityManager->getRepository(Team::class)
+            ->findOneBy(['creator' => $user]);
+        
 
         if ($request->isMethod('POST')) {
-
-            // Gestion de l'enregistrement d'une nouvelle équipe
             $teamName = $request->request->get('teamName');
-            $existingTeamByName = $entityManager->getRepository(Team::class)->findOneBy(['teamName' => $teamName]);
-
-            // Vérifier que l'utilisateur connecté est bien une instance de App\Entity\User
-            $creator = $this->getUser();
-            if (!$creator instanceof User) {
-                throw new \LogicException('L\'utilisateur connecté n\'est pas valide ou non authentifié.');
-            }
-
+            $existingTeamByName = $entityManager->getRepository(Team::class)
+                ->findOneBy(['teamName' => $teamName]);
             if ($existingTeamByName) {
-                $this->addFlash('error', 'A team with this name already exists. Please choose another name.');
+                $this->addFlash('error', 'A team with this name already exists.');
                 return $this->redirectToRoute('app_team_registration');
             }
 
-            // Récupérer les données du formulaire
-            $teamName = $request->request->get('teamName');
+            $tournamentId = $request->request->get('tournamentId');
+            $tournament = $entityManager->getRepository(Tournament::class)->find($tournamentId);
 
-            // Vérifier si une équipe avec le même nom existe déjà
-            $existingTeam = $entityManager->getRepository(Team::class)->findOneBy(['teamName' => $teamName]);
-            if ($existingTeam) {
-                // Afficher un message d'erreur et retourner à la page de création
-                $this->addFlash('error', 'A team with this name already exists. Please choose another name.');
+            if (!$tournament) {
+                $this->addFlash('error', 'Tournament not found.');
                 return $this->redirectToRoute('app_team_registration');
             }
 
-            // Créer une nouvelle équipe
             $team = new Team();
             $team->setTeamName($teamName);
-            $team->setCreator($creator);
+            $team->setCreator($user);
+            $team->setTournament($tournament);
+            $team->setStatus('pending');
+            $team->setTotalPoint(0);
 
-            // Sauvegarder l'équipe dans la base de données
             $entityManager->persist($team);
+            $entityManager->flush();
 
-            // Ajouter le créateur en tant que membre de l'équipe
+            $creatorEmail = $user->getEmail();
+            $existingMember = $memberRepository->findOneByEmailAndTeam($creatorEmail, $team);
+            if ($existingMember) {
+                $this->addFlash('error', "Un membre avec l'email $creatorEmail existe déjà dans l'équipe.");
+                return $this->redirectToRoute('app_team_registration');
+            }
+
             $creatorMember = new Member();
-            $creatorMember->setEmail($creator->getEmail()); // Utiliser l'email de l'utilisateur connecté
-            $creatorMember->addTeamId($team); // Associer le membre à l'équipe
-            $entityManager->persist($creatorMember);
+            $creatorMember->setEmail($creatorEmail);
+            $creatorMember->setMemberFirstName($user->getUserFirstName());
+            $creatorMember->setMemberLastName($user->getUserLastName());
+            $creatorMember->addTeamId($team);
 
-            // Ajouter les autres membres fournis dans le formulaire
+            $entityManager->persist($creatorMember);
+            $entityManager->flush();
+
             foreach ($request->request->all() as $key => $value) {
-                if (preg_match('/^memberEmail\\d+$/', $key)) {
+                if (preg_match('/^memberEmail(\d+)$/', $key)) {
+                    $index = preg_replace('/\D/', '', $key);
+                    $firstNameKey = "memberFirstName{$index}";
+                    $lastNameKey  = "memberLastName{$index}";
+
+                    $firstName = $request->request->get($firstNameKey);
+                    $lastName  = $request->request->get($lastNameKey);
+                    $email     = $value;
+
+                    if (empty($firstName) || empty($lastName) || empty($email)) {
+                        $this->addFlash('error', "Member {$index} must have a first name, last name, and email.");
+                        return $this->redirectToRoute('app_team_registration');
+                    }
+
+                    $existingMember = $memberRepository->findOneByEmailAndTeam($email, $team);
+                    if ($existingMember) {
+                        $this->addFlash('error', "Un membre avec l'email « $email » existe déjà dans cette équipe.");
+                        return $this->redirectToRoute('app_team_registration');
+                    }
+
                     $member = new Member();
-                    $member->setEmail($value); // Email fourni dans le formulaire
-                    $member->addTeamId($team); // Associer le membre à l'équipe
+                    $member->setEmail($email);
+                    $member->setMemberFirstName($firstName);
+                    $member->setMemberLastName($lastName);
+                    $member->addTeamId($team);
+
                     $entityManager->persist($member);
                 }
             }
 
-            // Flusher les données dans la base de données
             $entityManager->flush();
 
-            // Afficher un message de succès
             $this->addFlash('success', 'Team created successfully!');
             return $this->redirectToRoute('app_home');
         }
 
-        // Afficher le formulaire
         return $this->render('team/teamRegistration.html.twig', [
             'existingTeam' => $existingTeam,
-            'maxTeamsReached' => false, // L'utilisateur n'a pas encore atteint la limite
+            'maxTeamsReached' => false,
+            'teams' => $allTeams,
+            'tournaments' => $tournaments
         ]);
+    }
+
+    #[Route('/member/{id}/edit-inline', name: 'app_member_edit_inline', methods: ['POST'])]
+    public function editInline(Member $member, Request $request, EntityManagerInterface $em, \App\Repository\MemberRepository $memberRepository): Response
+    {
+
+        
+        $team = $member->getTeamId()->first();
+
+        $status = $team->getStatus();
+        if (in_array($status, ['accepted'])) {
+            $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
+            return $this->redirectToRoute('app_team_registration'); // Ou une autre route
+        }
+        if ($team && $team->getCreator() && $member->getEmail() === $team->getCreator()->getEmail()) {
+            $this->addFlash('error', "Impossible de modifier le créateur de l'équipe.");
+            return $this->redirectToRoute('app_team_registration');
+        }
+
+        $newFirstName = $request->request->get('firstName');
+        $newLastName = $request->request->get('lastName');
+        $newEmail = $request->request->get('email');
+
+        if (empty($newFirstName) || empty($newLastName) || empty($newEmail)) {
+            $this->addFlash('error', 'Veuillez remplir tous les champs pour modifier le membre.');
+            return $this->redirectToRoute('app_team_registration');
+        }
+
+        $existingMember = $memberRepository->findOneByEmailAndTeam($newEmail, $team);
+
+        if ($existingMember && $existingMember->getId() !== $member->getId()) {
+            $this->addFlash('error', "Un membre avec l'email « $newEmail » existe déjà dans cette équipe.");
+            return $this->redirectToRoute('app_team_registration');
+        }
+
+        $member->setMemberFirstName($newFirstName);
+        $member->setMemberLastName($newLastName);
+        $member->setEmail($newEmail);
+
+        $em->flush();
+
+        $this->addFlash('success', 'Membre mis à jour avec succès !');
+
+        return $this->redirectToRoute('app_team_registration');
+    }
+
+    #[Route('/team/{id}/add-member', name: 'app_team_add_member', methods: ['POST'])]
+    public function addMember(Team $team, Request $request, EntityManagerInterface $em, \App\Repository\MemberRepository $memberRepository): Response
+    {
+
+        $status = $team->getStatus();
+        if (in_array($status, ['accepted'])) {
+            $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
+            return $this->redirectToRoute('app_team_registration'); // Ou une autre route
+        }
+        $firstName = $request->request->get('firstName');
+        $lastName = $request->request->get('lastName');
+        $email = $request->request->get('email');
+
+        if (empty($firstName) || empty($lastName) || empty($email)) {
+            $this->addFlash('error', 'Veuillez remplir tous les champs.');
+            return $this->redirectToRoute('app_team_registration');
+        }
+
+        $existingMember = $memberRepository->findOneByEmailAndTeam($email, $team);
+
+        if ($existingMember) {
+            $this->addFlash('error', "Un membre avec l'email « $email » existe déjà dans cette équipe.");
+            return $this->redirectToRoute('app_team_registration');
+        }
+
+        $member = new Member();
+        $member->setMemberFirstName($firstName);
+        $member->setMemberLastName($lastName);
+        $member->setEmail($email);
+        $member->addTeamId($team);
+
+        $em->persist($member);
+        $em->flush();
+
+        $this->addFlash('success', 'Nouveau membre ajouté avec succès !');
+
+        return $this->redirectToRoute('app_team_registration');
+    }
+
+    #[Route('/{id}/delete', name: 'app_member_delete', methods: ['POST'])]
+    public function delete(Member $member, EntityManagerInterface $em): Response
+    {
+        $em->remove($member);
+        $em->flush();
+
+        $this->addFlash('success', 'Membre supprimé avec succès.');
+
+        return $this->redirectToRoute('app_team_registration');
+    }
+
+    #[Route('/team/{id}/delete', name: 'app_team_delete', methods: ['POST'])]
+    public function deleteTeam(Team $team, EntityManagerInterface $em): Response
+    {
+        $status = $team->getStatus();
+        if (in_array($status, ['accepted'])) {
+            $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
+            return $this->redirectToRoute('app_team_registration'); // Ou une autre route
+        }
+        $members = $team->getMembers();
+        foreach ($members as $member) {
+            if ($member->getTeamId()->count() === 1) {
+                $em->remove($member);
+            }
+        }
+
+        $em->remove($team);
+        $em->flush();
+
+        $this->addFlash('success', 'Équipe supprimée avec succès !');
+        return $this->redirectToRoute('app_team_registration');
+    }
+
+    #[Route('/team/{id}/resubmit', name: 'app_team_resubmit', methods: ['POST'])]
+    public function resubmitTeam(Team $team, EntityManagerInterface $em): Response
+    {
+        if ($team->getStatus() !== 'rejected') {
+            $this->addFlash('error', "Impossible de redemander la validation si l'équipe n'est pas rejetée.");
+            return $this->redirectToRoute('app_team_registration');
+        }
+
+        // On remet l’équipe en "pending"
+        $team->setStatus('pending');
+        $em->flush();
+
+        $this->addFlash('success', 'Vous avez redemandé la validation de votre équipe.');
+        return $this->redirectToRoute('app_team_registration');
     }
 
 }
