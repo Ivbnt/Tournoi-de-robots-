@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Encounter;
 use App\Entity\Tournament;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -184,7 +185,7 @@ class AdminPanelController extends AbstractController
             'tournament' => $tournament
         ]);
     }
-
+    
     #[Route('/set-score-done/{tournamentId}', name: 'app_admin_set_score_done', methods: 'POST')]
     public function setScoreDone(Request $request, TeamRepository $teamRepository, TeamRepository $tournamentRepository,EncounterRepository $encounterRepository, int $tournamentId): Response
     {
@@ -194,20 +195,17 @@ class AdminPanelController extends AbstractController
         $scoreBleu = $request->request->get('scoreBleu');
         $scoreVert = $request->request->get('scoreVert');
         
-        // Vérifier que toutes les informations sont présentes
         if (empty($equipeBleueId) || empty($equipeVerteId) || empty($scoreBleu) || empty($scoreVert)) {
             $this->addFlash('error', 'Veuillez remplir tous les champs du formulaire.');
             return $this->redirectToRoute('app_admin_set_score_tournament');
         }
 
-        // Trouver le tournoi
         $tournament = $tournamentRepository->find($tournamentId);
         if (!$tournament) {
             $this->addFlash('error', 'Tournoi introuvable.');
             return $this->redirectToRoute('app_admin_set_score_tournament');
         }
 
-        // Trouver les équipes
         $equipeBleue = $teamRepository->find($equipeBleueId);
         $equipeVerte = $teamRepository->find($equipeVerteId);
         
@@ -216,29 +214,39 @@ class AdminPanelController extends AbstractController
             return $this->redirectToRoute('app_admin_set_score_tournament');
         }
 
-        // Trouver l'instance de rencontre
         $encounter = $encounterRepository->findOneBy([
             'blueTeam' => $equipeBleue,
             'greenTeam' => $equipeVerte,
             'tournament' => $tournament
         ]);
+        if($encounter){
+            $encounter->setScoreBlue($scoreBleu);
+            $encounter->setScoreGreen($scoreVert);
+            $encounter->setState("Terminé");
+        }
+
+        if(!$encounter){
+            $encounter = $encounterRepository->findOneBy([
+                'blueTeam' => $equipeVerte,
+                'greenTeam' => $equipeBleue,
+                'tournament' => $tournament
+            ]);
+            if($encounter){
+                $encounter->setScoreBlue($scoreVert);
+                $encounter->setScoreGreen($scoreBleu);
+                $encounter->setState("Terminé");
+            }
+        }
 
         if (!$encounter) {
             $this->addFlash('error', 'Aucune rencontre trouvée pour ces équipes.');
-            return $this->redirectToRoute('app_admin_set_score_tournament');
+            return $this->redirectToRoute('app_home_set_score_team');
         }
 
-        // Mettre à jour les scores
-        $encounter->setScoreBlue($scoreBleu);
-        $encounter->setScoreGreen($scoreVert);
-
-        // Sauvegarder l'instance de rencontre
         $encounterRepository->save($encounter, true);
 
-        // Afficher un message de succès
         $this->addFlash('success', 'Les scores ont été mis à jour avec succès.');
 
-        // Renvoyer à la vue avec les équipes et le tournoi
         return $this->redirectToRoute('app_admin_set_score_tournament');
     }
 }
