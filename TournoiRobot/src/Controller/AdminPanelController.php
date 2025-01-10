@@ -225,14 +225,14 @@ class AdminPanelController extends AbstractController
             $encounter->setScoreGreen($scoreVert);
             $encounter->setState("Terminé");
             if ($scoreBleu == $scoreVert){
-                $equipeBleue->setTotalPoint() = $equipeBleue->getTotalPoint() + 1;
-                $equipeVerte->setTotalPoint() = $equipeVerte->getTotalPoint() + 1;
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
             }
             else if ($scoreBleu > $scoreVert){
-                $equipeBleue->setTotalPoint() = $equipeBleue->getTotalPoint() + 3;
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 3);
             }
             else {
-                $equipeVerte->setTotalPoint() = $equipeVerte->getTotalPoint() + 3;
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 3);
             }
         }
 
@@ -251,14 +251,14 @@ class AdminPanelController extends AbstractController
             $encounter->setScoreGreen($scoreVert);
             $encounter->setState("Terminé");
             if ($scoreBleu == $scoreVert){
-                $equipeBleue->setTotalPoint() = $equipeBleue->getTotalPoint() + 1;
-                $equipeVerte->setTotalPoint() = $equipeVerte->getTotalPoint() + 1;
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
             }
             else if ($scoreBleu > $scoreVert){
-                $equipeBleue->setTotalPoint() = $equipeBleue->getTotalPoint() + 3;
+                $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 3);
             }
             else {
-                $equipeVerte->setTotalPoint() = $equipeVerte->getTotalPoint() + 3;
+                $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 3);
             }
         }
 
