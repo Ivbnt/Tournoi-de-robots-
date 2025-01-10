@@ -136,7 +136,42 @@
                             <h4 class="text-lg text-white">
                                 Team Name: {{ team.teamName }}
                             </h4>
-                            
+                            <!-- Nom du tournoi (si l'équipe est liée à un Tournament) -->
+                            <p class="text-white">
+                                Tournament:
+                                {% if team.tournament %}
+                                    {{ team.tournament.tournamentName }}
+                                {% else %}
+                                    Aucune compétition
+                                {% endif %}
+                            </p>
+
+                            <!-- Statut de l'équipe -->
+                            <p class="text-white">
+                                Statut:
+                                {% if team.status == 'pending' %}
+                                    <span class="text-yellow-300">En attente</span>
+                                {% elseif team.status == 'approved' %}
+                                    <span class="text-green-300">Acceptée</span>
+                                {% elseif team.status == 'rejected' %}
+                                    <span class="text-red-300">Refusée</span>
+                                {% else %}
+                                    <span>Indéfini</span>
+                                {% endif %}
+                            </p>
+
+                            <!-- Bouton "Supprimer" seulement si status != pending et != rejected -->
+                            {% if team.status in ['pending', 'rejected'] %}
+                                <form 
+                                    method="post"
+                                    action="{{ path('app_team_delete', {'id': team.id}) }}"
+                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette équipe ?');"
+                                >
+                                    <button class="bg-red-600 text-white px-2 py-1 rounded" type="submit">
+                                        Supprimer l'équipe
+                                    </button>
+                                </form>
+                            {% endif %}
                             <!-- Bouton/flèche pour toggler l'affichage des membres -->
                             <button
                                 type="button"
@@ -333,6 +368,13 @@
                         <button type="button" id="addMemberButton" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-500">Add Member</button>
                         <button type="button" id="removeMemberButton" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-500">Remove Member</button>
                     </div>
+
+                    <label for="tournament" class="text-white">Tournament:</label>
+                        <select id="tournament" name="tournamentId" class="w-full p-3 bg-gray-700 text-white rounded-lg ...">
+                            {% for tournament in tournaments %}
+                                <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
+                            {% endfor %}
+                        </select>
 
                     <div class="flex justify-end">
                         <button type="submit" class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Create Team</button>

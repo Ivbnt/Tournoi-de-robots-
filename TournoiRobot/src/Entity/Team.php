@@ -31,6 +31,9 @@ class Team
     #[ORM\ManyToOne(inversedBy: 'teamId')]
     private ?Tournament $tournament = null;
 
+    #[ORM\Column(length: 255)]
+    private ?string $status = null;
+
     public function __construct()
     {
         $this->members = new ArrayCollection();
@@ -102,6 +105,18 @@ class Team
     public function setTournament(?Tournament $tournament): static
     {
         $this->tournament = $tournament;
+
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
 
         return $this;
     }
