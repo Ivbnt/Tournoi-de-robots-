@@ -29,6 +29,16 @@ class championnat extends AbstractController
         ]);
     }
 
+    #[Route('/tournois-nomtournois', name: 'app_tournois')]
+    public function indexTournoisDetails(): Response
+    {
+        $user = $this->getUser();
+        //$error = $authenticationUtils->getLastAuthenticationError();
+        return $this->render('championnats/tournoiDetails.html.twig', [
+            'controller_name' => 'TournoisController', 'user' => $user
+        ]);
+    }
+
         
 
 }

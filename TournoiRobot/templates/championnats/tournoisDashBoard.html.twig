@@ -106,55 +106,31 @@
 
                 matchesModule.classList.remove('hidden');
             });
+
+            // Modifier la taille du tournoi
+            const updateSizeButton = document.getElementById('update-tournament-size');
+            const tournamentSizeInput = document.getElementById('tournament-size');
+
+            updateSizeButton.addEventListener('click', () => {
+                const newSize = parseInt(tournamentSizeInput.value);
+
+                if (isNaN(newSize) || newSize <= 0) {
+                    alert('Veuillez entrer une taille valide pour le tournoi.');
+                    return;
+                }
+
+                const acceptedTeamsList = document.getElementById('accepted-teams-list');
+                const currentCount = acceptedTeamsList.children.length;
+
+                acceptedTeamsCounter.textContent = `${currentCount}/${newSize}`;
+                alert(`La taille du tournoi a été mise à jour à ${newSize} équipes.`);
+            });
         });
     </script>
 </head>
 
 <body class="bg-gray-900 text-gray-100 font-sans">
-    <!-- Navbar -->
-    <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
-        <div class="flex items-center">
-            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
-            <nav class="flex space-x-4">
-                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
-                <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
-                {% if is_granted("ROLE_ADMIN") %}
-                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
-                {% endif %}
-            </nav>
-        </div>
-
-        <!-- User actions -->
-        <div class="flex space-x-4 flex items-center justify-center">
-            {% if is_granted('IS_IMPERSONATOR') %}
-            <h1 class="text-gray-100">Bienvenue {{ user.userFirstName }}</h1>
-            <a href="{{ path('app_adminIndex', {'_switch_user': '_exit'}) }}">
-                <button type="button" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-700">
-                    Revenir au menu admin
-                </button>
-            </a>
-            {% elseif user %}
-            <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
-            <a href="{{ path('app_logout') }}">
-                <button type="button" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-700">
-                    Déconnexion
-                </button>
-            </a>
-            {% else %}
-            <a href="{{ path('app_login') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Connexion
-                </button>
-            </a>
-            <a href="{{ path('app_register') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Inscription
-                </button>
-            </a>
-            {% endif %}
-        </div>
-    </header>
+    {% include 'navbar.html.twig' %}
 
     <!-- Title -->
     <div class="text-center my-8">
@@ -170,7 +146,10 @@
             <ul class="space-y-2">
                 <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
                     <div class="flex justify-between items-center">
-                        <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                        <div>
+                            <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                            <button class=" bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 mr-2">modifier</button>
+                        </div>
                         <span class="team-name text-l font-semibold mb-2">Équipe 1</span>
                         <div class="flex space-x-2">
                             <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
@@ -184,7 +163,10 @@
                 </li>
                 <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
                     <div class="flex justify-between items-center">
-                        <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                        <div>
+                            <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                            <button class=" bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 mr-2">modifier</button>
+                        </div>
                         <span class="team-name text-l font-semibold mb-2">Équipe 2</span>
                         <div class="flex space-x-2">
                             <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
@@ -242,7 +224,12 @@
                     <input type="date" id="tournament-end" 
                         class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
                 </div>
-                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full">Enregistrer</button>
+                <div class="mb-4">
+                    <label for="tournament-size" class="block text-sm font-medium text-gray-400 mb-2">Taille du tournoi (nombre d'équipes)</label>
+                    <input type="number" id="tournament-size" placeholder="Nombre d'équipes" 
+                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
+                </div>
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full mt-4">Enregistrer</button>
             </form>
         </div>
 
