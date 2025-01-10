@@ -11,7 +11,6 @@
             const searchInput = document.getElementById('search-input');
             const userList = document.getElementById('user-list');
 
-            // Filtrer la liste des utilisateurs
             searchInput.addEventListener('input', () => {
                 const filter = searchInput.value.toLowerCase();
                 const users = userList.getElementsByTagName('li');
@@ -27,40 +26,6 @@
             });
         });
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const burgerMenu = document.getElementById('burger-menu');
-            const sidebar = document.getElementById('sidebar');
-            const closeSidebar = document.getElementById('close-sidebar');
-            const searchInput = document.getElementById('search-input');
-            const userList = document.getElementById('user-list');
-            
-            // Afficher/Masquer le menu burger
-            burgerMenu.addEventListener('click', () => {
-                sidebar.classList.toggle('hidden'); // Afficher/Masquer le menu burger
-            });
-
-            // Fermer le menu burger (en appuyant sur la croix dans le menu)
-            closeSidebar.addEventListener('click', () => {
-                sidebar.classList.add('hidden'); // Cacher le menu burger
-            });
-
-            // Filtrer la liste des utilisateurs
-            searchInput.addEventListener('input', () => {
-                const filter = searchInput.value.toLowerCase();
-                const users = userList.getElementsByTagName('li');
-                
-                for (let i = 0; i < users.length; i++) {
-                    const userName = users[i].getElementsByTagName('span')[0].textContent.toLowerCase();
-                    if (userName.indexOf(filter) > -1) {
-                        users[i].style.display = '';
-                    } else {
-                        users[i].style.display = 'none';
-                    }
-                }
-            });
-        });
-
-        // Fonction pour ajouter un rôle à un utilisateur
         function addRole(userId, role) {
             if (confirm("Êtes-vous sûr de vouloir ajouter ce rôle à l'utilisateur ?")) {
                 const xhr = new XMLHttpRequest();
@@ -69,7 +34,6 @@
 
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState === 4 && xhr.status === 200) {
-                        // Mise à jour de l'interface sans recharger la page
                         alert("Rôle ajouté avec succès !");
                     }
                 };
@@ -79,7 +43,6 @@
             }
         }
 
-        // Fonction pour supprimer un utilisateur
         function delUser(userId) {
             if (confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")) {
                 const xhr = new XMLHttpRequest();
@@ -88,9 +51,7 @@
 
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState === 4 && xhr.status === 200) {
-                        // Mise à jour de l'interface sans recharger la page
                         alert("Utilisateur supprimé avec succès !");
-                        // Dynamically remove the user row (assuming the user row has the user id as part of the class)
                         const userRow = document.getElementById('user-row-' + userId);
                         if (userRow) {
                             userRow.remove();
@@ -104,48 +65,25 @@
         }
 
         function incarnerUser(userId) {
-            const xhr = new XMLHttpRequest();
-            xhr.open('POST', '{{ path('app_admin_incarner') }}', true);
-            xhr.setRequestHeader('Content-Type', 'application/json');
-            xhr.onreadystatechange = function () {
-                if (xhr.readyState === 4) {
-                    if (xhr.status === 200) {
-                        alert("Vous incarnez maintenant l'utilisateur !");
-                        window.location.href = '{{ path('app_home') }}';
-                    } else {
-                        const response = JSON.parse(xhr.responseText);
-                        alert("Erreur : " + (response.error || "Une erreur est survenue."));
-                    }
+            fetch('{{ path('app_admin_incarner') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ userId: userId })
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
                 }
-            };
-            const data = JSON.stringify({ userId: userId });
-            xhr.send(data);
+            })
+            .catch(error => console.error('Error:', error));
         }
-
-        function incarnerUser(userId) {
-    fetch('{{ path('app_admin_incarner') }}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            userId: userId
-        })
-    })
-    .then(response => {
-        if (response.redirected) {
-            window.location.href = response.url;
-        }
-    })
-    .catch(error => console.error('Error:', error));
-}
 
         function modifUser(userId) {
-
             const xhr = new XMLHttpRequest();
             xhr.open('POST', '{{ path('app_admin_modif_user') }}', true);
             xhr.setRequestHeader('Content-Type', 'application/json');
-            const data = JSON.stringify({ userId: userId});
 
             xhr.onload = function() {
                 if (xhr.status === 200) {
@@ -156,105 +94,63 @@
                 }
             };
 
+            const data = JSON.stringify({ userId: userId });
             xhr.send(data);
-            
         }
     </script>
 </head>
 
 <body class="bg-gray-900 text-gray-100 font-sans">
-    <!-- Navbar -->
-    <header class="bg-gray-800 px-8 py-4 flex items-center justify-between border-b border-gray-700">
-        <div class="flex items-center">
-            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
-            <nav class="flex space-x-4">
-                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-                <a href="{{ path('app_team_registration') }}" class="text-white hover:text-yellow-500">EQUIPE</a>
-                <a href="{{ path('app_championnat') }}" class="text-white hover:text-yellow-500">CHAMPIONNAT</a>
-                {% if is_granted("ROLE_ADMIN") %}
-                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
-                {% endif %}
-            </nav>
-        </div>
+    {% include 'navbar.html.twig' %}
 
-        <!-- User actions -->
-        <div class="flex space-x-4 flex items-center justify-center">
-            {% if is_granted('IS_IMPERSONATOR') %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
-                <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
-                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                    Revenir au menu admin
-                </button>
-                </a>
-            {% elseif user %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
-                <a href="{{ path('app_logout') }}">
-                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                    Déconnexion
-                </button>
-                </a>
-            {% else %}
-                <a href="{{ path('app_login') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Connexion
-                </button>
-                </a>
-                <a href="{{ path('app_register') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Inscription
-                </button>
-                </a>
-            {% endif %}
-        </div>
-    </header>
-
-    <!-- Sidebar (Menu Latéral) -->
-    <div id="sidebar" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 z-50 p-6 w-64 space-y-6">
-        <div class="flex justify-end">
-            <button id="close-sidebar" class="text-white text-2xl">&times;</button>
-        </div>
-        <ul class="space-y-6">
-            <li><a href="#" class="text-white">Utilisateurs</a></li>
-            <li><a href="#" class="text-white">Teams</a></li>
-            <li><a href="#" class="text-white">Abonnements</a></li>
-        </ul>
-    </div>
-
-    <!-- Rectangle avec la liste et la barre de recherche -->
-    <div class="flex justify-center items-center min-h-screen">
-        <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-4/5 md:w-2/3 lg:w-1/2">
-            <!-- Barre de recherche -->
-            <div class="mb-4">
-                <input type="text" id="search-input" placeholder="Rechercher une personne..."
-                    class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-            </div>
-
-            <h2 class="text-2xl font-semibold text-white mb-4">Liste des personnes inscrites</h2>
-            <ul id="user-list" class="space-y-4">
-                <!-- Exemple de personne -->
-                {% for user in users %}
-                    <li id="user-row-{{ user.id }}" class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
-                        <span class="text-white">{{ user.userLastName }} {{ user.userFirstName }}</span>
-                        <div class="space-x-4">
-                            <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class="bg-blue-500 text-white px-4 py-2 rounded">
-                                Toggle orga
-                            </button>
-                            <button onclick="delUser({{ user.id }})" class="bg-green-500 text-white px-4 py-2 rounded">
-                                Delete
-                            </button>
-                            <button  onclick="incarnerUser({{ user.id }})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
-                                Incarner
-                            </button>
-                            <button  onclick="modifUser({{ user.id }})" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
-                                Modifier
-                            </button>
-                        </div>
-                    </li>
-                {% endfor %}
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700">
+            <h2 class="text-lg font-semibold">Menu</h2>
+            <ul class="space-y-2">
+                <li><a href="{{ path('app_adminIndex') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Dashboard</a></li>
+                <li><a href="{{ path('app_admin_list_users') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Utilisateurs</a></li>
+                <li><a href="{{ path('app_adminTeam') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Équipes</a></li>
+                <li><a href="{{ path('app_adminTournament') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Créer Tournois</a></li>
+                <li><a href="{{ path('app_championnat') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Tournois</a></li>
             </ul>
         </aside>
 
+        <!-- Main Content -->
+        <div class="flex flex-col items-center justify-center flex-1 min-h-screen">
+            <!-- Module central -->
+            <div class="bg-gray-800 p-8 rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2">
+                <!-- Barre de recherche -->
+                <div class="mb-6">
+                    <input type="text" id="search-input" placeholder="Rechercher une personne..."
+                        class="w-full p-3 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                </div>
 
+                <h2 class="text-2xl font-semibold text-white mb-6 text-center">Liste des personnes inscrites</h2>
+
+                <ul id="user-list" class="space-y-4">
+                    {% for user in users %}
+                        <li id="user-row-{{ user.id }}" class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
+                            <span class="text-white">{{ user.userLastName }} {{ user.userFirstName }}</span>
+                            <div class="space-x-4">
+                                <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class="bg-blue-500 text-white px-4 py-2 rounded">
+                                    Toggle orga
+                                </button>
+                                <button onclick="delUser({{ user.id }})" class="bg-green-500 text-white px-4 py-2 rounded">
+                                    Delete
+                                </button>
+                                <button onclick="incarnerUser({{ user.id }})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                                    Incarner
+                                </button>
+                                <button onclick="modifUser({{ user.id }})" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+                                    Modifier
+                                </button>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
     </div>
 </body>
 
