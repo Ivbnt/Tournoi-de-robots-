@@ -11,6 +11,8 @@ doctrine:
         mapping_types:
             enum: string
         schema_filter: ~^(?!pg_)~
+        driver : 'pdo_pgsql'
+        server_version: '16'
     orm:
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true
