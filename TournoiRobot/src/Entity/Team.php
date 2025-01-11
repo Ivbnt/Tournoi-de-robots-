@@ -18,9 +18,10 @@ class Team
     #[ORM\Column(length: 255,unique:true)]
     private ?string $teamName = null;
 
-    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'teams')]
-    #[ORM\JoinColumn(nullable: false)] // Une équipe doit avoir un créateur
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'teamCreator')]
+    #[ORM\JoinColumn(nullable: false)] // une équipe doit avoir un créateur
     private ?User $creator = null;
+
 
     /**
      * @var Collection<int, Member>
@@ -69,6 +70,10 @@ class Team
     public function setCreator(?User $creator): static
     {
         $this->creator = $creator;
+
+        if ($creator && !$creator->getTeamCreator()->contains($this)) {
+            $creator->addTeamCreator($this);
+        }
 
         return $this;
     }
