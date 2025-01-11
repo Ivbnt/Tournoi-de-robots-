@@ -28,6 +28,10 @@ class Tournament
     #[ORM\Column(length: 255)]
     private ?string $place = null;
 
+    #[ORM\Column(length: 255)]
+    private ?string $description = null;
+
+
     /**
      * @var Collection<int, Encounter>
      */
@@ -98,6 +102,18 @@ class Tournament
     public function setPlace(string $place): static
     {
         $this->place = $place;
+
+        return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(string $description): static
+    {
+        $this->description = $description;
 
         return $this;
     }
