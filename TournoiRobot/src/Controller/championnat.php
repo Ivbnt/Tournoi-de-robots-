@@ -17,6 +17,7 @@ use App\Repository\TeamRepository;
 use App\Repository\TournamentRepository;
 use App\Service\ScoreMatchService;
 use App\Service\TournamentService;
+use App\Form\NewTournamentFormType;
 
 
 class championnat extends AbstractController
@@ -45,17 +46,29 @@ class championnat extends AbstractController
     }
 
     #[Route('/tournois-dashboard/{id}', name: 'app_tournoisDashboard')]
-    public function indexTournois(int $id, TournamentRepository $tournamentRepository): Response
+    public function indexTournois(Request $request,int $id, TournamentRepository $tournamentRepository, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
         $tournament = $tournamentRepository->find($id);
+        $form = $this->createForm(NewTournamentFormType::class, $tournament);
         $teams = $tournament->getTeamId();
+        $form->handleRequest($request);
         //$error = $authenticationUtils->getLastAuthenticationError();
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            
+            $entityManager->persist($tournament);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_home'); // or another route
+        }
+
         return $this->render('championnats/tournoisDashBoard.html.twig', [
             'controller_name' => 'TournoisController',
             'user' => $user,
             'tournament' => $tournament,
-            'teams' => $teams
+            'teams' => $teams,
+            'form'=> $form
         ]);
     }
 

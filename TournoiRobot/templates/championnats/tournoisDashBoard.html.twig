@@ -275,7 +275,7 @@
 
     <!-- Title -->
     <div class="text-center my-8">
-        <h1 class="text-4xl font-bold text-yellow-500">DashBoard Tournois (Nom du Tournoi)</h1>
+        <h1 class="text-4xl font-bold text-yellow-500">DashBoard Tournois ({{ tournament.tournamentName }})</h1>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 justify-center">
@@ -344,34 +344,66 @@
         <!-- Tournament Edit Module -->
         <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
             <h2 class="text-xl font-semibold mb-4">Modifier le tournoi</h2>
-            <form>
-                <div class="mb-4">
-                    <label for="tournament-name" class="block text-sm font-medium text-gray-400 mb-2">Nom du tournoi</label>
-                    <input type="text" id="tournament-name" placeholder="Nom du tournoi" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="tournament-place" class="block text-sm font-medium text-gray-400 mb-2">Lieu</label>
-                    <input type="text" id="tournament-place" placeholder="Lieu" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="tournament-start" class="block text-sm font-medium text-gray-400 mb-2">Date de début</label>
-                    <input type="date" id="tournament-start" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="tournament-end" class="block text-sm font-medium text-gray-400 mb-2">Date de fin</label>
-                    <input type="date" id="tournament-end" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="tournament-size" class="block text-sm font-medium text-gray-400 mb-2">Taille du tournoi (nombre d'équipes)</label>
-                    <input type="number" id="tournament-size" placeholder="Nombre d'équipes" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full mt-4">Enregistrer</button>
-            </form>
+            {{ form_start(form) }}
+            <!-- Module Nom du Tournoi -->
+            <div class="mb-4">
+                {{ form_label(form.tournamentName, 'Nom du tournoi', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.tournamentName, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                        'placeholder': 'Nom du tournoi'
+                    }
+                }) }}
+            </div>
+
+
+
+            <!-- Module Date -->
+            <div class="mb-4">
+                {{ form_label(form.startDate, 'Date de début', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.startDate, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500'
+                    }
+                }) }}
+            </div>
+
+            <div class="mb-4">
+                {{ form_label(form.endDate, 'Date de fin', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.endDate, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500'
+                    }
+                }) }}
+            </div>
+
+            <!-- Module Lieu -->
+            <div class="mb-4">
+                {{ form_label(form.place, 'Lieu', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.place, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                        'placeholder': 'Lieu du tournoi'
+                    }
+                }) }}
+            </div>
+
+            <!-- Module Description -->
+            <div class="mb-4">
+                {{ form_label(form.description, 'Description', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.description, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                        'placeholder': 'Description du tournoi'
+                    }
+                }) }}
+            </div>
+
+            <!-- Bouton de Soumission -->
+            <div class="flex justify-end">
+                <button type="submit" class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Modifier le tournoi</button>
+            </div>
+            {{ form_end(form) }}
         </div>
 
     </div>
