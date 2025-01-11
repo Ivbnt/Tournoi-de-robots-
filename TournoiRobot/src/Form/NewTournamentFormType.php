@@ -23,10 +23,6 @@ class NewTournamentFormType extends AbstractType
             ])
             ->add('place')
             ->add('description')
-            ->add('tournamentCreatorId', EntityType::class, [
-                'class' => User::class,
-                'choice_label' => 'id',
-            ])
         ;
     }
 

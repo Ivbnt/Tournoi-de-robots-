@@ -213,6 +213,7 @@ class AdminPanelController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $tournament->setTournamentCreatorId($this->getUser());
             $entityManager->persist($tournament);
             $entityManager->flush();
 
