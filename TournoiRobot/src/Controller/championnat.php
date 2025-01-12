@@ -59,14 +59,23 @@ class championnat extends AbstractController
         ]);
     }
 
-    #[Route('/tournois-nomtournois', name: 'app_tournois')]
-    public function indexTournoisDetails(): Response
+    #[Route('/tournois-nomtournois/{id}', name: 'app_tournois')]
+    public function indexTournoisDetails(int $id, TournamentRepository $tournamentRepository, TeamRepository $teamRepository): Response
     {
         $user = $this->getUser();
+        $tournament = $tournamentRepository->find($id);
+        $teams = $teamRepository->createQueryBuilder('t')
+            ->where('t.tournament = :tournament')
+            ->setParameter('tournament', $tournament)
+            ->orderBy('t.totalPoint', 'DESC')
+            ->getQuery()
+            ->getResult();
         //$error = $authenticationUtils->getLastAuthenticationError();
         return $this->render('championnats/tournoiDetails.html.twig', [
             'controller_name' => 'TournoisController',
-            'user' => $user
+            'user' => $user,
+            'tournament' => $tournament,
+            'teams' => $teams
         ]);
     }
 

@@ -29,7 +29,6 @@ class TeamRepository extends ServiceEntityRepository
         return $qb->getResult();
     }
 
-
     //    /**
     //     * @return Team[] Returns an array of Team objects
     //     */
