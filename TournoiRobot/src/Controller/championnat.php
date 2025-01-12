@@ -46,7 +46,7 @@ class championnat extends AbstractController
     }
 
     #[Route('/tournois-dashboard/{id}', name: 'app_tournoisDashboard')]
-    public function indexTournois(Request $request,int $id, TournamentRepository $tournamentRepository, EntityManagerInterface $entityManager): Response
+    public function indexTournois(Request $request, $id, TournamentRepository $tournamentRepository, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
         $tournament = $tournamentRepository->find($id);
@@ -200,6 +200,40 @@ class championnat extends AbstractController
 
         $this->addFlash('success', 'Les scores ont été mis à jour avec succès.');
         return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
+    }
+
+    #[Route('/tournois-dashboard/{tournamentId}/change-team-status', name: 'app_change_team_status', methods: ['POST'])]
+    public function changeTeamStatus(
+        EntityManagerInterface $entityManager,
+        Request $request,
+        TeamRepository $teamRepository,
+        $tournamentId
+    ): Response
+    {
+        try {
+            $data = json_decode($request->getContent(), true);
+            
+            if (!isset($data['teamId']) || !isset($data['status'])) {
+                return new JsonResponse(['error' => 'Missing teamId or status'], 400);
+            }
+
+            $teamId = (int)$data['teamId'];
+            $status = $data['status'];
+
+            $team = $teamRepository->find($teamId);
+            
+            if (!$team) {
+                return new JsonResponse(['error' => 'Team not found'], 404);
+            }
+
+            $team->setStatus($status);
+            $entityManager->persist($team);
+            $entityManager->flush();
+
+            return new JsonResponse(['success' => true]);
+        } catch (\Exception $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 500);
+        }
     }
 
 }
