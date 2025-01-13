@@ -31,7 +31,7 @@ class TeamRegistrationController extends AbstractController
         }
 
         $tournaments = $tournamentRepository->findAll();// a changer evec le truc de evan
-        $allTeams = $teamRepository->findAll();
+        $allTeams = $teamRepository->findBy(['creator' => $user]);
         $existingTeam = $entityManager->getRepository(Team::class)
             ->findOneBy(['creator' => $user]);
         
