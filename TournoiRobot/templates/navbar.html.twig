@@ -14,7 +14,10 @@
     <!-- Navigation Links (Visible uniquement sur grand écran) -->
     <nav class="hidden md:flex space-x-4">
       <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider text-white">ACCUEIL</a>
+      {% if app.user %}
       <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider text-white">EQUIPE</a>
+      {% else %}
+      {% endif %}
       <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider text-white">CHAMPIONNAT</a>
       {% if is_granted("ROLE_ADMIN") %}
       <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider text-white">ADMIN</a>
