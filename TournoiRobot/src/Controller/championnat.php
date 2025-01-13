@@ -79,7 +79,9 @@ class championnat extends AbstractController
         $tournament = $tournamentRepository->find($id);
         $teams = $teamRepository->createQueryBuilder('t')
             ->where('t.tournament = :tournament')
+            ->andWhere('t.status = :isApproved')
             ->setParameter('tournament', $tournament)
+            ->setParameter('isApproved', 'approved')
             ->orderBy('t.totalPoint', 'DESC')
             ->getQuery()
             ->getResult();
