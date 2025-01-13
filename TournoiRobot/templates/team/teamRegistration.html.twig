@@ -157,9 +157,9 @@
                             {% if team.status == 'pending' %}
                                 <span class="px-3 py-1 text-sm rounded-full bg-yellow-300 text-gray-900">En attente</span>
                             {% elseif team.status == 'approved' %}
-                                <span class="px-3 py-1 text-sm rounded-full bg-yellow-300 text-gray-900">Acceptée</span>
+                                <span class="px-3 py-1 text-sm rounded-full bg-green-500 text-gray-900">Acceptée</span>
                             {% elseif team.status == 'rejected' %}
-                                <span class="px-3 py-1 text-sm rounded-full bg-yellow-300 text-gray-900">Refusée</span>
+                                <span class="px-3 py-1 text-sm rounded-full bg-red-500 text-gray-900">Refusée</span>
                             {% else %}
                                 <span>Indéfini</span>
                             {% endif %}
