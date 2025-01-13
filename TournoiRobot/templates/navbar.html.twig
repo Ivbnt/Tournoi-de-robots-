@@ -1,44 +1,101 @@
-<!-- Navbar -->
-    <header class="bg-gray-800 px-8 py-4 flex justify-between items-center border-r border-gray-700">
-        <div class="flex items-center">
-            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
-            <nav class="flex space-x-4">
-                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-                <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider">EQUIPE</a>
-                <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
-                {% if is_granted("ROLE_ADMIN") %}
-                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
-                {% endif %}
-            </nav>
-        </div>
+<header class="bg-gray-800 px-8 py-4 flex justify-between items-center border-b border-gray-700">
+  <!-- Menu Burger (Visible uniquement sur mobile/tablette) -->
+  <button id="menu-toggle" class="text-white md:hidden focus:outline-none">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+    </svg>
+  </button>
 
-        <!-- User actions -->
-        <div class="flex space-x-4 flex items-center justify-center">
-            {% if is_granted('IS_IMPERSONATOR') %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
-                <a href="{{ path('app_adminIndex', {'_switch_user': '_exit'}) }}">
-                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                    Revenir au menu admin
-                </button>
-                </a>
-            {% elseif app.user %}
-                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ app.user.userFirstName }}</h1>
-                <a href="{{ path('app_logout') }}">
-                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
-                    Déconnexion
-                </button>
-                </a>
-            {% else %}
-                <a href="{{ path('app_login') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Connexion
-                </button>
-                </a>
-                <a href="{{ path('app_register') }}">
-                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-                    Inscription
-                </button>
-                </a>
-            {% endif %}
-        </div>
-    </header>
+  <!-- Logo et Navigation -->
+  <div class="flex items-center space-x-4">
+    <!-- Logo -->
+    <div class="text-yellow-500 font-bold text-xl hidden md:block">M</div>
+
+    <!-- Navigation Links (Visible uniquement sur grand écran) -->
+    <nav class="hidden md:flex space-x-4">
+      <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider text-white">ACCUEIL</a>
+      <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider text-white">EQUIPE</a>
+      <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider text-white">CHAMPIONNAT</a>
+      {% if is_granted("ROLE_ADMIN") %}
+      <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider text-white">ADMIN</a>
+      {% endif %}
+    </nav>
+  </div>
+
+  <!-- User Actions -->
+  <div class="flex items-center space-x-4">
+    {% if is_granted('IS_IMPERSONATOR') %}
+    <h1 class="font-bold uppercase tracking-[1px] text-yellow-500 hidden md:block">Bienvenue {{ user.userFirstName }}</h1>
+    <a href="{{ path('app_adminIndex', {'_switch_user': '_exit'}) }}">
+      <button type="button" class="bg-red-500 text-white text-xs md:text-sm py-1 px-2 md:py-2 md:px-4 rounded hover:bg-red-700">
+        Retour admin
+      </button>
+    </a>
+    {% elseif app.user %}
+    <h1 class="font-bold uppercase tracking-[1px] text-yellow-500 hidden md:block">Bienvenue {{ app.user.userFirstName }}</h1>
+    <a href="{{ path('app_logout') }}">
+      <button type="button" class="bg-red-500 text-white text-xs md:text-sm py-1 px-2 md:py-2 md:px-4 rounded hover:bg-red-700">
+        Déconnexion
+      </button>
+    </a>
+    {% else %}
+    <a href="{{ path('app_login') }}">
+      <button type="button" class="bg-blue-500 text-white text-xs md:text-sm py-1 px-2 md:py-2 md:px-4 rounded hover:bg-blue-700">
+        Connexion
+      </button>
+    </a>
+    <a href="{{ path('app_register') }}">
+      <button type="button" class="bg-blue-500 text-white text-xs md:text-sm py-1 px-2 md:py-2 md:px-4 rounded hover:bg-blue-700">
+        Inscription
+      </button>
+    </a>
+    {% endif %}
+  </div>
+</header>
+
+<!-- Sidebar pour le menu burger -->
+<div id="sidebar" class="fixed top-0 left-0 w-64 h-full bg-gray-900 text-white transform -translate-x-full transition-transform duration-300">
+  <div class="p-4 border-b border-gray-700 flex justify-between items-center">
+    <span class="text-yellow-500 font-bold text-xl">Menu</span>
+    <button id="close-sidebar" class="text-white focus:outline-none">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+  <nav class="p-4 space-y-4">
+    {% if app.user %}
+    <p class="text-yellow-500 text-sm uppercase">
+      Bienvenue {{ app.user.userFirstName }}
+    </p>
+    {% endif %}
+    <a href="{{ path('app_home') }}" class="block hover:text-yellow-500 tracking-wider">ACCUEIL</a>
+    <a href="{{ path('app_team_registration') }}" class="block hover:text-yellow-500 tracking-wider">EQUIPE</a>
+    <a href="{{ path('app_championnat') }}" class="block hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
+    {% if is_granted("ROLE_ADMIN") %}
+    <a href="{{ path('app_adminIndex') }}" class="block hover:text-yellow-500 tracking-wider">ADMIN</a>
+    {% endif %}
+  </nav>
+</div>
+
+<script>
+  // Script pour gérer le menu burger et la sidebar
+  const menuToggle = document.getElementById('menu-toggle');
+  const sidebar = document.getElementById('sidebar');
+  const closeSidebar = document.getElementById('close-sidebar');
+
+  menuToggle.addEventListener('click', () => {
+    sidebar.classList.remove('-translate-x-full');
+  });
+
+  closeSidebar.addEventListener('click', () => {
+    sidebar.classList.add('-translate-x-full');
+  });
+
+  // Ferme le menu si on clique en dehors
+  document.addEventListener('click', (e) => {
+    if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+      sidebar.classList.add('-translate-x-full');
+    }
+  });
+</script>
