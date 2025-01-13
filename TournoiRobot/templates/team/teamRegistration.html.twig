@@ -224,13 +224,13 @@
                                     <div class="flex space-x-2 justify-center">
                                         <!-- Bouton Modifier -->
                                         <button class="text-white px-3 py-1 rounded text-sm bg-blue-500 hover:bg-blue-600" data-edit-toggle="edit-member-form-{{ member.id }}">
-                                            <i class="fas fa-edit"></i> Modifier
+                                            <i class="fas fa-edit"></i> 
                                         </button>
                                         <!-- Bouton Supprimer -->
                                         <form method="post" action="{{ path('app_member_delete', {'id': member.id}) }}" style="display:inline;"
                                             onsubmit="return confirm('Voulez-vous vraiment supprimer ce membre ?');">
                                             <button type="submit" class="text-white px-3 py-1 rounded text-sm bg-red-500 hover:bg-red-600">
-                                                <i class="fas fa-trash-alt"></i> Supprimer
+                                                <i class="fas fa-trash-alt"></i> 
                                             </button>
                                         </form>
                                     </div>
@@ -346,76 +346,82 @@
             </div>
             <div id="content-create" class="hidden">    
                 <!-- Formulaire de création d'équipe -->
-                {% if not maxTeamsReached %}
-                <div class="bg-transparent p-6 rounded-md shadow-lg">
-                    <!-- Titre plus visible -->
-                    <h3 class="text-2xl font-extrabold text-yellow-500  mb-6">Créer une nouvelle équipe</h3>
+{% if not maxTeamsReached %}
+<div class="bg-gray-800 p-6 md:p-8 rounded-lg shadow-2xl max-w-3xl mx-auto">
+    <!-- Titre principal -->
+    <h3 class="text-2xl md:text-3xl font-bold text-yellow-500 mb-4 text-center">Créer votre équipe</h3>
+    <p class="text-gray-300 mb-6 text-center">Remplissez les informations ci-dessous pour enregistrer votre équipe et participer au tournoi.</p>
 
-                    <form method="post" action="{{ path('app_team_registration') }}">
-                        <!-- Nom de l'équipe -->
-                        <div class="mb-4">
-                            <label for="teamName" class="text-white">Nom de l'équipe :</label>
-                            <input type="text" id="teamName" name="teamName"
-                                class="w-full p-3 bg-gray-700 text-white rounded-lg border-2 border-blue-500 focus:outline-none shadow-md"
-                                required>
-                        </div>
+    <form method="post" action="{{ path('app_team_registration') }}">
+        <!-- Nom de l'équipe -->
+        <div class="mb-4">
+            <label for="teamName" class="block text-lg font-semibold text-white mb-2">Nom de l'équipe</label>
+            <input type="text" id="teamName" name="teamName"
+                class="w-full p-3 bg-gray-700 text-white rounded-lg border-2 border-gray-500 focus:border-blue-500 focus:outline-none shadow-md transition-all duration-200"
+                placeholder="Entrez le nom de l'équipe" required>
+        </div>
 
-                        <!-- Créateur (Prénom et Nom) -->
-                        <div id="memberContainer">
-                            <div class="mb-4 flex space-x-4">
-                                <div class="w-1/2">
-                                    <label for="creatorFirstName" class="text-white">Prénom (Créateur) :</label>
-                                    <input type="text" id="creatorFirstName" name="creatorFirstName"
-                                        value="{{ app.user.userFirstName }}"
-                                        class="w-full p-2 bg-gray-700 text-white rounded-md border-2 border-blue-500 focus:outline-none shadow-md"
-                                        readonly>
-                                </div>
-                                <div class="w-1/2">
-                                    <label for="creatorLastName" class="text-white">Nom (Créateur) :</label>
-                                    <input type="text" id="creatorLastName" name="creatorLastName"
-                                        value="{{ app.user.userLastName }}"
-                                        class="w-full p-2 bg-gray-700 text-white rounded-md border-2 border-blue-500 focus:outline-none shadow-md"
-                                        readonly>
-                                </div>
-                            </div>
-                        </div>
+        <!-- Créateur (Prénom et Nom) -->
+        <div id="memberContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div>
+                <label for="creatorFirstName" class="block text-lg font-semibold text-white mb-2">Prénom (Créateur)</label>
+                <input type="text" id="creatorFirstName" name="creatorFirstName"
+                    value="{{ app.user.userFirstName }}"
+                    class="w-full p-3 bg-gray-700 text-white rounded-lg border-2 border-gray-500 focus:border-blue-500 focus:outline-none shadow-md"
+                    readonly>
+            </div>
+            <div>
+                <label for="creatorLastName" class="block text-lg font-semibold text-white mb-2">Nom (Créateur)</label>
+                <input type="text" id="creatorLastName" name="creatorLastName"
+                    value="{{ app.user.userLastName }}"
+                    class="w-full p-3 bg-gray-700 text-white rounded-lg border-2 border-gray-500 focus:border-blue-500 focus:outline-none shadow-md"
+                    readonly>
+            </div>
+        </div>
 
-                        <!-- Boutons Ajouter/Supprimer un membre -->
-                        <div class="mt-4 space-y-4 md:space-y-0 md:flex md:space-x-4">
-                            <button type="button" id="addMemberButton"
-                                class="bg-blue-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-500">
-                                <span class="block md:hidden text-green-100">Membre +</span>
-                                <span class="hidden md:block">Ajouter un membre</span></button>
-                            <button type="button" id="removeMemberButton"
-                                class="bg-blue-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-red-500">
-                                <span class="block md:hidden">Membre -</span>
-                                <span class="hidden md:block">Supprimer un membre</span></button></button>
-                        </div>
-
-                        <!-- Sélection des tournois avec coupes à gauche et à droite -->
-                        <div class="mb-6">
-                            <div class="flex items-center justify-between mt-4">
-                                <i class="fas fa-trophy text-yellow-500 text-2xl"></i>
-                                <select id="tournament" name="tournamentId"
-                                    class="w-full mx-4 p-3 bg-gray-700 text-white rounded-lg border-2 border-blue-500 focus:outline-none shadow-md">
-                                    {% for tournament in tournaments %}
-                                    <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Bouton "Créer une équipe" aligné à gauche -->
-                        <div class="flex justify-start mt-6">
-                            <button type="submit"
-                                class="bg-blue-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-500">
-                                <span class="block md:hidden text-green-100">Créer</span>
-                                <span class="hidden md:block">Créer une équipe</span></button>
-                            </button>
-                        </div>
-                    </form>
+        <!-- Membres -->
+        <div id="memberList" class="mb-6">
+            <div class="mt-4 space-y-4 md:space-y-0 md:flex md:space-x-4">
+                <div class="flex space-x-4">
+                    <button type="button" id="addMemberButton"
+                        class="bg-green-500 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-600 shadow-md">
+                                    <span class="block md:hidden">Membre +</span>
+                                    <span class="hidden md:block">Ajouter Membre</span>
+                    </button>
+                    <button type="button" id="removeMemberButton"
+                        class="bg-red-500 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-red-600 shadow-md">
+                                    <span class="block md:hidden">Membre -</span>
+                                    <span class="hidden md:block">Supprimer Membre</span>
+                    </button>
                 </div>
-                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sélection des tournois -->
+        <div class="mb-6">
+            <label for="tournament" class="block text-lg font-semibold text-white mb-2">Tournoi</label>
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-trophy text-yellow-500 text-2xl"></i>
+                <select id="tournament" name="tournamentId"
+                    class="w-full p-3 bg-gray-700 text-white rounded-lg border-2 border-gray-500 focus:border-blue-500 focus:outline-none shadow-md transition-all duration-200">
+                    {% for tournament in tournaments %}
+                    <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
+                    {% endfor %}
+                </select>
+                <i class="fas fa-trophy text-yellow-500 text-2xl"></i>
+            </div>
+        </div>
+
+        <!-- Bouton principal -->
+        <div class="mt-8">
+            <button type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all duration-200">
+                Créer une équipe
+            </button>
+        </div>
+    </form>
+</div>
+{% endif %}
 
             </div>
         </div>
