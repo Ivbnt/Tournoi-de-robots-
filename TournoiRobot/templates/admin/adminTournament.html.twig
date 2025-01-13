@@ -54,42 +54,66 @@
             <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-3xl mx-auto">
                 <h2 class="text-2xl font-semibold text-white mb-4">Création d'un tournoi</h2>
 
+                {{ form_start(form) }}
                 <!-- Module Nom du Tournoi -->
                 <div class="mb-4">
-                    <label for="tournament-name" class="text-white">Nom du tournoi</label>
-                    <input type="text" id="tournament-name" placeholder="Nom du tournoi" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    {{ form_label(form.tournamentName, 'Nom du tournoi', {'label_attr': {'class': 'text-white'}}) }}
+                    {{ form_widget(form.tournamentName, {
+                        'attr': {
+                            'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                            'placeholder': 'Nom du tournoi'
+                        }
+                    }) }}
                 </div>
 
-                <!-- Module Nombre d'équipes -->
-                <div class="mb-4 flex items-center">
-                    <label for="team-count" class="text-white mr-4">Nombre d'équipes</label>
-                    <button class="bg-gray-600 text-white px-2 py-1 rounded" id="decrease-teams">-</button>
-                    <input type="number" id="team-count" value="4" class="w-12 text-center bg-gray-700 text-white rounded mx-2" readonly>
-                    <button class="bg-gray-600 text-white px-2 py-1 rounded" id="increase-teams">+</button>
-                </div>
+
 
                 <!-- Module Date -->
                 <div class="mb-4">
-                    <label for="tournament-date" class="text-white">Date du tournoi</label>
-                    <input type="date" id="tournament-date" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    {{ form_label(form.startDate, 'Date de début', {'label_attr': {'class': 'text-white'}}) }}
+                    {{ form_widget(form.startDate, {
+                        'attr': {
+                            'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500'
+                        }
+                    }) }}
+                </div>
+
+                <div class="mb-4">
+                    {{ form_label(form.endDate, 'Date de fin', {'label_attr': {'class': 'text-white'}}) }}
+                    {{ form_widget(form.endDate, {
+                        'attr': {
+                            'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500'
+                        }
+                    }) }}
                 </div>
 
                 <!-- Module Lieu -->
                 <div class="mb-4">
-                    <label for="tournament-location" class="text-white">Lieu</label>
-                    <input type="text" id="tournament-location" placeholder="Lieu du tournoi" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    {{ form_label(form.place, 'Lieu', {'label_attr': {'class': 'text-white'}}) }}
+                    {{ form_widget(form.place, {
+                        'attr': {
+                            'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                            'placeholder': 'Lieu du tournoi'
+                        }
+                    }) }}
                 </div>
 
                 <!-- Module Description -->
                 <div class="mb-4">
-                    <label for="tournament-description" class="text-white">Description</label>
-                    <textarea id="tournament-description" placeholder="Description du tournoi" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"></textarea>
+                    {{ form_label(form.description, 'Description', {'label_attr': {'class': 'text-white'}}) }}
+                    {{ form_widget(form.description, {
+                        'attr': {
+                            'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                            'placeholder': 'Description du tournoi'
+                        }
+                    }) }}
                 </div>
 
                 <!-- Bouton de Soumission -->
                 <div class="flex justify-end">
-                    <button class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Créer le tournoi</button>
+                    <button type="submit" class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Créer le tournoi</button>
                 </div>
+                {{ form_end(form) }}
             </div>
         </main>
     </div>

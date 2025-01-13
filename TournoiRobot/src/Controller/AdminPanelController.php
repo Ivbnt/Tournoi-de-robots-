@@ -12,7 +12,8 @@ use App\Repository\EncounterRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
-use App\Entity\User;
+use App\Form\NewTournamentFormType;
+
 use App\Repository\TeamRepository;
 use App\Repository\TournamentRepository;
 use App\Service\ScoreMatchService;
@@ -131,15 +132,6 @@ class AdminPanelController extends AbstractController
         ]);
     }
 
-    #[Route('/gestion-tournament', name: 'app_adminTournament')]
-    public function indexAdminTournament(): Response
-    {
-        $user = $this->getUser();
-        //$error = $authenticationUtils->getLastAuthenticationError();
-        return $this->render('admin/adminTournament.html.twig', [
-            'controller_name' => 'AdminPanelController', 'user' => $user
-        ]);
-    }
 
     #[Route('/admin-index', name: 'app_adminIndex')]
     public function indexAdmin(): Response
@@ -211,4 +203,26 @@ class AdminPanelController extends AbstractController
 
         return new JsonResponse(['success' => true]);
     }
+    
+    #[Route('/gestion-tournament',name: 'app_adminTournament')]
+    public function create(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $tournament = new Tournament();
+        
+        $form = $this->createForm(NewTournamentFormType::class, $tournament);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $tournament->setTournamentCreatorId($this->getUser());
+            $entityManager->persist($tournament);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_home'); // or another route
+        }
+        
+        return $this->render('admin/adminTournament.html.twig', [
+            'form' => $form,
+        ]);
+    }
+    
 }

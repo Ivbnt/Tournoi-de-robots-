@@ -11,6 +11,7 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\Table(name: '"user"')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -172,15 +173,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->teamCreator;
     }
 
-    public function removeTeamCreator(Team $teamCreator): static
+    public function removeTeamCreator(Team $team): static
     {
-        if ($this->teamCreator->removeElement($teamCreator)) {
-            // set the owning side to null (unless already changed)
-            if ($teamCreator->getCreator() === $this) {
-                $teamCreator->setCreator(null);
+        if ($this->teamCreator->removeElement($team)) {
+            if ($team->getCreator() === $this) {
+                $team->setCreator(null);
             }
         }
-
+    
         return $this;
     }
 
@@ -244,4 +244,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function addTeamCreator(Team $team): static
+    {
+        if (!$this->teamCreator->contains($team)) {
+            $this->teamCreator->add($team);
+            $team->setCreator($this);
+        }
+    
+        return $this;
+    }
+    
+
+    
 }
