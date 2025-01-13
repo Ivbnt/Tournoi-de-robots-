@@ -1,75 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Robot Cup - Connexion</title>
+  <title>Robot Cup - inscription</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 font-sans h-screen flex flex-col">
-  <!-- Header -->
-  <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
-    <div class="flex items-center space-x-4">
-      <div class="text-yellow-500 font-bold text-2xl">M</div>
-      <h1 class="text-xl font-semibold">ROBOT CUP TOURNOI</h1>
-    </div>
-    <button class="border border-gray-100 px-4 py-1 rounded hover:bg-gray-700"><a href="{{ path('app_home') }}">MENU</a></button>
-  </header>
+  {% include 'navbar.html.twig' %}
 
   <!-- Main Content -->
-  <main class="flex-1 flex items-center justify-center px-4">
-    <div class="w-full max-w-md bg-gray-800 p-8 rounded-lg shadow-lg">
+  <main class="flex-1 flex items-center justify-center px-4 py-12 sm:py-20">
+    <div class="w-full max-w-md bg-gray-800 p-8 rounded-lg shadow-lg sm:max-w-sm md:max-w-md lg:max-w-lg">
       <h2 class="text-2xl font-bold text-center mb-6">INSCRIPTION</h2>
 
       {% block body %}
-    <h1 class="text-2xl font-bold text-center mb-6">Register</h1>
+      <h1 class="text-2xl font-bold text-center mb-6">Register</h1>
 
-    {{ form_errors(registrationForm) }}
+      {{ form_errors(registrationForm) }}
 
-    {{ form_start(registrationForm, { attr: { class: 'space-y-4' } }) }}
-        {{ form_row(registrationForm.email, {
-            attr: {
-                class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
-                placeholder: 'EMAIL'
-            }
-        }) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password',
-            attr: {
-                class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
-                placeholder: 'MOT DE PASSE'
-            }
-        }) }}
-        {{ form_row(registrationForm.userLastName, {
-            attr: {
-                class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
-                placeholder: 'NOM'
-            }
-        }) }}
-        {{ form_row(registrationForm.userFirstName, {
-            attr: {
-                class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
-                placeholder: 'PRÉNOM'
-            }
-        }) }}
-        {{ form_row(registrationForm.agreeTerms, {
-            label_attr: { class: 'text-gray-400' },
-            attr: { class: 'w-6 bg-gray-900 border border-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500' }
-        }) }}
+      {{ form_start(registrationForm, { attr: { class: 'space-y-4' } }) }}
+          {{ form_row(registrationForm.userFirstName, {
+              attr: {
+                  class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                  placeholder: 'PRÉNOM'
+              }
+          }) }}
+          {{ form_row(registrationForm.userLastName, {
+              attr: {
+                  class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                  placeholder: 'NOM'
+              }
+          }) }}
+          {{ form_row(registrationForm.email, {
+              attr: {
+                  class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                  placeholder: 'EMAIL'
+              }
+          }) }}
+          {{ form_row(registrationForm.plainPassword, {
+              label: 'Password',
+              attr: {
+                  class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                  placeholder: 'MOT DE PASSE'
+              }
+          }) }}
+          {{ form_row(registrationForm.agreeTerms, {
+              label_attr: { class: 'text-gray-400' },
+              attr: { class: 'w-6 bg-gray-900 border border-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500' }
+          }) }}
 
-        <button type="submit" class="w-full bg-yellow-500 text-gray-900 font-bold py-3 rounded hover:bg-yellow-600">
-            S'INSCRIRE
-        </button>
-        {{ form_end(registrationForm) }}
-    {% endblock %}
-
+          <button type="submit" class="w-full bg-yellow-500 text-gray-900 font-bold py-3 rounded hover:bg-yellow-600">
+              S'INSCRIRE
+          </button>
+      {{ form_end(registrationForm) }}
+      {% endblock %}
 
       <p class="text-center text-gray-400 mt-6">déjà un compte ? <a href="{{ path('app_login')}}" class="text-yellow-500 hover:underline">Connectez-vous</a></p>
     </div>
   </main>
 </body>
 </html>
-
-
-
-

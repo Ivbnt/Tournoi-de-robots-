@@ -1,0 +1,114 @@
+{% block body %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Cup - Team Registration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-gray-100 font-sans">
+    <!-- Navbar -->
+    <header class="bg-gray-800 px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="text-yellow-500 font-bold text-xl mr-8">M</div>
+            <nav class="flex space-x-4">
+                <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider">ACCUEIL</a>
+                <a href="{{ path('app_team_registration') }}" class="text-white hover:text-yellow-500">EQUIPE</a>
+                <a href="#" class="text-white hover:text-yellow-500">CHAMPIONNAT</a>
+                {% if is_granted("ROLE_ADMIN") %}
+                <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider">ADMIN</a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <!-- User actions -->
+        <div class="flex space-x-4 flex items-center justify-center">
+            {% if is_granted('IS_IMPERSONATOR') %}
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ user.userFirstName }}</h1>
+                <a href="{{ path('app_admin', {'_switch_user': '_exit'}) }}">
+                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+                    Revenir au menu admin
+                </button>
+                </a>
+            {% elseif app.user %}
+                <h1 class="font-bold uppercase tracking-[1px] text-yellow-500">Bienvenue {{ app.user.userFirstName }}</h1>
+                <a href="{{ path('app_logout') }}">
+                <button type="button" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700">
+                    Déconnexion
+                </button>
+                </a>
+            {% else %}
+                <a href="{{ path('app_login') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Connexion
+                </button>
+                </a>
+                <a href="{{ path('app_register') }}">
+                <button type="button" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
+                    Inscription
+                </button>
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="flex justify-center items-start min-h-screen pt-20">
+        <div class="w-full max-w-4xl">
+            <form method="POST" action="{{ path('app_admin_set_score_done', { 'tournamentId': tournament.id }) }}">
+                <label for="id1">Choisissez l'equipe bleue :</label>
+                    <select id="id1" name="id1">
+                        <option value="1ereValeur">1ere equipe</option>
+                    {% for team in teams %}
+                        <option value="{{ team.id }}">{{ team.teamName }}</option>
+                    {% endfor %}
+                    </select>
+                    <label for="scoreBleu">score equipe bleue</label>
+                        <input type="text" id="scoreBleu" name="scoreBleu" required
+                        class="mt-1 block w-full rounded-md border-gray-300 bg-gray-700 text-white"
+                        pattern="[0-9Ff]*"
+                        title="Entrez un nombre ou F pour forfait"/>
+                    <br>
+                <label for="id2">Choisissez l'equipe verte:</label>
+                    <select id="id2" name="id2">
+                    <option value="2ereValeur">2eme equipe</option>
+                        {% for team in teams %}
+                            <option value="{{ team.id }}">{{ team.teamName }}</option>
+                        {% endfor %}
+                    </select>
+                    <label for="scoreVert">score equipe verte</label>
+                        <input type="text" id="scoreVert" name="scoreVert" required
+                        class="mt-1 block w-full rounded-md border-gray-300 bg-gray-700 text-white"
+                        pattern="[0-9Ff]*"
+                        title="Entrez un nombre ou F pour forfait"/>
+                <button type="submit">Envoyer</button>
+            </form>
+        </div>  
+    </main>
+</body>
+<script>
+    const select1 = document.getElementById('id1');
+    const select2 = document.getElementById('id2');
+
+    function updateOptions() {
+        const selectedTeam1 = select1.value;
+        Array.from(select2.options).forEach(option => {
+            if (option.value === selectedTeam1) {
+                option.disabled = true;
+            } else {
+                option.disabled = false;
+            }
+        });
+    }
+
+    select1.addEventListener('change', updateOptions);
+    select2.addEventListener('change', updateOptions);
+    updateOptions();
+</script>
+</html>
+{% endblock %}
+
+
