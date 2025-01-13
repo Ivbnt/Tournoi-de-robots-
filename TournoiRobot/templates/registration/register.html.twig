@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Robot Cup - Connexion</title>
+  <title>Robot Cup - inscription</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 font-sans h-screen flex flex-col">
@@ -20,6 +20,18 @@
       {{ form_errors(registrationForm) }}
 
       {{ form_start(registrationForm, { attr: { class: 'space-y-4' } }) }}
+          {{ form_row(registrationForm.userFirstName, {
+              attr: {
+                  class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                  placeholder: 'PRÉNOM'
+              }
+          }) }}
+          {{ form_row(registrationForm.userLastName, {
+              attr: {
+                  class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                  placeholder: 'NOM'
+              }
+          }) }}
           {{ form_row(registrationForm.email, {
               attr: {
                   class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
@@ -31,18 +43,6 @@
               attr: {
                   class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
                   placeholder: 'MOT DE PASSE'
-              }
-          }) }}
-          {{ form_row(registrationForm.userLastName, {
-              attr: {
-                  class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
-                  placeholder: 'NOM'
-              }
-          }) }}
-          {{ form_row(registrationForm.userFirstName, {
-              attr: {
-                  class: 'w-full bg-gray-900 border border-gray-700 rounded p-3 focus:outline-none focus:ring-2 focus:ring-yellow-500',
-                  placeholder: 'PRÉNOM'
               }
           }) }}
           {{ form_row(registrationForm.agreeTerms, {
