@@ -75,9 +75,8 @@ class TreeController extends AbstractController
         if($team1 == "" && $team2 == ""){
             $team1 = "Equipe 1";
             $team2 = "Equipe 2";
-        }else{
-            if()
         }
+            
         // Générer les rounds et les matchs
         $participants = range(1, $initialParticipants); 
         for ($round = 1; $round <= $depth; $round++) {
