@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Robot Cup - Team Registration</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             function addMember() {
@@ -190,15 +191,15 @@
                                     </div>
                                     {% if not (team.creator and member.email == team.creator.email) and team.status in ['pending', 'rejected'] %}
                                     <div class="flex space-x-2">
-                                        <button class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm"
+                                        <button class=" text-white px-3 py-1 rounded text-sm"
                                             data-edit-toggle="edit-member-form-{{ member.id }}">
-                                            Modifier
+                                            <i class="fas fa-edit text-blue-500"></i>
                                         </button>
                                         <form method="post" action="{{ path('app_member_delete', {'id': member.id}) }}"
                                             style="display:inline;" onsubmit="return confirm('Voulez-vous vraiment supprimer ce membre ?');">
                                             <button type="submit"
-                                                class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">
-                                                Supprimer
+                                                class=" text-white px-3 py-1 rounded text-sm">
+                                                <i class="fas fa-trash-alt text-red-500"></i>
                                             </button>
                                         </form>
                                    
@@ -259,6 +260,16 @@
                                 Supprimer l'équipe
                             </button>
                         </form>
+                        {% if team.status == 'rejected' %}
+                            <form method="post" action="{{ path('app_team_resubmit', {'id': team.id}) }}">
+                                <button
+                                    type="submit"
+                                    class="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+                                    onclick="return confirm('Voulez-vous vraiment repasser l'équipe en attente ?');">
+                                    Redemander la validation
+                                </button>
+                            </form>
+                        {% endif %}
                     </div>
                     <div id="add-member-form-{{ team.id }}" class="hidden mt-4 p-4 bg-gray-800 rounded">
                         <form method="post" action="{{ path('app_team_add_member', {'id': team.id}) }}">
