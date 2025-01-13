@@ -29,6 +29,29 @@ class TeamRepository extends ServiceEntityRepository
         return $qb->getResult();
     }
 
+    public function getTeamGoalsStats(): array
+    {
+        return $this->createQueryBuilder('t')
+            ->select(
+                't.teamName',
+                'SUM(
+                    CASE 
+                        WHEN e.state = :state AND t = e.greenTeam AND e.isForfeitGreen = false 
+                        THEN e.scoreGreen 
+                        WHEN e.state = :state AND t = e.blueTeam AND e.isForfeitBlue = false 
+                        THEN e.scoreBlue 
+                        ELSE 0 
+                    END
+                ) as totalGoals'
+            )
+            ->leftJoin('t.encounters', 'e')
+            ->leftJoin('t.blueTeamEncounters', 'be')
+            ->setParameter('state', 'Terminé')
+            ->groupBy('t.id')
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
     //     * @return Team[] Returns an array of Team objects
     //     */

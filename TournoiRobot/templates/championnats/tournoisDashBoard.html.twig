@@ -159,15 +159,15 @@
         <div class="flex gap-4 mb-4">
             <input type="text" id="scoreBleu" name="scoreBleu" required
                 class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none"
-                pattern="[0-9Ff]*"
-                title="Entrez un nombre ou F pour forfait"
+                pattern="[0-9]+|[Ff]|[Aa]"
+                title="Entrez un score numérique, F pour forfait, ou A pour annulé"
                 oninvalid="this.setCustomValidity('Veuillez entrer un nombre ou F pour forfait')"
                 oninput="this.setCustomValidity('')"/>
             
             <input type="text" id="scoreVert" name="scoreVert" required
                 class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none"
-                pattern="[0-9Ff]*"
-                title="Entrez un nombre ou F pour forfait"
+                pattern="[0-9]+|[Ff]|[Aa]"
+                title="Entrez un score numérique, F pour forfait, ou A pour annulé"
                 oninvalid="this.setCustomValidity('Veuillez entrer un nombre ou F pour forfait')"
                 oninput="this.setCustomValidity('')"/>
         </div>

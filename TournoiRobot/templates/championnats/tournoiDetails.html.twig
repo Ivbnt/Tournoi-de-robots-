@@ -177,20 +177,28 @@
                         <tr class="bg-gray-700">
                             <th class="px-6 py-3">Classement</th>
                             <th class="px-6 py-3">Équipe</th>
-                            <th class="px-6 py-3">Score</th>
+                            <th class="px-6 py-3">Points</th>
+                            <th class="px-6 py-3">Goal Average</th>
+                            <th class="px-6 py-3">Buts marqués</th>
+                            <th class="px-6 py-3">Buts concédés</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            {% for team in teams %}
-                                <tr class="border-b border-gray-600">
+                        {% for team in teams %}
+                            <tr class="border-b border-gray-600">
                                 <td class="px-6 py-3">{{ loop.index }}</td>
                                 <td class="px-6 py-3">{{ team.teamName }}</td>
                                 <td class="px-6 py-3 text-green-500">{{ team.totalPoint }}</td>
-                            {% endfor %}
-                        </tr>
+                                <td class="px-6 py-3 {% if teamStats[team.id].goalAverage > 0 %}text-green-500{% elseif teamStats[team.id].goalAverage < 0 %}text-red-500{% else %}text-gray-300{% endif %}">
+                                    {% if teamStats[team.id].goalAverage > 0 %}+{% endif %}{{ teamStats[team.id].goalAverage }}
+                                </td>
+                                <td class="px-6 py-3 text-green-500">{{ teamStats[team.id].goalScored }}</td>
+                                <td class="px-6 py-3 text-red-500">{{ teamStats[team.id].goalConceded }}</td>
+                            </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
+                <p class="mt-4 text-sm text-gray-400">En cas d'égalité, le goal average sera pris en compte, puis la date d'inscription (la plus ancienne)</p>
             </div>
         </section>
 

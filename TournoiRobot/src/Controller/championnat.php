@@ -19,10 +19,8 @@ use App\Service\ScoreMatchService;
 use App\Service\TournamentService;
 use App\Form\NewTournamentFormType;
 
-
 class championnat extends AbstractController
 {
-
     private TournamentService $tournamentService;
 
     public function __construct(TournamentService $tournamentService)
@@ -56,7 +54,7 @@ class championnat extends AbstractController
         //$error = $authenticationUtils->getLastAuthenticationError();
 
         if ($form->isSubmitted() && $form->isValid()) {
-            
+
             $entityManager->persist($tournament);
             $entityManager->flush();
 
@@ -68,7 +66,7 @@ class championnat extends AbstractController
             'user' => $user,
             'tournament' => $tournament,
             'teams' => $teams,
-            'form'=> $form
+            'form' => $form
         ]);
     }
 
@@ -85,25 +83,62 @@ class championnat extends AbstractController
             ->orderBy('t.totalPoint', 'DESC')
             ->getQuery()
             ->getResult();
-        //$error = $authenticationUtils->getLastAuthenticationError();
+
+        // Calculer les statistiques pour chaque équipe
+        $teamStats = [];
+        foreach ($teams as $team) {
+            $goalScored = 0;
+            $goalConceded = 0;
+            
+            // Matchs en tant qu'équipe verte
+            foreach ($team->getEncounters() as $encounter) {
+                if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitGreen()) {
+                    $goalScored += $encounter->getScoreGreen() ?? 0;
+                    $goalConceded += $encounter->getScoreBlue() ?? 0;
+                }
+            }
+            
+            // Matchs en tant qu'équipe bleue
+            foreach ($team->getBlueTeamEncounters() as $encounter) {
+                if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitBlue()) {
+                    $goalScored += $encounter->getScoreBlue() ?? 0;
+                    $goalConceded += $encounter->getScoreGreen() ?? 0;
+                }
+            }
+            
+            $teamStats[$team->getId()] = [
+                'goalScored' => $goalScored,
+                'goalConceded' => $goalConceded,
+                'goalAverage' => $goalScored - $goalConceded
+            ];
+        }
+
+        // Trier les équipes par points puis par goal average
+        usort($teams, function($a, $b) use ($teamStats) {
+            if ($a->getTotalPoint() !== $b->getTotalPoint()) {
+                return $b->getTotalPoint() - $a->getTotalPoint();
+            }
+            return $teamStats[$b->getId()]['goalAverage'] - $teamStats[$a->getId()]['goalAverage'];
+        });
+
         return $this->render('championnats/tournoiDetails.html.twig', [
             'controller_name' => 'TournoisController',
             'user' => $user,
             'tournament' => $tournament,
-            'teams' => $teams
+            'teams' => $teams,
+            'teamStats' => $teamStats
         ]);
     }
 
     #[Route('/set-score-done/{tournamentId}', name: 'app_admin_set_score_done', methods: 'POST')]
     public function setScoreDone(
-        Request $request, 
-        TeamRepository $teamRepository, 
+        Request $request,
+        TeamRepository $teamRepository,
         TournamentRepository $tournamentRepository,
         EncounterRepository $encounterRepository,
         EntityManagerInterface $entityManager,
         int $tournamentId
-    ): Response
-    {
+    ): Response {
         $equipeBleueId = $request->request->get('id1');
         $equipeVerteId = $request->request->get('id2');
         $scoreBleu = $request->request->get('scoreBleu');
@@ -112,7 +147,7 @@ class championnat extends AbstractController
         $tournament = $tournamentRepository->find($tournamentId);
         $equipeBleue = $teamRepository->find($equipeBleueId);
         $equipeVerte = $teamRepository->find($equipeVerteId);
-        
+
         if (!$tournament || !$equipeBleue || !$equipeVerte) {
             $this->addFlash('error', 'Données invalides.');
             return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
@@ -134,7 +169,7 @@ class championnat extends AbstractController
                 $tempEquipe = $equipeBleue;
                 $equipeBleue = $equipeVerte;
                 $equipeVerte = $tempEquipe;
-                
+
                 $tempScore = $scoreBleu;
                 $scoreBleu = $scoreVert;
                 $scoreVert = $tempScore;
@@ -181,7 +216,7 @@ class championnat extends AbstractController
             $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
             $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
 
-        } elseif (strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F'){
+        } elseif (strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F') {
             $encounter->setScoreBlue(0);
             $encounter->setScoreGreen(0);
             $encounter->setForfeitBlue(true);
@@ -203,6 +238,13 @@ class championnat extends AbstractController
             }
         }
         $encounter->setState("Terminé");
+        if (strtoupper($scoreBleu) === 'A' && strtoupper($scoreVert) === 'A') {
+            $encounter->setScoreBlue(0);
+            $encounter->setScoreGreen(0);
+            $encounter->setForfeitBlue(false);
+            $encounter->setForfeitGreen(false);
+            $encounter->setState("Annulé");
+        }
 
         $entityManager->persist($encounter);
         $entityManager->persist($equipeBleue);
@@ -219,11 +261,10 @@ class championnat extends AbstractController
         Request $request,
         TeamRepository $teamRepository,
         $tournamentId
-    ): Response
-    {
+    ): Response {
         try {
             $data = json_decode($request->getContent(), true);
-            
+
             if (!isset($data['teamId']) || !isset($data['status'])) {
                 return new JsonResponse(['error' => 'Missing teamId or status'], 400);
             }
@@ -232,7 +273,7 @@ class championnat extends AbstractController
             $status = $data['status'];
 
             $team = $teamRepository->find($teamId);
-            
+
             if (!$team) {
                 return new JsonResponse(['error' => 'Team not found'], 404);
             }
