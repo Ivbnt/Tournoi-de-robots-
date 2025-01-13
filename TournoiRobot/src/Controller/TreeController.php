@@ -68,7 +68,7 @@ class TreeController extends AbstractController
         ]);
     }
 
-    private function generateTournamentTree($tournament, int $depth, string $team1,string $team2, matches $match ): array
+    private function generateTournamentTree($tournament, int $depth, string $team1,string $team2): array
     {
         $initialParticipants = pow(2, $depth);
         $tree = [];

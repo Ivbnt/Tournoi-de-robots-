@@ -37,6 +37,12 @@ class Encounter
     #[ORM\ManyToOne(inversedBy: 'encounters')]
     private ?Team $blueTeam = null;
 
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private ?bool $isForfeitBlue = null;
+
+    #[ORM\Column(type: 'boolean', nullable: true)]
+    private ?bool $isForfeitGreen = null;
+
     public function getId(): ?int
     {
         return $this->id;
