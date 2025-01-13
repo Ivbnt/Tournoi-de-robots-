@@ -14,10 +14,35 @@
     <!-- Navigation Links (Visible uniquement sur grand écran) -->
     <nav class="hidden md:flex space-x-4">
       <a href="{{ path('app_home') }}" class="hover:text-yellow-500 tracking-wider text-white">ACCUEIL</a>
+      {% if app.user %}
       <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider text-white">EQUIPE</a>
+      {% else %}
+      {% endif %}
       <a href="{{ path('app_championnat') }}" class="hover:text-yellow-500 tracking-wider text-white">CHAMPIONNAT</a>
       {% if is_granted("ROLE_ADMIN") %}
-      <a href="{{ path('app_adminIndex') }}" class="hover:text-yellow-500 tracking-wider text-white">ADMIN</a>
+      <div class="relative group">
+        <a href="{{ path('app_adminIndex') }}"><button class="hover:text-yellow-500 tracking-wider text-white">
+          ADMIN
+        </button></a>
+        <!-- Sous-menu pour ADMIN -->
+        <div class="absolute hidden group-hover:block bg-gray-800 border border-gray-700 p-4 rounded-md space-y-0">
+          <a href="{{ path('app_adminIndex') }}" class="block hover:bg-gray-700 hover:text-yellow-500 py-2 px-4 border-t border-gray-600 first:border-t-0">
+            Dashboard
+          </a>
+          <a href="{{ path('app_admin_list_users') }}" class="block hover:bg-gray-700 hover:text-yellow-500 py-2 px-4 border-t border-gray-600">
+            Gestion Utilisateurs
+          </a>
+          <a href="{{ path('app_adminTeam') }}" class="block hover:bg-gray-700 hover:text-yellow-500 py-2 px-4 border-t border-gray-600">
+            Gestion Équipes
+          </a>
+          <a href="{{ path('app_adminTournament') }}" class="block hover:bg-gray-700 hover:text-yellow-500 py-2 px-4 border-t border-gray-600">
+            Créer Tournois
+          </a>
+          <a href="{{ path('app_championnat') }}" class="block hover:bg-gray-700 hover:text-yellow-500 py-2 px-4 border-t border-gray-600">
+            Gestion Tournois
+          </a>
+        </div>
+      </div>
       {% endif %}
     </nav>
   </div>
@@ -53,8 +78,8 @@
   </div>
 </header>
 
-<!-- Sidebar pour le menu burger -->
-<div id="sidebar" class="fixed top-0 left-0 w-64 h-full bg-gray-900 text-white transform -translate-x-full transition-transform duration-300">
+<!-- Sidebar pour menu burger -->
+<div id="sidebar" class="fixed top-0 left-0 w-64 h-full bg-gray-900 text-white transform -translate-x-full transition-transform duration-300 z-50 md:hidden">
   <div class="p-4 border-b border-gray-700 flex justify-between items-center">
     <span class="text-yellow-500 font-bold text-xl">Menu</span>
     <button id="close-sidebar" class="text-white focus:outline-none">
@@ -70,20 +95,40 @@
     </p>
     {% endif %}
     <a href="{{ path('app_home') }}" class="block hover:text-yellow-500 tracking-wider">ACCUEIL</a>
+    {% if app.user %}
     <a href="{{ path('app_team_registration') }}" class="block hover:text-yellow-500 tracking-wider">EQUIPE</a>
+    {% else %}
+    {% endif %}
     <a href="{{ path('app_championnat') }}" class="block hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
     {% if is_granted("ROLE_ADMIN") %}
-    <a href="{{ path('app_adminIndex') }}" class="block hover:text-yellow-500 tracking-wider">ADMIN</a>
+    <div>
+      <button id="admin-toggle-small" class="block hover:text-yellow-500 tracking-wider">
+        ADMIN
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+        </svg>
+      </button>
+      <div id="admin-menu-small" class="hidden pl-4 space-y-3">
+        <a href="{{ path('app_adminIndex') }}" class="block hover:text-yellow-500 text-base mt-4">Dashboard</a>
+        <a href="{{ path('app_admin_list_users') }}" class="block hover:text-yellow-500 text-base">Gestion Utilisateurs</a>
+        <a href="{{ path('app_adminTeam') }}" class="block hover:text-yellow-500 text-base">Gestion Équipes</a>
+        <a href="{{ path('app_adminTournament') }}" class="block hover:text-yellow-500 text-base">Créer Tournois</a>
+        <a href="{{ path('app_championnat') }}" class="block hover:text-yellow-500 text-base">Gestion Tournois</a>
+      </div>
+    </div>
     {% endif %}
   </nav>
 </div>
 
 <script>
-  // Script pour gérer le menu burger et la sidebar
+  // Script pour gérer le menu burger et les sous-menus
   const menuToggle = document.getElementById('menu-toggle');
   const sidebar = document.getElementById('sidebar');
   const closeSidebar = document.getElementById('close-sidebar');
+  const adminToggleSmall = document.getElementById('admin-toggle-small');
+  const adminMenuSmall = document.getElementById('admin-menu-small');
 
+  // Ouvrir/fermer le menu burger
   menuToggle.addEventListener('click', () => {
     sidebar.classList.remove('-translate-x-full');
   });
@@ -92,7 +137,13 @@
     sidebar.classList.add('-translate-x-full');
   });
 
-  // Ferme le menu si on clique en dehors
+  // Ouvrir et fermer la section admin sur petit écran
+  adminToggleSmall.addEventListener('click', (e) => {
+    e.stopPropagation(); // Empêche le menu principal de fermer
+    adminMenuSmall.classList.toggle('hidden');
+  });
+
+  // Ferme tout le menu burger si on clique en dehors
   document.addEventListener('click', (e) => {
     if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
       sidebar.classList.add('-translate-x-full');

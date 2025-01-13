@@ -1,101 +1,213 @@
 <!DOCTYPE html>
-<html lang="fr">
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AdminTeams</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Fonction pour supprimer une équipe
-            function deleteTeam(teamId) {
-                alert(`L'équipe avec l'ID ${teamId} a été supprimée.`);
-                // Logique de suppression de l'équipe ici (par exemple via une requête AJAX)
-            }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des Équipes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const data = {
+            "Tournoi A": [
+                { id: 1, name: "Équipe A", players: [
+                    { firstName: "Alice", lastName: "Smith", email: "alice@example.com" },
+                    { firstName: "Bob", lastName: "Johnson", email: "bob@example.com" },
+                    { firstName: "Charlie", lastName: "Brown", email: "charlie@example.com" }
+                ] },
+                { id: 2, name: "Équipe B", players: [
+                    { firstName: "David", lastName: "Williams", email: "david@example.com" },
+                    { firstName: "Eva", lastName: "Jones", email: "eva@example.com" },
+                    { firstName: "Frank", lastName: "Miller", email: "frank@example.com" }
+                ] }
+            ],
+            "Tournoi B": [
+                { id: 3, name: "Équipe C", players: [
+                    { firstName: "George", lastName: "Martin", email: "george@example.com" },
+                    { firstName: "Hannah", lastName: "Clark", email: "hannah@example.com" },
+                    { firstName: "Isaac", lastName: "Lewis", email: "isaac@example.com" }
+                ] },
+                { id: 4, name: "Équipe D", players: [
+                    { firstName: "Jack", lastName: "Hall", email: "jack@example.com" },
+                    { firstName: "Karen", lastName: "Young", email: "karen@example.com" },
+                    { firstName: "Liam", lastName: "King", email: "liam@example.com" }
+                ] }
+            ]
+        };
 
-            // Fonction pour supprimer un joueur
-            function deletePlayer(playerId) {
-                alert(`Le joueur avec l'ID ${playerId} a été supprimé.`);
-                // Logique de suppression du joueur
+        const tournamentSelect = document.getElementById('tournament-select');
+        const teamSelect = document.getElementById('team-select');
+        const playerList = document.getElementById('player-list');
+        const teamDetails = document.getElementById('team-details');
+
+        // Initialiser les options de tournoi
+        Object.keys(data).forEach(tournament => {
+            const option = document.createElement('option');
+            option.value = tournament;
+            option.textContent = tournament;
+            tournamentSelect.appendChild(option);
+        });
+
+        // Afficher les équipes lorsque le tournoi est sélectionné
+        tournamentSelect.addEventListener('change', () => {
+            const selectedTournament = tournamentSelect.value;
+            const selectedTeams = data[selectedTournament] || [];
+
+            teamSelect.innerHTML = '<option value="">Sélectionnez une équipe</option>';
+            selectedTeams.forEach(team => {
+                const option = document.createElement('option');
+                option.value = team.id;
+                option.textContent = team.name;
+                teamSelect.appendChild(option);
+            });
+
+            teamDetails.innerHTML = '';
+            playerList.innerHTML = '';
+        });
+
+        // Afficher les joueurs et les détails de l'équipe sélectionnée
+        teamSelect.addEventListener('change', () => {
+            const selectedTournament = tournamentSelect.value;
+            const selectedTeamId = parseInt(teamSelect.value, 10);
+            const selectedTeam = (data[selectedTournament] || []).find(team => team.id === selectedTeamId);
+
+            if (selectedTeam) {
+                // Affiche les détails de l'équipe
+                teamDetails.innerHTML = `
+                    <h3 class="text-xl font-semibold text-white mb-4">Modifier l'équipe</h3>
+                    <div class="mb-4">
+                        <label for="team-name" class="block text-white mb-2">Nom de l'équipe</label>
+                        <input type="text" id="team-name" value="${selectedTeam.name}" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    </div>
+                    <div class="mb-4">
+                        <label for="team-tournament" class="block text-white mb-2">Changer le tournoi</label>
+                        <select id="team-tournament" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                            ${Object.keys(data).map(t => `<option value="${t}" ${t === selectedTournament ? 'selected' : ''}>${t}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <button id="show-add-player-form" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Ajouter un joueur</button>
+                    </div>
+                    <div id="add-player-form" class="hidden mb-4 p-4 bg-gray-800 rounded">
+                        <h4 class="text-lg font-semibold text-white mb-2">Nouveau joueur</h4>
+                        <div class="flex space-x-4 mb-4">
+                            <div class="w-1/2">
+                                <label for="new-player-firstname" class="block text-white mb-2">Prénom</label>
+                                <input type="text" id="new-player-firstname" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                            </div>
+                            <div class="w-1/2">
+                                <label for="new-player-lastname" class="block text-white mb-2">Nom</label>
+                                <input type="text" id="new-player-lastname" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="new-player-email" class="block text-white mb-2">Email</label>
+                            <input type="email" id="new-player-email" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        </div>
+                        <button id="add-player" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Ajouter</button>
+                    </div>
+                    <button class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600" onclick="alert('Modifications enregistrées !')">Enregistrer les modifications</button>
+                `;
+
+                // Afficher ou masquer le formulaire d'ajout de joueur
+                document.getElementById('show-add-player-form').addEventListener('click', () => {
+                    document.getElementById('add-player-form').classList.toggle('hidden');
+                });
+
+                // Ajouter un joueur dynamiquement
+                document.getElementById('add-player').addEventListener('click', () => {
+                    const firstName = document.getElementById('new-player-firstname').value.trim();
+                    const lastName = document.getElementById('new-player-lastname').value.trim();
+                    const email = document.getElementById('new-player-email').value.trim();
+
+                    if (firstName && lastName && email) {
+                        selectedTeam.players.push({ firstName, lastName, email });
+                        document.getElementById('new-player-firstname').value = '';
+                        document.getElementById('new-player-lastname').value = '';
+                        document.getElementById('new-player-email').value = '';
+                        document.getElementById('add-player-form').classList.add('hidden');
+                        updatePlayerList(selectedTeam.players);
+                    } else {
+                        alert('Veuillez remplir tous les champs.');
+                    }
+                });
+
+                // Affiche les joueurs
+                updatePlayerList(selectedTeam.players);
+            } else {
+                teamDetails.innerHTML = '';
+                playerList.innerHTML = '';
             }
         });
-    </script>
+
+        // Met à jour la liste des joueurs affichée
+        function updatePlayerList(players) {
+            playerList.innerHTML = players.map(player => `
+                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md mb-2">
+                    <div class="text-white">
+                        <strong>Nom :</strong> ${player.firstName} ${player.lastName}<br>
+                        <strong>Email :</strong> ${player.email}
+                    </div>
+                    <div class="space-x-2">
+                        <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
+                        <button class="bg-red-500 text-white px-4 py-2 rounded" onclick="alert('Supprimé: ${player.firstName} ${player.lastName}')">Supprimer</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+    });
+  </script>
 </head>
-
 <body class="bg-gray-900 text-gray-100 font-sans">
-    {% include 'navbar.html.twig' %}
+  {% include 'navbar.html.twig' %}
 
-    <!-- Sidebar intégrée -->
-    <div class="flex">
-        <!-- Sidebar -->
-        <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700">
-            <h2 class="text-lg font-semibold">Menu</h2>
-            <ul class="space-y-2">
-                <li><a href="{{ path('app_adminIndex') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Dashboard</a></li>
-                <li><a href="{{ path('app_admin_list_users') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Utilisateurs</a></li>
-                <li><a href="{{ path('app_adminTeam') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Équipes</a></li>
-                <li><a href="{{ path('app_adminTournament') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Créer Tournois</a></li>
-                <li><a href="{{ path('app_championnat') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Tournois</a></li>
-            </ul>
-        </aside>
+  <div class="flex">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700 hidden md:block">
+        <h2 class="text-lg font-semibold">Menu</h2>
+        <ul class="space-y-2">
+            <li><a href="{{ path('app_adminIndex') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Dashboard</a></li>
+            <li><a href="{{ path('app_admin_list_users') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Utilisateurs</a></li>
+            <li><a href="{{ path('app_adminTeam') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Équipes</a></li>
+            <li><a href="{{ path('app_adminTournament') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Créer Tournois</a></li>
+            <li><a href="{{ path('app_championnat') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Tournois</a></li>
+        </ul>
+    </aside>
 
-        <!-- Contenu principal -->
-        <main class="flex-1 bg-gray-900 p-6">
-            <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-3xl mx-auto">
-                <h2 class="text-2xl font-semibold text-white mb-4">Gestion des équipes</h2>
+    <!-- Main Content -->
+    <main class="flex-1 bg-gray-900 p-6">
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-3xl mx-auto">
+        <h2 class="text-2xl font-semibold text-white mb-6">Gestion des Équipes</h2>
 
-                <!-- Sélection du tournoi -->
-                <div class="mb-4">
-                    <label for="tournament-select" class="text-white">Sélectionner un tournoi</label>
-                    <select id="tournament-select" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                        <option value="Tournoi A">Tournoi A</option>
-                        <option value="Tournoi B">Tournoi B</option>
-                    </select>
-                </div>
+        <!-- Sélection du tournoi -->
+        <div class="mb-6">
+          <label for="tournament-select" class="block text-white mb-2">Sélectionner un tournoi</label>
+          <select id="tournament-select" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            <option value="">Sélectionnez un tournoi</option>
+          </select>
+        </div>
 
-                <!-- Liste des équipes du tournoi sélectionné -->
-                <ul id="team-list" class="space-y-4">
-                    <!-- Exemple d'équipe -->
-                    <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
-                        <div class="flex items-center">
-                            <span class="text-white">Équipe A</span>
-                            <span class="ml-4 text-gray-400">Joueurs : 5</span>
-                        </div>
-                        <div class="space-x-4">
-                            <button onclick="deleteTeam(1)" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
-                            <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
-                        </div>
-                    </li>
-                    <!-- Exemple d'équipe -->
-                    <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
-                        <div class="flex items-center">
-                            <span class="text-white">Équipe B</span>
-                            <span class="ml-4 text-gray-400">Joueurs : 6</span>
-                        </div>
-                        <div class="space-x-4">
-                            <button onclick="deleteTeam(2)" class="bg-red-500 text-white px-4 py-2 rounded">Supprimer</button>
-                            <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
-                        </div>
-                    </li>
-                </ul>
+        <!-- Sélection de l'équipe -->
+        <div class="mb-6">
+          <label for="team-select" class="block text-white mb-2">Sélectionner une équipe</label>
+          <select id="team-select" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            <option value="">Sélectionnez une équipe</option>
+          </select>
+        </div>
 
-                <!-- Ajout d'un joueur -->
-                <div class="mt-6">
-                    <h3 class="text-lg text-white mb-4">Ajouter un joueur à une équipe</h3>
-                    <form>
-                        <select class="w-full p-2 bg-gray-700 text-white rounded-md mb-4" name="team">
-                            <option value="1">Équipe A</option>
-                            <option value="2">Équipe B</option>
-                        </select>
-                        <input type="text" placeholder="Nom du joueur"
-                            class="w-full p-2 bg-gray-700 text-white rounded-md mb-4">
-                        <button class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-700">Ajouter le joueur</button>
-                    </form>
-                </div>
-            </div>
-        </main>
-    </div>
+        <!-- Détails de l'équipe sélectionnée -->
+        <div id="team-details" class="mb-6">
+          <!-- Les détails de l'équipe apparaîtront ici -->
+        </div>
+
+        <!-- Liste des joueurs -->
+        <div>
+          <h3 class="text-xl font-semibold text-white mb-4">Liste des joueurs</h3>
+          <ul id="player-list" class="space-y-4">
+            <!-- Les joueurs seront affichés ici dynamiquement -->
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
 </body>
-
 </html>
