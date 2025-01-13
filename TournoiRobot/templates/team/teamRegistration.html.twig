@@ -165,23 +165,34 @@
 
                     {% for team in teams %}
                     <div class="bg-gray-700 p-6 mb-6 rounded-lg shadow-md break-all">
-                        <div class="flex justify-between items-center mb-4 space-x-10">
-                            <h4 class="text-2xl font-extrabold text-yellow-500 tracking-[2px] w-6/7 underline">{{ team.teamName }}</h4>
-                            <span>
-                                {% if team.status == 'pending' %}
-                                    <span class="px-3 py-1 text-sm rounded-full bg-yellow-300 text-gray-900 hidden md:block">En attente</span>
-                                    <span class="block md:hidden"><i class="fas fa-hourglass-half text-yellow-500"></i></span>
-                                {% elseif team.status == 'approved' %}
-                                    <span class="px-3 py-1 text-sm rounded-full bg-green-500 text-gray-900 hidden md:block">Acceptée</span>
-                                    <span class="block md:hidden"><i class="fas fa-check-circle text-green-500"></i></span>
-                                {% elseif team.status == 'rejected' %}
-                                    <span class="px-3 py-1 text-sm rounded-full bg-red-500 text-gray-900 hidden md:block">Refusée</span>
-                                    <span class="block md:hidden"><i class="fas fa-times-circle text-red-500"></i></span>
-                                {% else %}
-                                    <span>Indéfini</span>
-                                {% endif %}
-                            </span>
-                        </div>
+                        <div class="flex flex-col items-center mb-4 space-y-2">
+    <!-- Titre de l'équipe -->
+    <h4 class="text-2xl font-extrabold text-yellow-500 tracking-[2px] underline text-center">
+        {{ team.teamName }}
+    </h4>
+
+    <!-- Statut de l'équipe -->
+    <div>
+        {% if team.status == 'pending' %}
+            <span class="px-3 py-1 text-sm rounded-full bg-yellow-300 text-gray-900">
+                En attente
+            </span>
+        {% elseif team.status == 'approved' %}
+            <span class="px-3 py-1 text-sm rounded-full bg-green-500 text-gray-900">
+                Acceptée
+            </span>
+        {% elseif team.status == 'rejected' %}
+            <span class="px-3 py-1 text-sm rounded-full bg-red-500 text-gray-900">
+                Refusée
+            </span>
+        {% else %}
+            <span class="px-3 py-1 text-sm rounded-full bg-gray-500 text-white">
+                Indéfini
+            </span>
+        {% endif %}
+    </div>
+</div>
+
 
                         <p class="text-sm text-gray-400 block">
                             <strong class="text-xl font-semibold text-white mb-6"><i class="fas fa-trophy text-yellow-500 text-2xl"></i></strong>
