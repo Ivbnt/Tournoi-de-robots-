@@ -144,24 +144,24 @@
     <!-- Main content -->
     <main class="flex flex-col items-center min-h-screen pt-20">
     <div class="border-b border-gray-700 mb-8 w-full max-w-4xl">
-        <nav class="flex space-x-4">
-            <!-- Onglet Équipes existantes -->
-            <button id="tab-teams" class="py-2 px-4 text-yellow-500 font-semibold border-b-2 border-yellow-500 focus:outline-none">
-                Équipes existantes
-            </button>
-            <!-- Onglet Création d'équipe -->
-            <button id="tab-create" class="py-2 px-4 text-gray-300 hover:text-yellow-500 focus:outline-none">
-                Création d'équipe
-            </button>
-        </nav>
-    </div>
+    <nav class="flex space-x-4 justify-center md:justify-start">
+        <!-- Onglet Équipes existantes -->
+        <button id="tab-teams" class="py-2 px-4 text-yellow-500 font-semibold border-b-2 border-yellow-500 focus:outline-none">
+            Équipes existantes
+        </button>
+        <!-- Onglet Création d'équipe -->
+        <button id="tab-create" class="py-2 px-4 text-gray-300 hover:text-yellow-500 focus:outline-none">
+            Création d'équipe
+        </button>
+    </nav>
+</div>
     
         <div class="w-full max-w-4xl">
             <div id="content-teams" class="block">
                 <!-- Teams -->
                 {% if teams is not empty %}
                 <div class=" p-6 rounded-md shadow-lg mb-8">
-                    <h3 class="tracking-[2px] text-3xl font-semibold text-yellow-500 mb-6">Toutes les équipes existantes</h3>
+                    <h3 class="text-2xl font-extrabold text-yellow-500  mb-6">Toutes les équipes existantes</h3>
 
                     {% for team in teams %}
                     <div class="bg-gray-700 p-6 mb-6 rounded-lg shadow-md break-all">
@@ -302,9 +302,10 @@
                                 <form method="post" action="{{ path('app_team_resubmit', {'id': team.id}) }}">
                                     <button
                                         type="submit"
-                                        class="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+                                        class="bg-blue-500 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-blue-600 shadow-md"
                                         onclick="return confirm('Voulez-vous vraiment repasser l'équipe en attente ?');">
-                                        Redemander la validation
+                                        <span class="block md:hidden">Redemander</span>
+                                        <span class="hidden md:block">Redemander la validation</span>
                                     </button>
                                 </form>
                             {% endif %}
@@ -347,8 +348,11 @@
                 <!-- Formulaire de création d'équipe -->
                 {% if not maxTeamsReached %}
                 <div class="bg-transparent p-6 rounded-md shadow-lg">
-                    <h3 class="text-xl font-semibold text-white mb-4">Créer une nouvelle équipe</h3>
+                    <!-- Titre plus visible -->
+                    <h3 class="text-2xl font-extrabold text-yellow-500  mb-6">Créer une nouvelle équipe</h3>
+
                     <form method="post" action="{{ path('app_team_registration') }}">
+                        <!-- Nom de l'équipe -->
                         <div class="mb-4">
                             <label for="teamName" class="text-white">Nom de l'équipe :</label>
                             <input type="text" id="teamName" name="teamName"
@@ -356,6 +360,7 @@
                                 required>
                         </div>
 
+                        <!-- Créateur (Prénom et Nom) -->
                         <div id="memberContainer">
                             <div class="mb-4 flex space-x-4">
                                 <div class="w-1/2">
@@ -375,6 +380,7 @@
                             </div>
                         </div>
 
+                        <!-- Boutons Ajouter/Supprimer un membre -->
                         <div class="mt-4 space-y-4 md:space-y-0 md:flex md:space-x-4">
                             <button type="button" id="addMemberButton"
                                 class="bg-blue-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-500">
@@ -386,25 +392,31 @@
                                 <span class="hidden md:block">Supprimer un membre</span></button></button>
                         </div>
 
-                        <div class="mb-4">
-                            <label for="tournament" class="text-white flex items-center space-x-2">
-                            <i class="fas fa-trophy text-yellow-500 text-2xl"></i>
-                            </label>
-                            <select id="tournament" name="tournamentId"
-                                class="w-full p-3 bg-gray-700 text-white rounded-lg border-2 border-blue-500 focus:outline-none shadow-md mt-2">
-                                {% for tournament in tournaments %}
-                                <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
-                                {% endfor %}
-                            </select>
+                        <!-- Sélection des tournois avec coupes à gauche et à droite -->
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mt-4">
+                                <i class="fas fa-trophy text-yellow-500 text-2xl"></i>
+                                <select id="tournament" name="tournamentId"
+                                    class="w-full mx-4 p-3 bg-gray-700 text-white rounded-lg border-2 border-blue-500 focus:outline-none shadow-md">
+                                    {% for tournament in tournaments %}
+                                    <option value="{{ tournament.id }}">{{ tournament.tournamentName }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
                         </div>
 
-                        <div class="flex justify-end">
+                        <!-- Bouton "Créer une équipe" aligné à gauche -->
+                        <div class="flex justify-start mt-6">
                             <button type="submit"
-                                class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Créer une équipe</button>
+                                class="bg-blue-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-500">
+                                <span class="block md:hidden text-green-100">Créer</span>
+                                <span class="hidden md:block">Créer une équipe</span></button>
+                            </button>
                         </div>
                     </form>
                 </div>
                 {% endif %}
+
             </div>
         </div>
         <script>
