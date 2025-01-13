@@ -43,6 +43,9 @@ class Encounter
     #[ORM\Column(type: 'boolean', nullable: true)]
     private ?bool $isForfeitGreen = null;
 
+    #[ORM\Column]
+    private ?bool $isKnockout = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -166,6 +169,18 @@ class Encounter
     public function setForfeitGreen(?bool $isForfeitGreen): static
     {
         $this->isForfeitGreen = $isForfeitGreen;
+
+        return $this;
+    }
+
+    public function isKnockout(): ?bool
+    {
+        return $this->isKnockout;
+    }
+
+    public function setKnockout(bool $isKnockout): static
+    {
+        $this->isKnockout = $isKnockout;
 
         return $this;
     }
