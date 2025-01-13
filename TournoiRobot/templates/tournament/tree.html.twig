@@ -54,6 +54,18 @@
         <form method="post" action="{{ path('add_teams_to_tournament', { id: tournament.id }) }}">
             <button type="submit" class="p-2 bg-blue-600 text-white rounded-lg">Ajouter les équipes</button>
         </form>
+        <form method="post" action="{{ path('delete_tournament_tree', { id: tournament.id }) }}">
+            <button type="delete" class="p-2 bg-red-600 text-white rounded-lg">Supprimer l'arbre</button>
+        </form>
+
+        <form method="post" action="{{ path('adjust_tournament_tree', { id: tournament.id }) }}">
+            <button type="adjust" class="p-2 bg-red-600 text-white rounded-lg">Ajuster l'arbre</button>
+        </form>
+        <form method="next" action="{{ path('tournament_next_round', { id: tournament.id }) }}">
+            <button type="Next" class="p-2 bg-red-600 text-white rounded-lg">Next l'arbre</button>
+        </form>
+        
+        
         
     </main>
 
