@@ -11,6 +11,20 @@
             const searchInput = document.getElementById('search-input');
             const teams = document.querySelectorAll('.team-item');
             const acceptedTeamsCounter = document.getElementById('accepted-teams-counter');
+            const acceptedList = document.getElementById('accepted-teams-list');
+
+            const updateCounter = () => {
+                const currentCount = acceptedList.children.length;
+                acceptedTeamsCounter.textContent = `${currentCount}/16`;
+            };
+                
+            updateCounter();
+            document.querySelectorAll('.accepted-team .remove-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    button.closest('.accepted-team').remove();
+                    updateCounter();
+                });
+            });
 
             searchInput.addEventListener('input', (event) => {
                 const searchText = event.target.value.toLowerCase();
@@ -24,6 +38,7 @@
                     }
                 });
             });
+            
 
             document.querySelectorAll('.view-button').forEach(button => {
                 button.addEventListener('click', (event) => {
@@ -36,9 +51,9 @@
             document.querySelectorAll('.accept-button').forEach(button => {
                 button.addEventListener('click', (event) => {
                     const team = event.target.closest('.team-item');
-                    const acceptedList = document.getElementById('accepted-teams-list');
-
                     const teamName = team.querySelector('.team-name').textContent;
+                    
+                    // Create new accepted team item
                     const acceptedTeamItem = document.createElement('li');
                     acceptedTeamItem.classList.add('accepted-team', 'bg-transparent', 'border', 'border-gray-700', 'p-4', 'rounded-lg', 'text-lg', 'flex', 'justify-between', 'items-center');
                     acceptedTeamItem.innerHTML = `
@@ -46,17 +61,19 @@
                         <button class="remove-button bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Retirer</button>
                     `;
 
+                    // Add to accepted list
                     acceptedList.appendChild(acceptedTeamItem);
+                    
+                    // Update counter
+                    updateCounter();
 
-                    const currentCount = acceptedList.children.length;
-                    acceptedTeamsCounter.textContent = `${currentCount}/16`;
-
+                    // Remove from pending list
                     team.remove();
 
+                    // Add remove button handler
                     acceptedTeamItem.querySelector('.remove-button').addEventListener('click', () => {
                         acceptedTeamItem.remove();
-                        const updatedCount = acceptedList.children.length;
-                        acceptedTeamsCounter.textContent = `${updatedCount}/16`;
+                        updateCounter();
                     });
                 });
             });
@@ -267,6 +284,30 @@
                 alert(`La taille du tournoi a été mise à jour à ${newSize} équipes.`);
             });
         });
+
+        function changeTeamStatus(teamId, status) {
+            const tournamentId = {{ tournament.id }}; 
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `/tournois-dashboard/${tournamentId}/change-team-status`, true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        alert('Statut de l\'équipe modifié avec succès !');
+                        location.reload();
+                    } else {
+                        alert('Une erreur s\'est produite lors de la modification du statut de l\'équipe.');
+                    }
+                }
+            };
+
+            const data = JSON.stringify({
+                teamId: teamId,
+                status: status
+            });
+            xhr.send(data);
+        }
     </script>
 </head>
 
@@ -275,7 +316,7 @@
 
     <!-- Title -->
     <div class="text-center my-8">
-        <h1 class="text-4xl font-bold text-yellow-500">DashBoard Tournois (Nom du Tournoi)</h1>
+        <h1 class="text-4xl font-bold text-yellow-500">DashBoard Tournois ({{ tournament.tournamentName }})</h1>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 justify-center">
@@ -285,40 +326,29 @@
             <input id="search-input" type="text" placeholder="Rechercher une équipe" 
                 class="bg-gray-700 text-gray-400 py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500 mb-4">
             <ul class="space-y-2">
-                <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
-                            <button class=" bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 mr-2">modifier</button>
+                {% for team in teams %}
+                    {% if team.status == 'pending' %}
+                        <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
+                                <button class=" bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 mr-2">modifier</button>
+                            </div>
+                            <span class="team-name text-l font-semibold mb-2">{{team.teamName}}</span>
+                            <div class="flex space-x-2">
+                                <button onclick="changeTeamStatus({{team.id}},'approved')" class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
+                                <button onclick="changeTeamStatus({{team.id}},'rejected')"class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Refuser</button>
+                            </div>
                         </div>
-                        <span class="team-name text-l font-semibold mb-2">Équipe 1</span>
-                        <div class="flex space-x-2">
-                            <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
-                            <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Refuser</button>
-                        </div>
-                    </div>
-                    <ul class="members-list hidden mt-4 text-sm text-gray-400 space-y-2">
-                        <li>Jean Dupont - jean.dupont@example.com</li>
-                        <li>Marie Curie - marie.curie@example.com</li>
-                    </ul>
-                </li>
-                <li class="team-item bg-transparent border border-gray-700 p-2 rounded-lg">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <button class="view-button bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 mr-2">Voir</button>
-                            <button class=" bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 mr-2">modifier</button>
-                        </div>
-                        <span class="team-name text-l font-semibold mb-2">Équipe 2</span>
-                        <div class="flex space-x-2">
-                            <button class="accept-button bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Accepter</button>
-                            <button class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Refuser</button>
-                        </div>
-                    </div>
-                    <ul class="members-list hidden mt-4 text-sm text-gray-400 space-y-2">
-                        <li>Albert Einstein - albert.einstein@example.com</li>
-                        <li>Isaac Newton - isaac.newton@example.com</li>
-                    </ul>
-                </li>
+                        <ul class="members-list hidden mt-4 text-sm text-gray-400 space-y-2">
+                            {% for member in team.members%}
+                            <li>{{member.memberFirstName}} {{member.memberLastName}} - {{member.email}}</li>
+                            {% endfor %}
+                    
+                        </ul>
+                    </li>
+                    {% endif %}
+                {% endfor %}
             </ul>
         </div>
 
@@ -329,7 +359,14 @@
                 <span id="accepted-teams-counter" class="text-sm font-semibold text-blue-500">0/16</span>
             </div>
             <ul id="accepted-teams-list" class="space-y-2">
-                <!-- Accepted teams will be added here dynamically -->
+                {% for team in teams %}
+                    {% if team.status == 'approved' %}
+                        <li class="accepted-team bg-transparent border border-gray-700 p-4 rounded-lg text-lg flex justify-between items-center">
+                            <span>{{ team.teamName }}</span>
+                            <button onclick="changeTeamStatus({{team.id}},'rejected')" class="remove-button bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Retirer</button>
+                        </li>
+                    {% endif %}
+                {% endfor %}
             </ul>
             <button id="generate-matches" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 mt-4 w-full">
                 Générer les affrontements
@@ -344,34 +381,66 @@
         <!-- Tournament Edit Module -->
         <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
             <h2 class="text-xl font-semibold mb-4">Modifier le tournoi</h2>
-            <form>
-                <div class="mb-4">
-                    <label for="tournament-name" class="block text-sm font-medium text-gray-400 mb-2">Nom du tournoi</label>
-                    <input type="text" id="tournament-name" placeholder="Nom du tournoi" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="tournament-place" class="block text-sm font-medium text-gray-400 mb-2">Lieu</label>
-                    <input type="text" id="tournament-place" placeholder="Lieu" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="tournament-start" class="block text-sm font-medium text-gray-400 mb-2">Date de début</label>
-                    <input type="date" id="tournament-start" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="tournament-end" class="block text-sm font-medium text-gray-400 mb-2">Date de fin</label>
-                    <input type="date" id="tournament-end" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <div class="mb-4">
-                    <label for="tournament-size" class="block text-sm font-medium text-gray-400 mb-2">Taille du tournoi (nombre d'équipes)</label>
-                    <input type="number" id="tournament-size" placeholder="Nombre d'équipes" 
-                        class="bg-gray-700 text-white py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-blue-500">
-                </div>
-                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full mt-4">Enregistrer</button>
-            </form>
+            {{ form_start(form) }}
+            <!-- Module Nom du Tournoi -->
+            <div class="mb-4">
+                {{ form_label(form.tournamentName, 'Nom du tournoi', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.tournamentName, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                        'placeholder': 'Nom du tournoi'
+                    }
+                }) }}
+            </div>
+
+
+
+            <!-- Module Date -->
+            <div class="mb-4">
+                {{ form_label(form.startDate, 'Date de début', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.startDate, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500'
+                    }
+                }) }}
+            </div>
+
+            <div class="mb-4">
+                {{ form_label(form.endDate, 'Date de fin', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.endDate, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500'
+                    }
+                }) }}
+            </div>
+
+            <!-- Module Lieu -->
+            <div class="mb-4">
+                {{ form_label(form.place, 'Lieu', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.place, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                        'placeholder': 'Lieu du tournoi'
+                    }
+                }) }}
+            </div>
+
+            <!-- Module Description -->
+            <div class="mb-4">
+                {{ form_label(form.description, 'Description', {'label_attr': {'class': 'text-white'}}) }}
+                {{ form_widget(form.description, {
+                    'attr': {
+                        'class': 'w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500',
+                        'placeholder': 'Description du tournoi'
+                    }
+                }) }}
+            </div>
+
+            <!-- Bouton de Soumission -->
+            <div class="flex justify-end">
+                <button type="submit" class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Modifier le tournoi</button>
+            </div>
+            {{ form_end(form) }}
         </div>
 
     </div>
