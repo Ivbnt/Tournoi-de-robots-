@@ -153,12 +153,16 @@
                 <div class="bg-gray-700 p-6 mb-6 rounded-lg shadow-md">
                     <div class="flex justify-between items-center mb-4">
                         <h4 class="text-lg font-bold text-white">Nom de l'équipe : {{ team.teamName }}</h4>
-                        <span class="px-3 py-1 text-sm rounded-full
-                            {% if team.status == 'pending' %} bg-yellow-300 text-gray-900
-                            {% elseif team.status == 'approved' %} bg-green-300 text-gray-900
-                            {% elseif team.status == 'rejected' %} bg-red-300 text-gray-900
-                            {% else %} bg-gray-500 text-gray-200 {% endif %}">
-                            {{ team.status|capitalize }}
+                        <span>
+                            {% if team.status == 'pending' %}
+                                <span class="px-3 py-1 text-sm rounded-full bg-yellow-300 text-gray-900">En attente</span>
+                            {% elseif team.status == 'approved' %}
+                                <span class="px-3 py-1 text-sm rounded-full bg-yellow-300 text-gray-900">Acceptée</span>
+                            {% elseif team.status == 'rejected' %}
+                                <span class="px-3 py-1 text-sm rounded-full bg-yellow-300 text-gray-900">Refusée</span>
+                            {% else %}
+                                <span>Indéfini</span>
+                            {% endif %}
                         </span>
                     </div>
 
