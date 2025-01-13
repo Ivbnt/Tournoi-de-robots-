@@ -73,7 +73,10 @@
     </p>
     {% endif %}
     <a href="{{ path('app_home') }}" class="block hover:text-yellow-500 tracking-wider">ACCUEIL</a>
-    <a href="{{ path('app_team_registration') }}" class="block hover:text-yellow-500 tracking-wider">EQUIPE</a>
+    {% if app.user %}
+    <a href="{{ path('app_team_registration') }}" class="hover:text-yellow-500 tracking-wider text-white">EQUIPE</a>
+    {% else %}
+    {% endif %}
     <a href="{{ path('app_championnat') }}" class="block hover:text-yellow-500 tracking-wider">CHAMPIONNAT</a>
     {% if is_granted("ROLE_ADMIN") %}
     <a href="{{ path('app_adminIndex') }}" class="block hover:text-yellow-500 tracking-wider">ADMIN</a>
