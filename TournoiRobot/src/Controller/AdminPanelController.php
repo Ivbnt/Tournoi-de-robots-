@@ -81,6 +81,7 @@ class AdminPanelController extends AbstractController
 
         return $this->json(['success' => 'Role updated successfully']);
     }
+    
 
 
     #[Route('/del-user', name: 'app_admin_del_user', methods: ['POST'])]
