@@ -19,7 +19,6 @@ class MatchGeneratorService
 
     public function generateMatches(Tournament $tournament, LoggerInterface $logger)
     {
-
         $logger->critical("################### TRY TRY TRY #############################");
 
         try {
@@ -30,9 +29,11 @@ class MatchGeneratorService
                     'message' => 'Des matchs existent déjà pour ce tournoi'
                 ];
             }
+
             $teams = $tournament->getTeamId()->filter(function($team) {
                 return $team->getStatus() === 'approved';
             })->toArray();
+
             foreach ($teams as $team) {
                 $logger->critical("################### EQUIPE #############################");
                 $logger->critical($team->getTeamName());
@@ -62,11 +63,11 @@ class MatchGeneratorService
                 $teamsCount = count($teams);
                 $logger->critical("########################## AVANT LA BOUCLE  ##################################");
                 $logger->critical("########################## ". $teamsCount ." ##################################");
+
                 for ($i = 0; $i < $teamsCount; $i++) {
                     for ($j = $i + 1; $j < $teamsCount; $j++) {
                         if (!isset($teams[$i]) || !isset($teams[$j])) {
                             $logger->critical("########################## DANS BOUCLE DE BOUCLE  ##################################");
-
                             throw new Exception('Index d\'équipe invalide');
                         }
 
@@ -84,20 +85,23 @@ class MatchGeneratorService
                         $encounters[] = $encounter;
                     }
                 }
+
                 $logger->critical("########################## AVANT LE FLUSH ##################################");
                 $this->entityManager->flush();
                 $this->entityManager->commit();
 
-                $teamsData = array_map(function($team) {
+                // Map encounters to a format suitable for the response
+                $matchesData = array_map(function($encounter) {
                     return [
-                        'id' => $team->getId(),
-                        'name' => $team->getTeamName()
+                        'greenTeam' => $encounter->getGreenTeam()->getTeamName(),
+                        'blueTeam' => $encounter->getBlueTeam()->getTeamName()
                     ];
-                }, $teams);
+                }, $encounters);
+
                 return [
                     'success' => true,
                     'message' => 'Les matchs ont été générés avec succès',
-                    'teams' => $teamsData
+                    'matches' => $matchesData // Return the generated matches
                 ];
 
             } catch (Exception $e) {

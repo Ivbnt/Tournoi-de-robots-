@@ -266,43 +266,28 @@ class championnat extends AbstractController
     }
 
     #[Route('/generate-matches/{tournamentId}', name: 'app_generate_matches', methods: ['GET'])]
-    public function generateMatches(
-        Request $request,
-        int $tournamentId,
-        TournamentRepository $tournamentRepository,
-        MatchGeneratorService $matchGenerator,
-        LoggerInterface $logger
-    ): JsonResponse {
-
-        $logger->critical("########################## LE TOUT PREMIER CRITICAL TA MERE LA PUTE ##################################");
+    public function generateMatches(int $tournamentId,TournamentRepository $tournamentRepository,MatchGeneratorService $matchGenerator,LoggerInterface $logger): JsonResponse {
         try {
             $tournament = $tournamentRepository->find($tournamentId);
-            $logger->critical("Tournament found: " . $tournament->getTournamentName());
-
-            $logger->critical("########################## LE DEUXIEME CRITICAL TA MERE LA PUTE ##################################");
-
-
             if (!$tournament) {
-                $logger->critical("########################## PAS DE TOUNROI TROUVE TA MERE LA PUTE ###############################");
-
                 return new JsonResponse(['error' => 'Tournament not found'], 404);
             }
+
+            // Generate matches using the service
             $result = $matchGenerator->generateMatches($tournament, $logger);
-            
+
             if (!$result['success']) {
-                $logger->critical("##################### PAS DE RESULTAT TROUVE TA MERE LA PUTE ######################");
                 return new JsonResponse(['error' => $result['message']], 400);
             }
 
-            return new JsonResponse($result);
-            
+            // Return success response with generated matches
+            return new JsonResponse([
+                'success' => true,
+                'message' => 'Matches generated successfully.',
+                'matches' => $result['matches'] // Ensure this property exists
+            ]);
         } catch (\Exception $e) {
-            $logger->critical("##################### CATCH TA MERE LA PUTE ######################");
-
-            return new JsonResponse(
-                ['error' => 'Une erreur est survenue lors de la génération des matchs: ' . $e->getMessage()], 
-                500
-            );
+            return new JsonResponse(['error' => 'Une erreur est survenue lors de la génération des matchs: ' . $e->getMessage()], 500);
         }
     }
 
