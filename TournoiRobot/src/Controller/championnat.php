@@ -18,6 +18,9 @@ use App\Repository\TournamentRepository;
 use App\Service\ScoreMatchService;
 use App\Service\TournamentService;
 use App\Form\NewTournamentFormType;
+use App\Service\MatchGeneratorService;
+use Monolog\Logger;
+use Psr\Log\LoggerInterface;
 
 class championnat extends AbstractController
 {
@@ -44,7 +47,7 @@ class championnat extends AbstractController
     }
 
     #[Route('/tournois-dashboard/{id}', name: 'app_tournoisDashboard')]
-    public function indexTournois(Request $request, $id, TournamentRepository $tournamentRepository, EntityManagerInterface $entityManager): Response
+    public function indexTournois(Request $request, $id, EncounterRepository $encounterRepository, EntityManagerInterface $entityManager,TournamentRepository $tournamentRepository): Response
     {
         $user = $this->getUser();
         $tournament = $tournamentRepository->find($id);
@@ -53,12 +56,16 @@ class championnat extends AbstractController
         $form->handleRequest($request);
         //$error = $authenticationUtils->getLastAuthenticationError();
 
+
+        $encounters = $tournament->getEncounters();
+        $hasEncounters = !$encounters->isEmpty();
+
         if ($form->isSubmitted() && $form->isValid()) {
 
             $entityManager->persist($tournament);
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_home'); // or another route
+            return $this->redirectToRoute('app_home');
         }
 
         return $this->render('championnats/tournoisDashBoard.html.twig', [
@@ -66,7 +73,10 @@ class championnat extends AbstractController
             'user' => $user,
             'tournament' => $tournament,
             'teams' => $teams,
-            'form' => $form
+            'form' => $form,
+            'hasEncounters' => $hasEncounters, 
+            'encounters' => $encounters,
+
         ]);
     }
 
@@ -255,6 +265,32 @@ class championnat extends AbstractController
         return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
     }
 
+    #[Route('/generate-matches/{tournamentId}', name: 'app_generate_matches', methods: ['GET'])]
+    public function generateMatches(int $tournamentId,TournamentRepository $tournamentRepository,MatchGeneratorService $matchGenerator,LoggerInterface $logger): JsonResponse {
+        try {
+            $tournament = $tournamentRepository->find($tournamentId);
+            if (!$tournament) {
+                return new JsonResponse(['error' => 'Tournament not found'], 404);
+            }
+
+            // Generate matches using the service
+            $result = $matchGenerator->generateMatches($tournament, $logger);
+
+            if (!$result['success']) {
+                return new JsonResponse(['error' => $result['message']], 400);
+            }
+
+            // Return success response with generated matches
+            return new JsonResponse([
+                'success' => true,
+                'message' => 'Matches generated successfully.',
+                'matches' => $result['matches'] // Ensure this property exists
+            ]);
+        } catch (\Exception $e) {
+            return new JsonResponse(['error' => 'Une erreur est survenue lors de la génération des matchs: ' . $e->getMessage()], 500);
+        }
+    }
+
     #[Route('/tournois-dashboard/{tournamentId}/change-team-status', name: 'app_change_team_status', methods: ['POST'])]
     public function changeTeamStatus(
         EntityManagerInterface $entityManager,
@@ -287,5 +323,6 @@ class championnat extends AbstractController
             return new JsonResponse(['error' => $e->getMessage()], 500);
         }
     }
+
 
 }
