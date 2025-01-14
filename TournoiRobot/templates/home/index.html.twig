@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,52 +7,75 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const toggleSection = document.getElementById('toggle-section');
-      const planningList = document.getElementById('planning-list');
-      const arrowIcon = document.getElementById('arrow-icon');
+      // Gestion des sections déroulantes
+      const toggleSections = document.querySelectorAll('.toggle-section');
 
-      toggleSection.addEventListener('click', () => {
-        planningList.classList.toggle('hidden');
-        arrowIcon.classList.toggle('rotate-90');
+      toggleSections.forEach(section => {
+        const toggleButton = section.querySelector('.toggle-button');
+        const planningList = section.querySelector('.planning-list');
+        const arrowIcon = section.querySelector('.arrow-icon');
+
+        toggleButton.addEventListener('click', () => {
+          planningList.classList.toggle('hidden');
+          arrowIcon.classList.toggle('rotate-90');
+          const isExpanded = !planningList.classList.contains('hidden');
+          toggleButton.setAttribute('aria-expanded', isExpanded);
+        });
       });
 
+      // Gestion du dropdown "Plus"
       const moreButton = document.getElementById('more-button');
       const moreDropdown = document.getElementById('more-dropdown');
       const moreArrow = document.getElementById('more-arrow');
 
-      moreButton.addEventListener('click', () => {
+      moreButton.addEventListener('click', (event) => {
+        event.stopPropagation(); // Empêche la fermeture immédiate du dropdown
         moreDropdown.classList.toggle('hidden');
         moreArrow.classList.toggle('rotate-180');
       });
+
+      // Fermer le dropdown "Plus" lorsqu'on clique en dehors
+      document.addEventListener('click', (event) => {
+        if (!moreButton.contains(event.target) && !moreDropdown.contains(event.target)) {
+          moreDropdown.classList.add('hidden');
+          moreArrow.classList.remove('rotate-180');
+        }
+      });
     });
   </script>
+  <style>
+    /* Styles optionnels pour améliorer l'apparence */
+    /* Aucun conteneur défilant spécifique n'est présent */
+  </style>
 </head>
 <body class="bg-gray-900 text-gray-100 font-sans">
   {% include 'navbar.html.twig' %}
   <!-- Main Content -->
-  <main class="p-8">
-  <section class="text-center mb-8">
-    <h1 class="text-4xl font-bold mb-2">ROBOT CUP TOURNOI</h1>
-    <p class="text-gray-400">Les robots ils font du foot et ils tapent la balle et but et c'est marrant les robots foot.</p>
-  </section>
-  
-  {% for tournament in tournaments %}
-    <section class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-4xl mx-auto cursor-pointer hover:bg-gray-700 mb-4">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center space-x-2">
-          <span class="text-lg font-semibold">{{ tournament.tournamentName }}</span>
-          <span class="text-gray-400">{{ tournament.place }}</span>
-          <span class="text-gray-400">{{ tournament.teamId|length }} équipe{{ tournament.teamId|length > 1 ? 's' : '' }}</span>
-        </div>
-        <svg class="w-5 h-5 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-      </div>
-      <div class="hidden mt-4 border-t border-gray-700 pt-4">
-        <p class="text-gray-400">Le planning là</p>
-      </div>
+  <main class="p-4 sm:p-8">
+    <!-- Section Titre -->
+    <section class="text-center mb-8">
+      <h1 class="text-3xl sm:text-4xl font-bold mb-2">ROBOT CUP TOURNOI</h1>
+      <p class="text-gray-400 text-sm sm:text-base">Les robots ils font du foot et ils tapent la balle et but et c'est marrant les robots foot.</p>
     </section>
-  {% endfor %}
-</main>
+    
+    <!-- Liste des Tournois -->
+    {% for tournament in tournaments %}
+      <section class="bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg max-w-4xl mx-auto cursor-pointer hover:bg-gray-700 mb-4 transition-colors duration-200 toggle-section" aria-expanded="false">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center space-x-2">
+            <span class="text-lg sm:text-xl font-semibold">{{ tournament.tournamentName }}</span>
+            <span class="text-gray-400 text-sm sm:text-base">{{ tournament.place }}</span>
+            <span class="text-gray-400 text-sm sm:text-base">{{ tournament.teamId|length }} équipe{{ tournament.teamId|length > 1 ? 's' : '' }}</span>
+          </div>
+          <svg id="arrow-icon" class="w-5 h-5 transform transition-transform duration-200 arrow-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </div>
+        <div class="hidden mt-4 border-t border-gray-700 pt-4 planning-list">
+          <p class="text-gray-400 text-sm sm:text-base">Le planning du tournoi sera affiché ici.</p>
+        </div>
+      </section>
+    {% endfor %}
+  </main>
 </body>
 </html>
