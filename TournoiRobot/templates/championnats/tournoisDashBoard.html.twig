@@ -373,7 +373,7 @@
                                     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-4 sm:space-y-0">
                                         <!-- Nom de l'équipe -->
                                         <span
-                                            class="team-name text-lg font-semibold text-white break-words whitespace-normal">
+                                            class="team-name text-lg font-semibold text-white break-words whitespace-normal w-1/4">
                                             {{ team.teamName }}
                                         </span>
                                         <!-- Boutons empilés sur petits écrans, côte à côte sur grands -->
@@ -421,7 +421,7 @@
                         {% for team in teams %}
                             {% if team.status == 'approved' %}
                                 <li class="accepted-team bg-gray-800 border border-gray-700 p-4 rounded-lg flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-4 lg:space-y-0">
-                                    <span class="text-lg font-semibold text-white">{{ team.teamName }}</span>
+                                    <span class="text-lg font-semibold text-white break-words w-1/2">{{ team.teamName }}</span>
                                     {% if not hasEncounters %}
                                         <button onclick="changeTeamStatus({{ team.id }}, 'rejected')"
                                             class="remove-button bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Retirer</button>
