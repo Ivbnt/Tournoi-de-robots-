@@ -81,64 +81,75 @@ class championnat extends AbstractController
     }
 
     #[Route('/tournois-nomtournois/{id}', name: 'app_tournois')]
-    public function indexTournoisDetails(int $id, TournamentRepository $tournamentRepository, TeamRepository $teamRepository): Response
-    {
-        $user = $this->getUser();
-        $tournament = $tournamentRepository->find($id);
-        $teams = $teamRepository->createQueryBuilder('t')
-            ->where('t.tournament = :tournament')
-            ->andWhere('t.status = :isApproved')
-            ->setParameter('tournament', $tournament)
-            ->setParameter('isApproved', 'approved')
-            ->orderBy('t.totalPoint', 'DESC')
-            ->getQuery()
-            ->getResult();
+public function indexTournoisDetails(
+    int $id,
+    TournamentRepository $tournamentRepository,
+    TeamRepository $teamRepository,
+    EncounterRepository $encounterRepository
+): Response {
+    $user = $this->getUser();
+    $tournament = $tournamentRepository->find($id);
 
-        // Calculer les statistiques pour chaque équipe
-        $teamStats = [];
-        foreach ($teams as $team) {
-            $goalScored = 0;
-            $goalConceded = 0;
+    // Récupérer les équipes
+    $teams = $teamRepository->createQueryBuilder('t')
+        ->where('t.tournament = :tournament')
+        ->andWhere('t.status = :isApproved')
+        ->setParameter('tournament', $tournament)
+        ->setParameter('isApproved', 'approved')
+        ->orderBy('t.totalPoint', 'DESC')
+        ->getQuery()
+        ->getResult();
 
-            // Matchs en tant qu'équipe verte
-            foreach ($team->getEncounters() as $encounter) {
-                if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitGreen()) {
-                    $goalScored += $encounter->getScoreGreen() ?? 0;
-                    $goalConceded += $encounter->getScoreBlue() ?? 0;
-                }
+    // Calculer les statistiques pour chaque équipe
+    $teamStats = [];
+    foreach ($teams as $team) {
+        $goalScored = 0;
+        $goalConceded = 0;
+
+        // Matchs en tant qu'équipe verte
+        foreach ($team->getEncounters() as $encounter) {
+            if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitGreen()) {
+                $goalScored += $encounter->getScoreGreen() ?? 0;
+                $goalConceded += $encounter->getScoreBlue() ?? 0;
             }
-
-            // Matchs en tant qu'équipe bleue
-            foreach ($team->getBlueTeamEncounters() as $encounter) {
-                if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitBlue()) {
-                    $goalScored += $encounter->getScoreBlue() ?? 0;
-                    $goalConceded += $encounter->getScoreGreen() ?? 0;
-                }
-            }
-
-            $teamStats[$team->getId()] = [
-                'goalScored' => $goalScored,
-                'goalConceded' => $goalConceded,
-                'goalAverage' => $goalScored - $goalConceded
-            ];
         }
 
-        // Trier les équipes par points puis par goal average
-        usort($teams, function ($a, $b) use ($teamStats) {
-            if ($a->getTotalPoint() !== $b->getTotalPoint()) {
-                return $b->getTotalPoint() - $a->getTotalPoint();
+        // Matchs en tant qu'équipe bleue
+        foreach ($team->getBlueTeamEncounters() as $encounter) {
+            if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitBlue()) {
+                $goalScored += $encounter->getScoreBlue() ?? 0;
+                $goalConceded += $encounter->getScoreGreen() ?? 0;
             }
-            return $teamStats[$b->getId()]['goalAverage'] - $teamStats[$a->getId()]['goalAverage'];
-        });
+        }
 
-        return $this->render('championnats/tournoiDetails.html.twig', [
-            'controller_name' => 'TournoisController',
-            'user' => $user,
-            'tournament' => $tournament,
-            'teams' => $teams,
-            'teamStats' => $teamStats
-        ]);
+        $teamStats[$team->getId()] = [
+            'goalScored' => $goalScored,
+            'goalConceded' => $goalConceded,
+            'goalAverage' => $goalScored - $goalConceded
+        ];
     }
+
+    // Trier les équipes par points puis par goal average
+    usort($teams, function ($a, $b) use ($teamStats) {
+        if ($a->getTotalPoint() !== $b->getTotalPoint()) {
+            return $b->getTotalPoint() - $a->getTotalPoint();
+        }
+        return $teamStats[$b->getId()]['goalAverage'] - $teamStats[$a->getId()]['goalAverage'];
+    });
+
+    // Récupérer les rencontres liées au tournoi
+    $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
+
+    return $this->render('championnats/tournoiDetails.html.twig', [
+        'controller_name' => 'TournoisController',
+        'user' => $user,
+        'tournament' => $tournament,
+        'teams' => $teams,
+        'teamStats' => $teamStats,
+        'encounters' => $encounters, // Ajouter les rencontres au rendu
+    ]);
+}
+
 
     #[Route('/set-score-done/{tournamentId}', name: 'app_admin_set_score_done', methods: 'POST')]
     public function setScoreDone(
@@ -225,7 +236,6 @@ class championnat extends AbstractController
             $encounter->setForfeitGreen(true);
             $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
             $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
-
         } elseif (strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F') {
             $encounter->setScoreBlue(0);
             $encounter->setScoreGreen(0);
@@ -326,15 +336,29 @@ class championnat extends AbstractController
 
 
     #[Route('/planning-tournament/{tournamentId}', name: 'app_planning_tournament')]
-    public function getEncounter(int $tournamentId,
-    EncounterRepository $encounterRepository): Response
-    {
-        $encounters = $encounterRepository->findBy(['tournament' => $tournamentId]);
+    public function getEncounter(
+        int $tournamentId,
+        TournamentRepository $tournamentRepository,
+        EncounterRepository $encounterRepository
+    ): Response {
+        // Récupérer le tournoi
+        $tournament = $tournamentRepository->find($tournamentId);
+
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournoi introuvable.');
+        }
+
+        // Récupérer les rencontres associées au tournoi
+        $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
+
+        // Récupérer l'utilisateur
         $user = $this->getUser();
+
+        // Transmettre les variables au template
         return $this->render('championnats/planningChampionnat.html.twig', [
+            'tournament' => $tournament,
             'encounters' => $encounters,
             'user' => $user,
         ]);
     }
-
 }
