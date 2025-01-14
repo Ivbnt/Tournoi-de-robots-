@@ -522,10 +522,20 @@
 
         <!-- Onglet Affrontements -->
         <div id="content-matches" class="hidden">
+            <!-- Barre haute : titre + bouton Switch -->
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-semibold text-yellow-500">Affrontements</h2>
+                <button id="is_knockout" 
+                        class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+                        Mode: Tournois
+                </button>
+            </div>
+
 
 
                 <!-- Matches Module -->
-                <div id="matches-module" class="{% if not hasEncounters %}hidden{% endif %} border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
+                <div id="matches-module" 
+                class="{% if not hasEncounters %}hidden{% endif %} border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
                     <h2 class="text-2xl font-semibold mb-4">Ajouter un score</h2>
                     <div class="bg-gray-700 p-4 rounded-lg mb-4">
                         {# Messages d'erreur #}
@@ -603,6 +613,33 @@
                 </div>
           
         </div>
+        <script>
+            // Variable qui indique le mode actuel (true = Championnat, false = Tournoi)
+            let isChampionnat = true;
+
+            // Récupération du bouton switch
+            const switchBtn = document.getElementById('is_knockout');
+
+            // Écoute de l'événement 'click'
+            switchBtn.addEventListener('click', () => {
+                isChampionnat = !isChampionnat;
+                
+                // On change le texte du bouton en fonction du mode
+                if (isChampionnat) {
+                    switchBtn.textContent = "Mode: Championnat";
+                } else {
+                    switchBtn.textContent = "Mode: Tournoi";
+                }
+
+                // Ici, si vous devez déclencher un code spécifique 
+                // pour Championnat ou pour Tournoi, c’est l’endroit pour le faire
+                if (isChampionnat) {
+                    // Code spécifique au mode Championnat
+                } else {
+                    // Code spécifique au mode Tournoi
+                }
+            });
+        </script>
     </div>
 
     <!-- Script pour la navigation entre onglets -->
