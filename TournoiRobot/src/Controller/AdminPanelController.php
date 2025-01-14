@@ -14,8 +14,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Form\NewTournamentFormType;
 use App\Entity\Team;
+use App\Entity\Member;
 
 use App\Repository\TeamRepository;
+use App\Repository\MemberRepository;
 use App\Repository\TournamentRepository;
 use App\Service\ScoreMatchService;
 use App\Service\TournamentService;
@@ -130,20 +132,31 @@ class AdminPanelController extends AbstractController
     public function indexAdminTeam(EntityManagerInterface $em): Response
     {
         $user = $this->getUser();
-        
         // Fetch all tournaments from the database
         $tournaments = $em->getRepository(Tournament::class)->findAll();
-    
-        // Fetch all teams with their tournament relationship
+        
+        // Fetch all teams with their tournament and members relationships
         $teams = $em->getRepository(Team::class)->createQueryBuilder('t')
             ->leftJoin('t.tournament', 'tournament')
+            ->leftJoin('t.members', 'members') // Add this line to join members
             ->addSelect('tournament')
+            ->addSelect('members')    // Add this line to select members
             ->getQuery()
             ->getResult();
     
         // Manually serialize the teams data
         $teamsData = [];
         foreach ($teams as $team) {
+            $membersData = [];
+            foreach ($team->getMembers() as $member) {
+                $membersData[] = [
+                    'id' => $member->getId(),
+                    'memberFirstName' => $member->getMemberFirstName(),
+                    'memberLastName' => $member->getMemberLastName(),
+                    'email' => $member->getEmail()
+                ];
+            }
+    
             $teamsData[] = [
                 'id' => $team->getId(),
                 'teamName' => $team->getTeamName(),
@@ -151,15 +164,15 @@ class AdminPanelController extends AbstractController
                     'id' => $team->getTournament()->getId(),
                     'tournamentName' => $team->getTournament()->getTournamentName(),
                 ],
-                'members' => [], // Populate with actual members if needed
+                'members' => $membersData,
             ];
         }
-        
+    
         return $this->render('admin/adminTeams.html.twig', [
-            'controller_name' => 'AdminPanelController', 
+            'controller_name' => 'AdminPanelController',
             'user' => $user,
             'tournaments' => $tournaments,
-            'teams' => $teamsData, // Pass the serialized data
+            'teams' => $teamsData,
         ]);
     }
 
@@ -398,6 +411,39 @@ class AdminPanelController extends AbstractController
         $entityManager->flush();
 
         return new JsonResponse(['success' => 'Player removed successfully']);
+    }
+
+    #[Route('/get-team/{id}', name: 'app_get_team', methods: ['GET'])]
+    public function getTeam(int $id, TeamRepository $teamRepository): JsonResponse
+    {
+        $team = $teamRepository->find($id);
+
+        if (!$team) {
+            return new JsonResponse(['error' => 'Team not found'], 404);
+        }
+
+        // Create array of member data
+        $members = $team->getMembers()->map(function($member) {
+            return [
+                'id' => $member->getId(),
+                'memberFirstName' => $member->getMemberFirstName(),
+                'memberLastName' => $member->getMemberLastName(),
+                'email' => $member->getEmail()
+            ];
+        })->toArray();
+
+        // Create team data array
+        $teamData = [
+            'id' => $team->getId(),
+            'teamName' => $team->getTeamName(),
+            'tournament' => [
+                'id' => $team->getTournament()->getId(),
+                'tournamentName' => $team->getTournament()->getTournamentName()
+            ],
+            'members' => $members
+        ];
+
+        return new JsonResponse($teamData);
     }
     
 }
