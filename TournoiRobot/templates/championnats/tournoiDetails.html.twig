@@ -7,6 +7,7 @@
     <title>Page du Tournoi</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+<!-- Script pour les 4 onglets -->
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     // 1) Récupérer les boutons
@@ -21,11 +22,11 @@
     const tournoiSection    = document.getElementById('Tournoi');
     const grandEcranSection = document.getElementById('GrandEcran');
 
-    // Pour faciliter la gestion, on met tout dans des tableaux
+    // Listes pour itération
     const allButtons  = [tabBtnPlanning, tabBtnBracket, tabBtnTournoi, tabBtnGrandEcran];
     const allSections = [planningSection, bracketSection, tournoiSection, grandEcranSection];
 
-    // 3) Fonction pour afficher un onglet et masquer les autres
+    // 3) Fonction showTab
     function showTab(selectedButton, selectedSection) {
       // Masquer toutes les sections
       allSections.forEach(section => {
@@ -35,7 +36,9 @@
 
       // Retirer le style "actif" de tous les boutons
       allButtons.forEach(button => {
-        button.classList.remove('text-yellow-500', 'font-semibold', 'border-b-2', 'border-yellow-500');
+        button.classList.remove(
+          'text-yellow-500', 'font-semibold', 'border-b-2', 'border-yellow-500'
+        );
         button.classList.add('text-gray-300');
       });
 
@@ -45,7 +48,9 @@
 
       // Marquer le bouton comme "actif"
       selectedButton.classList.remove('text-gray-300');
-      selectedButton.classList.add('text-yellow-500', 'font-semibold', 'border-b-2', 'border-yellow-500');
+      selectedButton.classList.add(
+        'text-yellow-500', 'font-semibold', 'border-b-2', 'border-yellow-500'
+      );
     }
 
     // 4) Écouteurs sur les boutons
@@ -66,6 +71,7 @@
     });
   });
 </script>
+
 
 
 <body class="bg-gray-900 text-gray-100 font-sans">
@@ -189,176 +195,279 @@
             </section>
              <!-- Contenu principal -->
             <section class="p-4 sm:p-6 flex-1">
-  <div class="max-w-6xl w-full mx-auto">
-      
-    <!-- Titre Principal de la page -->
-    <h1 class="text-3xl md:text-4xl font-extrabold text-center text-yellow-500 mb-10">
-      Confrontations
-    </h1>
+                <div class="max-w-6xl w-full mx-auto">
+                
+                    <!-- Titre Principal -->
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-center text-yellow-500 mb-10">
+                        Liste des rencontres
+                    </h1>
 
-    <!-- Barre de Recherche -->
-    <div class="flex items-center space-x-4 mb-8">
-      <input
-        id="search-input"
-        type="text"
-        placeholder="Rechercher une équipe ou un score..."
-        class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full 
-               focus:outline-none focus:ring focus:ring-yellow-500"
-      />
-    </div>
+                     <!-- Barre de Recherche -->
+                    <div class="flex items-center space-x-4 mb-8">
+                        <input 
+                        id="search-input"
+                        type="text"
+                        placeholder="Rechercher une équipe ou un score..."
+                        class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full 
+                                focus:outline-none focus:ring focus:ring-yellow-500"
+                        />
+                     </div>
 
-    <!-- Grille de cartes -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
+                    <!-- Grille de cartes (on y met toutes les match-card) -->
+                    <div 
+                        id="matches-container" 
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8"
+                    >
+                        <!-- Exemple de 12 cartes "match-card" -->
+                        <!-- Carte 1 -->
+                        <a
+                        href="#"
+                        class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
+                                border border-gray-700 block transform transition 
+                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
+                        >
+                        <span 
+                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
+                        >
+                            Championnat
+                        </span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Team A vs Team B
+                            </h2>
+                            <p class="text-gray-300 text-base">
+                            Score : 2 - 1
+                            </p>
+                        </div>
+                        </a>
 
-      <!-- Carte 1 -->
-      <a
-        href="#"
-        class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
-               border border-gray-700 block transform transition 
-               hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-      >
-        <!-- Label Championnat en haut à droite -->
-        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
-          Championnat
-        </span>
+                        <!-- Carte 2 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Les Lions vs Les Tigres
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 3 - 3</p>
+                        </div>
+                        </a>
 
-        <!-- Conteneur centré pour le titre et le score, avec marge en haut -->
-        <div class="mt-8 flex flex-col items-center">
-          <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-            Team A vs Team B
-          </h2>
-          <p class="text-gray-300 text-base">
-            Score : 2 - 1
-          </p>
-        </div>
-      </a>
+                        <!-- Carte 3 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Alpha Squad vs Beta Squad
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 5 - 0</p>
+                        </div>
+                        </a>
 
-      <!-- Carte 2 -->
-      <a
-        href="#"
-        class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
-               border border-gray-700 block transform transition 
-               hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-      >
-        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
-          Championnat
-        </span>
-        <div class="mt-8 flex flex-col items-center">
-          <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-            Les Lions vs Les Tigres
-          </h2>
-          <p class="text-gray-300 text-base">
-            Score : 3 - 3
-          </p>
-        </div>
-      </a>
+                        <!-- Carte 4 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Red Dragons vs Blue Phoenix
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 1 - 2</p>
+                        </div>
+                        </a>
 
-      <!-- Carte 3 -->
-      <a
-        href="#"
-        class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
-               border border-gray-700 block transform transition 
-               hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-      >
-        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
-          Championnat
-        </span>
-        <div class="mt-8 flex flex-col items-center">
-          <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-            Alpha Squad vs Beta Squad
-          </h2>
-          <p class="text-gray-300 text-base">
-            Score : 5 - 0
-          </p>
-        </div>
-      </a>
+                        <!-- Carte 5 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Mythics vs Titans
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 4 - 4</p>
+                        </div>
+                        </a>
 
-      <!-- Carte 4 -->
-      <a
-        href="#"
-        class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
-               border border-gray-700 block transform transition 
-               hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-      >
-        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
-          Championnat
-        </span>
-        <div class="mt-8 flex flex-col items-center">
-          <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-            Red Dragons vs Blue Phoenix
-          </h2>
-          <p class="text-gray-300 text-base">
-            Score : 1 - 2
-          </p>
-        </div>
-      </a>
+                        <!-- Carte 6 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Dark Knights vs White Warriors
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 0 - 2</p>
+                        </div>
+                        </a>
 
-      <!-- Carte 5 -->
-      <a
-        href="#"
-        class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
-               border border-gray-700 block transform transition 
-               hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-      >
-        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
-          Championnat
-        </span>
-        <div class="mt-8 flex flex-col items-center">
-          <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-            Mythics vs Titans
-          </h2>
-          <p class="text-gray-300 text-base">
-            Score : 4 - 4
-          </p>
-        </div>
-      </a>
+                        <!-- Carte 7 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Valiants vs Warriors
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 2 - 3</p>
+                        </div>
+                        </a>
 
-      <!-- Carte 6 -->
-      <a
-        href="#"
-        class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
-               border border-gray-700 block transform transition 
-               hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-      >
-        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
-          Championnat
-        </span>
-        <div class="mt-8 flex flex-col items-center">
-          <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-            Dark Knights vs White Warriors
-          </h2>
-          <p class="text-gray-300 text-base">
-            Score : 0 - 2
-          </p>
-        </div>
-      </a>
+                        <!-- Carte 8 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Legends vs Heroes
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 3 - 2</p>
+                        </div>
+                        </a>
 
-    </div> <!-- Fin .grid -->
-  </div>
-</section>
+                        <!-- Carte 9 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Braves vs Eagles
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 1 - 1</p>
+                        </div>
+                        </a>
 
+                        <!-- Carte 10 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Wolves vs Sharks
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 0 - 0</p>
+                        </div>
+                        </a>
 
-            <!-- Script de recherche -->
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                const searchInput = document.getElementById('search-input');
-                const matchCards = document.querySelectorAll('.match-card');
+                        <!-- Carte 11 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Phoenix vs Dragons
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 2 - 2</p>
+                        </div>
+                        </a>
 
-                searchInput.addEventListener('input', (event) => {
-                    const searchText = event.target.value.toLowerCase();
+                        <!-- Carte 12 -->
+                        <a class="match-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Thunder vs Lightning
+                            </h2>
+                            <p class="text-gray-300 text-base">Score : 4 - 3</p>
+                        </div>
+                        </a>
+                    </div>
 
-                    matchCards.forEach(card => {
-                    const cardText = card.textContent.toLowerCase();
-                    if (cardText.includes(searchText)) {
-                        card.classList.remove('hidden');
-                    } else {
-                        card.classList.add('hidden');
-                    }
-                    });
-                });
-                });
-            </script>
+                    <!-- Container pour la pagination numérotée -->
+                        <div class="flex justify-center mt-8 space-x-2" id="pagination-container">
+                            <!-- Les boutons de page (1, 2, 3, ...) seront générés par JS -->
+                        </div>
+                    </div> <!-- Script de pagination -->
+                </div>
+            </section>
+
         </section>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // 1) Récupère TOUTES les cartes "Championnat"
+  const allChampionnatCards = Array.from(document.querySelectorAll('.match-card'));
+  
+  // 2) Sélectionne la barre de recherche et le conteneur de pagination
+  const searchInput = document.getElementById('search-input');
+  const paginationContainer = document.getElementById('pagination-container');
+
+  // 3) Variables de pagination
+  let itemsPerPage = 6;        // Ajuster selon besoin
+  let currentPage = 1;         
+  let filteredCards = allChampionnatCards.slice(); // au départ, tout est affiché
+  let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+  // 4) Fonctions
+
+  // Montre une page donnée dans le tableau filteredCards
+  function showChampionnatPage(page) {
+    const startIndex = (page - 1) * itemsPerPage;
+    const endIndex   = startIndex + itemsPerPage;
+    
+    // On masque TOUTES les cartes (pour ne pas cumuler)
+    allChampionnatCards.forEach(card => card.classList.add('hidden'));
+
+    // On affiche seulement l'intervalle [startIndex..endIndex) dans filteredCards
+    for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
+      filteredCards[i].classList.remove('hidden');
+    }
+
+    // Mise à jour du style des boutons
+    const allButtons = paginationContainer.querySelectorAll('button[data-page]');
+    allButtons.forEach(btn => {
+      btn.classList.remove('bg-yellow-600','text-white');
+      btn.classList.add('bg-gray-700','text-gray-300');
+    });
+    const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
+    if (activeBtn) {
+      activeBtn.classList.remove('bg-gray-700','text-gray-300');
+      activeBtn.classList.add('bg-yellow-600','text-white');
+    }
+  }
+
+  // Reconstruit les boutons de pagination
+  function rebuildChampionnatPagination() {
+    // On vide le conteneur de boutons
+    paginationContainer.innerHTML = '';
+    for (let p = 1; p <= totalPages; p++) {
+      const btn = document.createElement('button');
+      btn.textContent = p;
+      btn.dataset.page = p;
+      btn.classList.add(
+        'px-3','py-2','rounded',
+        'bg-gray-700','text-gray-300','font-semibold',
+        'hover:bg-gray-600','transition'
+      );
+      btn.addEventListener('click', () => {
+        currentPage = p;
+        showChampionnatPage(currentPage);
+      });
+      paginationContainer.appendChild(btn);
+    }
+  }
+
+  // Applique le filtre de recherche, reconstruit la pagination, puis affiche la page 1
+  function applyChampionnatFilter() {
+    const searchText = (searchInput.value || '').toLowerCase();
+    
+    // On filtre
+    filteredCards = allChampionnatCards.filter(card => {
+      return card.textContent.toLowerCase().includes(searchText);
+    });
+
+    // On recalcule le nombre de pages
+    totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+    // On reconstruit la pagination
+    rebuildChampionnatPagination();
+
+    // On affiche la page 1 (ou on peut essayer de garder currentPage si on veut)
+    currentPage = 1;
+    showChampionnatPage(currentPage);
+  }
+
+  // 5) Init
+
+  // On construit d'abord la pagination en fonction de TOUTES les cartes
+  rebuildChampionnatPagination();
+  showChampionnatPage(currentPage);
+
+  // On écoute la recherche
+  if (searchInput) {
+    searchInput.addEventListener('input', applyChampionnatFilter);
+  }
+});
+</script>
 
         <section id="Tournoi" class="hidden">
             <!-- Arbre de Rencontre -->
@@ -464,7 +573,177 @@
                     </div>
                 </div>
             </section>
+            <!-- Onglet Tournois : Section principale -->
+            <section id="Tournoi" >
+                <div class="p-4 sm:p-6 flex-1">
+                    <div class="max-w-6xl w-full mx-auto">
+                    
+                    <!-- Titre Principal pour cet onglet -->
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-center text-yellow-500 mb-10">
+                        Liste des rencontres
+                    </h1>
+
+                    <!-- Barre de Recherche (facultative) -->
+                    <div class="flex items-center space-x-4 mb-8">
+                        <input
+                        id="search-input-tournament"
+                        type="text"
+                        placeholder="Rechercher un match..."
+                        class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full
+                                focus:outline-none focus:ring focus:ring-yellow-500"
+                        />
+                    </div>
+
+                    <!-- Grille de cartes -->
+                    <div 
+                        id="tournament-matches-container" 
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8"
+                    >
+                        <!-- Exemple de cartes "tournament-card" -->
+
+                        <a
+                        href="#"
+                        class="tournament-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
+                                border border-gray-700 block transform transition 
+                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
+                        >
+                        <span 
+                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
+                        >
+                            Tournament
+                        </span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Team A vs Team B
+                            </h2>
+                            <p class="text-gray-400 text-sm mb-1">Phase de poules - Pool A</p>
+                            <p class="text-gray-300 text-base">Score : 2 - 1</p>
+                        </div>
+                        </a>
+
+                        <a
+                        href="#"
+                        class="tournament-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
+                                border border-gray-700 block transform transition 
+                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
+                        >
+                        <span 
+                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
+                        >
+                            Tournament
+                        </span>
+                        <div class="mt-8 flex flex-col items-center">
+                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                            Les Lions vs Les Tigres
+                            </h2>
+                            <p class="text-gray-400 text-sm mb-1">Phase de poules - Pool A</p>
+                            <p class="text-gray-300 text-base">Score : 3 - 3</p>
+                        </div>
+                        </a>
+
+                        <!-- ... ajoute autant de cartes que nécessaire ... -->
+
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="flex justify-center mt-8 space-x-2" id="tournament-pagination-container">
+                        <!-- Boutons de page générés par JS -->
+                    </div>
+                    </div>
+                </div>
+            </section>
         </section>
+    <script>
+document.addEventListener('DOMContentLoaded', () => {
+  // 1) Récupère TOUTES les cartes "Tournoi"
+  const allTournamentCards = Array.from(document.querySelectorAll('.tournament-card'));
+  
+  // 2) Sélectionne la barre de recherche et le conteneur de pagination
+  const searchInput = document.getElementById('search-input-tournament');
+  const paginationContainer = document.getElementById('tournament-pagination-container');
+
+  // 3) Variables de pagination
+  let itemsPerPage = 6;        
+  let currentPage = 1;
+  let filteredCards = allTournamentCards.slice(); 
+  let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+  // 4) Fonctions
+
+  function showTournamentPage(page) {
+    const startIndex = (page - 1) * itemsPerPage;
+    const endIndex   = startIndex + itemsPerPage;
+    
+    // On masque tout
+    allTournamentCards.forEach(card => card.classList.add('hidden'));
+
+    // On affiche seulement l'intervalle sur filteredCards
+    for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
+      filteredCards[i].classList.remove('hidden');
+    }
+
+    // Mise à jour des boutons
+    const allButtons = paginationContainer.querySelectorAll('button[data-page]');
+    allButtons.forEach(btn => {
+      btn.classList.remove('bg-yellow-600','text-white');
+      btn.classList.add('bg-gray-700','text-gray-300');
+    });
+    const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
+    if (activeBtn) {
+      activeBtn.classList.remove('bg-gray-700','text-gray-300');
+      activeBtn.classList.add('bg-yellow-600','text-white');
+    }
+  }
+
+  function rebuildTournamentPagination() {
+    paginationContainer.innerHTML = '';
+    for (let p = 1; p <= totalPages; p++) {
+      const btn = document.createElement('button');
+      btn.textContent = p;
+      btn.dataset.page = p;
+      btn.classList.add(
+        'px-3','py-2','rounded',
+        'bg-gray-700','text-gray-300','font-semibold',
+        'hover:bg-gray-600','transition'
+      );
+      btn.addEventListener('click', () => {
+        currentPage = p;
+        showTournamentPage(currentPage);
+      });
+      paginationContainer.appendChild(btn);
+    }
+  }
+
+  function applyTournamentFilter() {
+    const searchText = (searchInput.value || '').toLowerCase();
+
+    // Filtrer
+    filteredCards = allTournamentCards.filter(card => {
+      return card.textContent.toLowerCase().includes(searchText);
+    });
+
+    // Recalculer pages
+    totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+    // Reconstruire pagination
+    rebuildTournamentPagination();
+
+    // Afficher page 1
+    currentPage = 1;
+    showTournamentPage(currentPage);
+  }
+
+  // 5) Init
+  rebuildTournamentPagination();
+  showTournamentPage(currentPage);
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyTournamentFilter);
+  }
+});
+</script>
+
+
 
         <section id="GrandEcran" class="hidden">
         </section>
