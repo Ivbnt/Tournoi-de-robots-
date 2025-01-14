@@ -26,26 +26,32 @@
     {% include 'navbar.html.twig' %}
 
     <!-- Main content -->
-    <main class="flex justify-center items-center min-h-[50vh] pt-24">
-        <div class="text-center">
-            <h1 class="text-4xl font-bold text-white mb-6">Bienvenue Admin</h1>
-            <p class="text-lg text-gray-400 mb-6">Vous êtes connecté en tant qu'administrateur. Gérez les équipes, les utilisateurs et les tournois ci-dessous.</p>
+    <main class="flex justify-center items-center min-h-screen px-4">
+        <div class="text-center w-full max-w-md md:max-w-2xl">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-4 md:mb-6">Bienvenue Admin</h1>
+            <p class="text-lg md:text-xl text-gray-400 mb-6 md:mb-8">
+                Vous êtes connecté en tant qu'administrateur. Gérez les équipes, les utilisateurs et les tournois ci-dessous.
+            </p>
 
             <!-- Action Buttons -->
-            <div class="flex justify-center space-x-4">
-                <a href="{{ path('app_adminTeam') }}">
-                    <button class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Gérer les équipes</button>
+            <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <a href="{{ path('app_adminTeam') }}" class="w-full sm:w-auto">
+                    <button class="w-full sm:w-auto bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700 transition duration-200">
+                        Gérer les équipes
+                    </button>
                 </a>
-                <a href="{{ path('app_admin_list_users') }}">
-                    <button class="bg-green-500 text-white py-2 px-6 rounded-md hover:bg-green-700">Gérer les utilisateurs</button>
+                <a href="{{ path('app_admin_list_users') }}" class="w-full sm:w-auto">
+                    <button class="w-full sm:w-auto bg-green-500 text-white py-2 px-6 rounded-md hover:bg-green-700 transition duration-200">
+                        Gérer les utilisateurs
+                    </button>
                 </a>
 
                 <!-- Dropdown Button for Tournaments -->
-                <div class="relative">
-                    <button id="toggle-tournament-actions" class="bg-yellow-500 text-white py-2 px-6 rounded-md hover:bg-yellow-700">
+                <div class="relative w-full sm:w-auto">
+                    <button id="toggle-tournament-actions" class="w-full sm:w-auto bg-yellow-500 text-white py-2 px-6 rounded-md hover:bg-yellow-700 transition duration-200">
                         Gérer les tournois
                     </button>
-                    <div id="tournament-actions-dropdown" class="hidden absolute bg-gray-800 text-white rounded-md shadow-lg mt-2 w-full">
+                    <div id="tournament-actions-dropdown" class="hidden absolute right-0 mt-2 w-full sm:w-48 bg-gray-800 text-white rounded-md shadow-lg z-10">
                         <a href="{{ path('app_adminTournament') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Créer</a>
                         <a href="{{ path('app_championnat') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Modifier</a>
                     </div>
