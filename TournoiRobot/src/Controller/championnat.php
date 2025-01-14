@@ -18,6 +18,9 @@ use App\Repository\TournamentRepository;
 use App\Service\ScoreMatchService;
 use App\Service\TournamentService;
 use App\Form\NewTournamentFormType;
+use App\Service\MatchGeneratorService;
+use Monolog\Logger;
+use Psr\Log\LoggerInterface;
 
 class championnat extends AbstractController
 {
@@ -255,36 +258,44 @@ class championnat extends AbstractController
         return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
     }
 
-    #[Route('/tournois-dashboard/{tournamentId}/change-team-status', name: 'app_change_team_status', methods: ['POST'])]
-    public function changeTeamStatus(
-        EntityManagerInterface $entityManager,
+    #[Route('/generate-matches/{tournamentId}', name: 'app_generate_matches', methods: ['GET'])]
+    public function generateMatches(
         Request $request,
-        TeamRepository $teamRepository,
-        $tournamentId
-    ): Response {
+        int $tournamentId,
+        TournamentRepository $tournamentRepository,
+        MatchGeneratorService $matchGenerator,
+        LoggerInterface $logger
+    ): JsonResponse {
+
+        $logger->critical("########################## LE TOUT PREMIER CRITICAL TA MERE LA PUTE ##################################");
         try {
-            $data = json_decode($request->getContent(), true);
+            $tournament = $tournamentRepository->find($tournamentId);
+            $logger->critical("Tournament found: " . $tournament->getTournamentName());
 
-            if (!isset($data['teamId']) || !isset($data['status'])) {
-                return new JsonResponse(['error' => 'Missing teamId or status'], 400);
+            $logger->critical("########################## LE DEUXIEME CRITICAL TA MERE LA PUTE ##################################");
+
+
+            if (!$tournament) {
+                $logger->critical("########################## PAS DE TOUNROI TROUVE TA MERE LA PUTE ###############################");
+
+                return new JsonResponse(['error' => 'Tournament not found'], 404);
+            }
+            $result = $matchGenerator->generateMatches($tournament, $logger);
+            
+            if (!$result['success']) {
+                $logger->critical("##################### PAS DE RESULTAT TROUVE TA MERE LA PUTE ######################");
+                return new JsonResponse(['error' => $result['message']], 400);
             }
 
-            $teamId = (int)$data['teamId'];
-            $status = $data['status'];
-
-            $team = $teamRepository->find($teamId);
-
-            if (!$team) {
-                return new JsonResponse(['error' => 'Team not found'], 404);
-            }
-
-            $team->setStatus($status);
-            $entityManager->persist($team);
-            $entityManager->flush();
-
-            return new JsonResponse(['success' => true]);
+            return new JsonResponse($result);
+            
         } catch (\Exception $e) {
-            return new JsonResponse(['error' => $e->getMessage()], 500);
+            $logger->critical("##################### CATCH TA MERE LA PUTE ######################");
+
+            return new JsonResponse(
+                ['error' => 'Une erreur est survenue lors de la génération des matchs: ' . $e->getMessage()], 
+                500
+            );
         }
     }
 

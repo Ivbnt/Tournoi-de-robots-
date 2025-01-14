@@ -89,9 +89,61 @@
                     }
                 });
             });
-
+            
+            const tournamentId = {{ tournament.id }};
+            const GENERATE_MATCHES_URL = "{{ path('app_generate_matches', {'tournamentId': tournament.id}) }}";
             const generateMatchesButton = document.getElementById('generate-matches');
+
+
+
+
             generateMatchesButton.addEventListener('click', () => {
+    const acceptedTeams = document.querySelectorAll('.accepted-team span');
+    const teams = Array.from(acceptedTeams).map(team => team.textContent);
+
+    if (teams.length < 2) {
+        alert('Il faut au moins deux équipes pour générer des affrontements.');
+        return;
+    }
+
+    // Récupérer l'ID du tournoi
+    const tournamentId = {{ tournament.id }}; // Assurez-vous que cette ligne est correcte
+
+    // Faire une requête AJAX
+    fetch(`/generate-matches/${tournamentId}`, {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Erreur lors de la génération des matchs');
+        }
+        return response.json();
+    })
+    .then(data => {
+        // Gérer la réponse réussie
+        console.log(data);
+        alert('Matchs générés avec succès !');
+        // Optionnellement, mettre à jour l'interface utilisateur
+        const matchesModule = document.getElementById('matches-module');
+        matchesModule.innerHTML = '<h2 class="text-2xl font-semibold mb-4">Affrontements générés</h2>';
+        // Ajouter la logique pour afficher les matchs générés
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Une erreur est survenue lors de la génération des matchs.');
+    });
+});
+
+
+
+
+
+
+            generateMatchesButton.addEventListener('click', () => {
+
                 const acceptedTeams = document.querySelectorAll('.accepted-team span');
                 const teams = Array.from(acceptedTeams).map(team => team.textContent);
 
@@ -99,13 +151,9 @@
                     alert('Il faut au moins deux équipes pour générer des affrontements.');
                     return;
                 }
-
                 const matchesModule = document.getElementById('matches-module');
-                matchesModule.innerHTML = '<h2 class="text-2xl font-semibold mb-4">Ajouter un score</h2>';
-                const tournamentId = {{ tournament.id }};
-                    
-                    matchesModule.innerHTML += `
-                      <div class="bg-gray-700 p-4 rounded-lg mb-4">
+                matchesModule.innerHTML = `
+                    <div class="bg-gray-700 p-4 rounded-lg mb-4">
     {# Messages d'erreur #}
     {% for message in app.flashes('error') %}
         <div class="bg-red-500 text-white p-3 rounded-lg mb-4">
@@ -178,10 +226,10 @@
         </button>
     </form>
 </div>
-
-
-
-                    `;
+                
+                
+                `;
+                const tournamentId = {{ tournament.id }};
                 matchesModule.classList.remove('hidden');
             });
 
