@@ -71,33 +71,6 @@
     });
   });
 
-
-    // Pour le back, c'est ici la création de l'onglet tournois maxime, evan,rodolphe
-
-
-  document.addEventListener('DOMContentLoaded', () => {
-  const btnCreateTournois  = document.getElementById('btn-create-tournois');
-  const btnDeleteTournois  = document.getElementById('btn-delete-tournois');
-  const tabBtnTournoi      = document.getElementById('tab-btn-Tournoi');
-  const tournoiSection     = document.getElementById('Tournoi'); // pour l'activer si on veut
-
-  // Au clic sur "Create Tournois" : on rend visible l'onglet
-  btnCreateTournois.addEventListener('click', () => {
-    // On enlève "hidden" sur le bouton d'onglet
-    tabBtnTournoi.classList.remove('hidden');
-    // (Optionnel) Bascule directement sur l'onglet Tournois :
-    // showTab(tabBtnTournoi, tournoiSection);
-  });
-
-  // Au clic sur "Supprimer Tournois" : on re-masque l'onglet
-  btnDeleteTournois.addEventListener('click', () => {
-    // On ajoute "hidden" au bouton, masquant l'onglet
-    tabBtnTournoi.classList.add('hidden');
-    // Et on repasse sur un autre onglet si besoin, ex: "Championnat"
-    // showTab(document.getElementById('tab-btn-Championnat'), document.getElementById('Championnat'));
-  });
-});
-
 </script>
 
 
@@ -133,7 +106,7 @@
 
             <!-- NOUVEAU Onglet 3 : Tournoi -->
             <button id="tab-btn-Tournoi"
-                class="py-2 px-4 text-gray-300 hover:text-yellow-500 focus:outline-none hidden">
+                class="py-2 px-4 text-gray-300 hover:text-yellow-500 focus:outline-none">
                 Tournois
             </button>
 
@@ -196,16 +169,6 @@
                     <h2 class="text-3xl font-bold text-yellow-500 text-center">
                         Classement des Équipes
                     </h2>
-
-                    <!-- Boutons "Create" et "Supprimer" en haut à droite -->
-                    <div class="absolute right-0 top-0 flex space-x-2">
-                        <button id="btn-create-tournois" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-500 transition">
-                        Create Tournois
-                        </button>
-                        <button id="btn-delete-tournois" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-500 transition">
-                        Supprimer Tournois
-                        </button>
-                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="table-auto mx-auto text-gray-300 bg-gray-800 rounded-lg shadow-lg w-2/3">
@@ -616,14 +579,35 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </div>
                 </div>
+                
             </section>
+            
+            {# --- NOUVEAUX BOUTONS SI L'UTILISATEUR EST GRANTÉ --- #}
+            {% if is_granted('ROLE_ORGANISATEUR') %}
+            <div class="mt-6 flex justify-center space-x-4">
+                <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-500">
+                Ajouter Équipes
+                </button>
+                <button class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-500">
+                Ajuster
+                </button>
+                <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-500">
+                Suivant
+                </button>
+                <button class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-500">
+                Supprimer le Tournois
+                </button>
+            </div>
+            {% endif %}
+            
+
             <!-- Onglet Tournois : Section principale -->
             <section id="Tournoi" >
                 <div class="p-4 sm:p-6 flex-1">
                     <div class="max-w-6xl w-full mx-auto">
                     
                     <!-- Titre Principal pour cet onglet -->
-                    <h1 class="text-3xl md:text-4xl font-extrabold text-center text-yellow-500 mb-10">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-center text-yellow-500 mb-10 pt-16">
                         Liste des rencontres
                     </h1>
 
