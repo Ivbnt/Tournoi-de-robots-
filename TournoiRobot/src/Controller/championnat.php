@@ -99,7 +99,7 @@ class championnat extends AbstractController
         foreach ($teams as $team) {
             $goalScored = 0;
             $goalConceded = 0;
-            
+
             // Matchs en tant qu'équipe verte
             foreach ($team->getEncounters() as $encounter) {
                 if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitGreen()) {
@@ -107,7 +107,7 @@ class championnat extends AbstractController
                     $goalConceded += $encounter->getScoreBlue() ?? 0;
                 }
             }
-            
+
             // Matchs en tant qu'équipe bleue
             foreach ($team->getBlueTeamEncounters() as $encounter) {
                 if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitBlue()) {
@@ -115,7 +115,7 @@ class championnat extends AbstractController
                     $goalConceded += $encounter->getScoreGreen() ?? 0;
                 }
             }
-            
+
             $teamStats[$team->getId()] = [
                 'goalScored' => $goalScored,
                 'goalConceded' => $goalConceded,
@@ -124,7 +124,7 @@ class championnat extends AbstractController
         }
 
         // Trier les équipes par points puis par goal average
-        usort($teams, function($a, $b) use ($teamStats) {
+        usort($teams, function ($a, $b) use ($teamStats) {
             if ($a->getTotalPoint() !== $b->getTotalPoint()) {
                 return $b->getTotalPoint() - $a->getTotalPoint();
             }

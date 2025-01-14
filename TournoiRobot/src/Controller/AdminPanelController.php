@@ -38,7 +38,7 @@ class AdminPanelController extends AbstractController
     #[Route('', name: 'app_admin_redirect')]
     public function adminRedirect(): Response
     {
-        return $this->redirectToRoute('app_admin_index');
+        return $this->redirectToRoute('app_adminIndex');
     }
 
     #[Route('/list-users',name: 'app_admin_list_users')]
