@@ -380,100 +380,100 @@
 
         </section>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  // 1) Récupère TOUTES les cartes "Championnat"
-  const allChampionnatCards = Array.from(document.querySelectorAll('.match-card'));
-  
-  // 2) Sélectionne la barre de recherche et le conteneur de pagination
-  const searchInput = document.getElementById('search-input');
-  const paginationContainer = document.getElementById('pagination-container');
-
-  // 3) Variables de pagination
-  let itemsPerPage = 6;        // Ajuster selon besoin
-  let currentPage = 1;         
-  let filteredCards = allChampionnatCards.slice(); // au départ, tout est affiché
-  let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
-
-  // 4) Fonctions
-
-  // Montre une page donnée dans le tableau filteredCards
-  function showChampionnatPage(page) {
-    const startIndex = (page - 1) * itemsPerPage;
-    const endIndex   = startIndex + itemsPerPage;
+    document.addEventListener('DOMContentLoaded', () => {
+    // 1) Récupère TOUTES les cartes "Championnat"
+    const allChampionnatCards = Array.from(document.querySelectorAll('.match-card'));
     
-    // On masque TOUTES les cartes (pour ne pas cumuler)
-    allChampionnatCards.forEach(card => card.classList.add('hidden'));
+    // 2) Sélectionne la barre de recherche et le conteneur de pagination
+    const searchInput = document.getElementById('search-input');
+    const paginationContainer = document.getElementById('pagination-container');
 
-    // On affiche seulement l'intervalle [startIndex..endIndex) dans filteredCards
-    for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
-      filteredCards[i].classList.remove('hidden');
+    // 3) Variables de pagination
+    let itemsPerPage = 6;        // Ajuster selon besoin
+    let currentPage = 1;         
+    let filteredCards = allChampionnatCards.slice(); // au départ, tout est affiché
+    let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+    // 4) Fonctions
+
+    // Montre une page donnée dans le tableau filteredCards
+    function showChampionnatPage(page) {
+        const startIndex = (page - 1) * itemsPerPage;
+        const endIndex   = startIndex + itemsPerPage;
+        
+        // On masque TOUTES les cartes (pour ne pas cumuler)
+        allChampionnatCards.forEach(card => card.classList.add('hidden'));
+
+        // On affiche seulement l'intervalle [startIndex..endIndex) dans filteredCards
+        for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
+        filteredCards[i].classList.remove('hidden');
+        }
+
+        // Mise à jour du style des boutons
+        const allButtons = paginationContainer.querySelectorAll('button[data-page]');
+        allButtons.forEach(btn => {
+        btn.classList.remove('bg-yellow-600','text-white');
+        btn.classList.add('bg-gray-700','text-gray-300');
+        });
+        const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
+        if (activeBtn) {
+        activeBtn.classList.remove('bg-gray-700','text-gray-300');
+        activeBtn.classList.add('bg-yellow-600','text-white');
+        }
     }
 
-    // Mise à jour du style des boutons
-    const allButtons = paginationContainer.querySelectorAll('button[data-page]');
-    allButtons.forEach(btn => {
-      btn.classList.remove('bg-yellow-600','text-white');
-      btn.classList.add('bg-gray-700','text-gray-300');
-    });
-    const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
-    if (activeBtn) {
-      activeBtn.classList.remove('bg-gray-700','text-gray-300');
-      activeBtn.classList.add('bg-yellow-600','text-white');
+    // Reconstruit les boutons de pagination
+    function rebuildChampionnatPagination() {
+        // On vide le conteneur de boutons
+        paginationContainer.innerHTML = '';
+        for (let p = 1; p <= totalPages; p++) {
+        const btn = document.createElement('button');
+        btn.textContent = p;
+        btn.dataset.page = p;
+        btn.classList.add(
+            'px-3','py-2','rounded',
+            'bg-gray-700','text-gray-300','font-semibold',
+            'hover:bg-gray-600','transition'
+        );
+        btn.addEventListener('click', () => {
+            currentPage = p;
+            showChampionnatPage(currentPage);
+        });
+        paginationContainer.appendChild(btn);
+        }
     }
-  }
 
-  // Reconstruit les boutons de pagination
-  function rebuildChampionnatPagination() {
-    // On vide le conteneur de boutons
-    paginationContainer.innerHTML = '';
-    for (let p = 1; p <= totalPages; p++) {
-      const btn = document.createElement('button');
-      btn.textContent = p;
-      btn.dataset.page = p;
-      btn.classList.add(
-        'px-3','py-2','rounded',
-        'bg-gray-700','text-gray-300','font-semibold',
-        'hover:bg-gray-600','transition'
-      );
-      btn.addEventListener('click', () => {
-        currentPage = p;
+    // Applique le filtre de recherche, reconstruit la pagination, puis affiche la page 1
+    function applyChampionnatFilter() {
+        const searchText = (searchInput.value || '').toLowerCase();
+        
+        // On filtre
+        filteredCards = allChampionnatCards.filter(card => {
+        return card.textContent.toLowerCase().includes(searchText);
+        });
+
+        // On recalcule le nombre de pages
+        totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+        // On reconstruit la pagination
+        rebuildChampionnatPagination();
+
+        // On affiche la page 1 (ou on peut essayer de garder currentPage si on veut)
+        currentPage = 1;
         showChampionnatPage(currentPage);
-      });
-      paginationContainer.appendChild(btn);
     }
-  }
 
-  // Applique le filtre de recherche, reconstruit la pagination, puis affiche la page 1
-  function applyChampionnatFilter() {
-    const searchText = (searchInput.value || '').toLowerCase();
-    
-    // On filtre
-    filteredCards = allChampionnatCards.filter(card => {
-      return card.textContent.toLowerCase().includes(searchText);
-    });
+    // 5) Init
 
-    // On recalcule le nombre de pages
-    totalPages = Math.ceil(filteredCards.length / itemsPerPage);
-
-    // On reconstruit la pagination
+    // On construit d'abord la pagination en fonction de TOUTES les cartes
     rebuildChampionnatPagination();
-
-    // On affiche la page 1 (ou on peut essayer de garder currentPage si on veut)
-    currentPage = 1;
     showChampionnatPage(currentPage);
-  }
 
-  // 5) Init
-
-  // On construit d'abord la pagination en fonction de TOUTES les cartes
-  rebuildChampionnatPagination();
-  showChampionnatPage(currentPage);
-
-  // On écoute la recherche
-  if (searchInput) {
-    searchInput.addEventListener('input', applyChampionnatFilter);
-  }
-});
+    // On écoute la recherche
+    if (searchInput) {
+        searchInput.addEventListener('input', applyChampionnatFilter);
+    }
+    });
 </script>
 
         <section id="Tournoi" class="hidden">
@@ -482,139 +482,85 @@ document.addEventListener('DOMContentLoaded', () => {
                 <h2 class="text-3xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
 
                 {# --- NOUVEAUX BOUTONS SI L'UTILISATEUR EST GRANTÉ --- #}
-            {% if is_granted('ROLE_ADMIN') %}
-            <div class="mt-4 flex justify-center pt-6 pb-16">
-                <div class="flex flex-wrap space-x-4">
-                    <button type="button"
-                        class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 shadow-md">
-                    <span class="block md:hidden">Equipe +</span>
-                    <span class="hidden md:block">Ajouter Equipe</span>
-                    </button>
-                    <button type="button"
-                        class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 shadow-md">
-                    <span class="block md:hidden">Ajuster</span>
-                    <span class="hidden md:block">Ajuster</span>
-                    </button>
-                    <button type="button"
-                        class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 shadow-md">
-                    <span class="block md:hidden">Suivant</span>
-                    <span class="hidden md:block">Suivant</span>
-                    </button>
-                    <button type="button"
-                        class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 shadow-md">
-                    <span class="block md:hidden">Tournoi -</span>
-                    <span class="hidden md:block">Supprimer Tournoi</span>
-                    </button>
+                {% if is_granted('ROLE_ADMIN') %}
+                <div class="mt-4 flex justify-center pt-6 pb-16">
+                    <div class="flex flex-wrap space-x-4">
+                        <button type="button"
+                            class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 shadow-md">
+                        <span class="block md:hidden">Equipe +</span>
+                        <span class="hidden md:block">Ajouter Equipe</span>
+                        </button>
+                        <button type="button"
+                            class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 shadow-md">
+                        <span class="block md:hidden">Ajuster</span>
+                        <span class="hidden md:block">Ajuster</span>
+                        </button>
+                        <button type="button"
+                            class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 shadow-md">
+                        <span class="block md:hidden">Suivant</span>
+                        <span class="hidden md:block">Suivant</span>
+                        </button>
+                        <button type="button"
+                            class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 shadow-md">
+                        <span class="block md:hidden">Tournoi -</span>
+                        <span class="hidden md:block">Supprimer Tournoi</span>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            {% endif %}
+                {% endif %}
 
 
                 <div class="flex space-x-6 justify-center items-center">
-                    <!-- Round 1 -->
-                    <div class="flex flex-col space-y-4">
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Team 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Team 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Team 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Team 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Team 5" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Team 6" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Team 7" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Team 8" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Team 9" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Team 10" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Team 11" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Team 12" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Team 13" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Team 14" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Team 15" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Team 16" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
+                    {% if is_granted('ROLE_ADMIN') %}
+                    <div class="mt-4 flex justify-center pt-6 pb-16">
+                        <div class="flex flex-wrap space-x-4">
+                            <!-- Sélecteur de profondeur -->
+                            <div class="flex items-center space-x-2">
+                                <label for="profondeur" class="block font-medium text-yellow-500">
+                                    Choisir la profondeur:
+                                </label>
+                                <input 
+                                    id="profondeur" 
+                                    name="profondeur" 
+                                    type="number" 
+                                    min="1" 
+                                    max="5"
+                                    value="1" 
+                                    class="border border-gray-300 rounded px-2 w-16 text-yellow-500 font-bold bg-transparent"
+                                >
+                            </div>
+                            
+                            <!-- Bouton "Créer Tournoi" -->
+                            <button 
+                                id="creerTournoi" 
+                                type="button"
+                                class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 shadow-md"
+                            >
+                                <span class="block md:hidden">Créer</span>
+                                <span class="hidden md:block">Créer Tournoi</span>
+                            </button>
                         </div>
                     </div>
-
-                    <!-- Round 2 -->
-                    <div class="flex flex-col space-y-8 justify-center">
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Winner 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Winner 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Winner 5" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Winner 6" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Winner 7" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Winner 8" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                    </div>
-
-                    <!-- Round 3 -->
-                    <div class="flex flex-col space-y-16 justify-center">
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Quarterfinal Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Quarterfinal Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Quarterfinal Winner 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Quarterfinal Winner 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                    </div>
-
-                    <!-- Final Round -->
-                    <div class="flex flex-col space-y-24 justify-center">
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Semifinal Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                            <span class="mx-2 text-yellow-500">vs</span>
-                            <input type="text" placeholder="Semifinal Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-                        </div>
-                    </div>
-
-                    <!-- Champion -->
-                    <div class="flex flex-col justify-center">
-                        <div class="flex items-center">
-                            <input type="text" placeholder="Grand Final Winner" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-48 text-center border border-gray-600">
-                        </div>
-                    </div>
+                    {% endif %}
                 </div>
-                
+                <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const inputProfondeur = document.getElementById('profondeur');
+                        const btnCreerTournoi = document.getElementById('creerTournoi');
+
+                        btnCreerTournoi.addEventListener('click', () => {
+                            const profondeur = parseInt(inputProfondeur.value, 10) || 1;
+
+                            // Remplacez la ligne suivante par l'appel à votre logique
+                            // de création d'arbre / tournoi
+                            alert(`Création du tournoi avec une profondeur de ${profondeur}`);
+                        });
+                    });
+                </script>
+                                
             </section>
             
             
-
-            <!-- Onglet Tournois : Section principale -->
             <section id="Tournoi" >
                 <div class="p-4 sm:p-6 flex-1">
                     <div class="max-w-6xl w-full mx-auto">
@@ -695,94 +641,94 @@ document.addEventListener('DOMContentLoaded', () => {
             </section>
         </section>
     <script>
-document.addEventListener('DOMContentLoaded', () => {
-  // 1) Récupère TOUTES les cartes "Tournoi"
-  const allTournamentCards = Array.from(document.querySelectorAll('.tournament-card'));
-  
-  // 2) Sélectionne la barre de recherche et le conteneur de pagination
-  const searchInput = document.getElementById('search-input-tournament');
-  const paginationContainer = document.getElementById('tournament-pagination-container');
+        document.addEventListener('DOMContentLoaded', () => {
+        // 1) Récupère TOUTES les cartes "Tournoi"
+        const allTournamentCards = Array.from(document.querySelectorAll('.tournament-card'));
+        
+        // 2) Sélectionne la barre de recherche et le conteneur de pagination
+        const searchInput = document.getElementById('search-input-tournament');
+        const paginationContainer = document.getElementById('tournament-pagination-container');
 
-  // 3) Variables de pagination
-  let itemsPerPage = 6;        
-  let currentPage = 1;
-  let filteredCards = allTournamentCards.slice(); 
-  let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+        // 3) Variables de pagination
+        let itemsPerPage = 6;        
+        let currentPage = 1;
+        let filteredCards = allTournamentCards.slice(); 
+        let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
 
-  // 4) Fonctions
+        // 4) Fonctions
 
-  function showTournamentPage(page) {
-    const startIndex = (page - 1) * itemsPerPage;
-    const endIndex   = startIndex + itemsPerPage;
-    
-    // On masque tout
-    allTournamentCards.forEach(card => card.classList.add('hidden'));
+        function showTournamentPage(page) {
+            const startIndex = (page - 1) * itemsPerPage;
+            const endIndex   = startIndex + itemsPerPage;
+            
+            // On masque tout
+            allTournamentCards.forEach(card => card.classList.add('hidden'));
 
-    // On affiche seulement l'intervalle sur filteredCards
-    for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
-      filteredCards[i].classList.remove('hidden');
-    }
+            // On affiche seulement l'intervalle sur filteredCards
+            for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
+            filteredCards[i].classList.remove('hidden');
+            }
 
-    // Mise à jour des boutons
-    const allButtons = paginationContainer.querySelectorAll('button[data-page]');
-    allButtons.forEach(btn => {
-      btn.classList.remove('bg-yellow-600','text-white');
-      btn.classList.add('bg-gray-700','text-gray-300');
-    });
-    const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
-    if (activeBtn) {
-      activeBtn.classList.remove('bg-gray-700','text-gray-300');
-      activeBtn.classList.add('bg-yellow-600','text-white');
-    }
-  }
+            // Mise à jour des boutons
+            const allButtons = paginationContainer.querySelectorAll('button[data-page]');
+            allButtons.forEach(btn => {
+            btn.classList.remove('bg-yellow-600','text-white');
+            btn.classList.add('bg-gray-700','text-gray-300');
+            });
+            const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
+            if (activeBtn) {
+            activeBtn.classList.remove('bg-gray-700','text-gray-300');
+            activeBtn.classList.add('bg-yellow-600','text-white');
+            }
+        }
 
-  function rebuildTournamentPagination() {
-    paginationContainer.innerHTML = '';
-    for (let p = 1; p <= totalPages; p++) {
-      const btn = document.createElement('button');
-      btn.textContent = p;
-      btn.dataset.page = p;
-      btn.classList.add(
-        'px-3','py-2','rounded',
-        'bg-gray-700','text-gray-300','font-semibold',
-        'hover:bg-gray-600','transition'
-      );
-      btn.addEventListener('click', () => {
-        currentPage = p;
+        function rebuildTournamentPagination() {
+            paginationContainer.innerHTML = '';
+            for (let p = 1; p <= totalPages; p++) {
+            const btn = document.createElement('button');
+            btn.textContent = p;
+            btn.dataset.page = p;
+            btn.classList.add(
+                'px-3','py-2','rounded',
+                'bg-gray-700','text-gray-300','font-semibold',
+                'hover:bg-gray-600','transition'
+            );
+            btn.addEventListener('click', () => {
+                currentPage = p;
+                showTournamentPage(currentPage);
+            });
+            paginationContainer.appendChild(btn);
+            }
+        }
+
+        function applyTournamentFilter() {
+            const searchText = (searchInput.value || '').toLowerCase();
+
+            // Filtrer
+            filteredCards = allTournamentCards.filter(card => {
+            return card.textContent.toLowerCase().includes(searchText);
+            });
+
+            // Recalculer pages
+            totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+            // Reconstruire pagination
+            rebuildTournamentPagination();
+
+            // Afficher page 1
+            currentPage = 1;
+            showTournamentPage(currentPage);
+        }
+
+        // 5) Init
+        rebuildTournamentPagination();
         showTournamentPage(currentPage);
-      });
-      paginationContainer.appendChild(btn);
-    }
-  }
 
-  function applyTournamentFilter() {
-    const searchText = (searchInput.value || '').toLowerCase();
-
-    // Filtrer
-    filteredCards = allTournamentCards.filter(card => {
-      return card.textContent.toLowerCase().includes(searchText);
-    });
-
-    // Recalculer pages
-    totalPages = Math.ceil(filteredCards.length / itemsPerPage);
-
-    // Reconstruire pagination
-    rebuildTournamentPagination();
-
-    // Afficher page 1
-    currentPage = 1;
-    showTournamentPage(currentPage);
-  }
-
-  // 5) Init
-  rebuildTournamentPagination();
-  showTournamentPage(currentPage);
-
-  if (searchInput) {
-    searchInput.addEventListener('input', applyTournamentFilter);
-  }
-});
-</script>
+        if (searchInput) {
+            searchInput.addEventListener('input', applyTournamentFilter);
+        }
+        });
+    </script>
 
 
 
