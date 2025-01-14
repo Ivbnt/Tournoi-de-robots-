@@ -385,7 +385,7 @@ class TreeController extends AbstractController
 
 
     #[Route('/tournament/{id}/adjust-tree', name: 'adjust_tournament_tree')]
-    public function adjustTree(
+    public function adjustTrees(
         int $id,
         TournamentRepository $tournamentRepository,
         KnockoutTournamentRepository $knockoutRepository,
@@ -577,22 +577,87 @@ class TreeController extends AbstractController
         }
     }
 
-    private function recreateFristRoundOnly(
-        Tournament $tournament,
-        KnockoutTournament $knockout,
+    #[Route('/tournament/{id}/adjust-tree', name: 'adjust_tournament_tree')]
+    public function adjustTree(
+        int $id,
+        TournamentRepository $tournamentRepository,
+        KnockoutTournamentRepository $knockoutRepository,
+        EncounterRepository $encounterRepository,
         EntityManagerInterface $entityManager
-    ): void {
-        // Créer seulement le premier round
-        $numMatches = pow(2, $knockout->getDepth() - 1);
-
-        for ($i = 0; $i < $numMatches; $i++) {
-            $encounter = new Encounter();
-            $encounter->setTournament($tournament)
-                ->setKnockoutTournament($knockout)
-                ->setRoundNumber(1)
-                ->setKnockout(true);
-
-            $entityManager->persist($encounter);
+    ): Response {
+        $tournament = $tournamentRepository->find($id);
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournament not found.');
         }
+
+        $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
+        if (!$knockout) {
+            $this->addFlash('error', 'No knockout tournament found for this tournament.');
+            return $this->redirectToRoute('select_tournament');
+        }
+
+        $tournament = $tournamentRepository->find($id);
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournament not found.');
+        }
+
+        $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
+        if (!$knockout) {
+            $this->addFlash('error', 'No knockout tournament found for this tournament.');
+            return $this->redirectToRoute('select_tournament');
+        }
+
+        // Vérifier s'il y a au moins une équipe dans l'arbre
+        $matches = $encounterRepository->findBy(['knockoutTournament' => $knockout]);
+        $hasTeams = false;
+        foreach ($matches as $match) {
+            if ($match->getGreenTeam() !== null || $match->getBlueTeam() !== null) {
+                $hasTeams = true;
+                break;
+            }
+        }
+
+        if (!$hasTeams) {
+            $this->addFlash('error', 'Impossible d\'ajuster l\'arbre car aucune équipe n\'y est présente.');
+            return $this->redirectToRoute('tournament_tree', [
+                'id' => $id,
+                'depth' => $knockout->getDepth(),
+            ]);
+        }
+
+        $teams = array_filter($tournament->getTeamId()->toArray(), fn($team) => $team->getStatus() === 'approved');
+        $optimalDepth = $this->getOptimalDepth(count($teams));
+
+        if ($knockout->getDepth() !== $optimalDepth) {
+            // Supprimer uniquement les matchs du premier round où deux équipes fantômes s'affrontent
+            $firstRoundMatches = $encounterRepository->findBy([
+                'knockoutTournament' => $knockout,
+                'roundNumber' => 1
+            ]);
+
+            foreach ($firstRoundMatches as $match) {
+                if ($match->getGreenTeam() === null && $match->getBlueTeam() === null) {
+                    $entityManager->remove($match);
+                }
+            }
+
+            // Mettre à jour la profondeur
+            $knockout->setDepth($optimalDepth);
+
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Tournament tree depth has been adjusted.');
+
+            // Rediriger vers add-teams pour réassigner les équipes
+            return $this->redirectToRoute('add_teams_to_tournament', [
+                'id' => $id
+            ]);
+        }
+
+        $this->addFlash('info', 'Tournament tree depth is already optimal.');
+        return $this->redirectToRoute('tournament_tree', [
+            'id' => $id,
+            'depth' => $knockout->getDepth(),
+        ]);
     }
 }
