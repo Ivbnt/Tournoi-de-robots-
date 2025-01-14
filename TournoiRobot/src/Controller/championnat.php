@@ -325,4 +325,16 @@ class championnat extends AbstractController
     }
 
 
+    #[Route('/planning-tournament/{tournamentId}', name: 'app_planning_tournament')]
+    public function getEncounter(int $tournamentId,
+    EncounterRepository $encounterRepository): Response
+    {
+        $encounters = $encounterRepository->findBy(['tournament' => $tournamentId]);
+        $user = $this->getUser();
+        return $this->render('championnats/planningChampionnat.html.twig', [
+            'encounters' => $encounters,
+            'user' => $user,
+        ]);
+    }
+
 }

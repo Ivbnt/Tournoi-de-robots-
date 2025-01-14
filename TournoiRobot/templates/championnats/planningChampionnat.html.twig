@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Championnat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('search-input');
+            const tournamentCards = document.querySelectorAll('.tournament-card');
+
+            searchInput.addEventListener('input', (event) => {
+                const searchText = event.target.value.toLowerCase();
+
+                tournamentCards.forEach(card => {
+                    const cardText = card.textContent.toLowerCase();
+                    if (cardText.includes(searchText)) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+    <style>
+        .tournament-card:hover {
+            transform: scale(1.05);
+            border-color: #fbbf24;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-gray-100 font-sans">
+    {% include 'navbar.html.twig' %}
+
+    <!-- Main Content -->
+    <main class="flex-1 bg-gray-900 p-4 sm:p-6">
+        <div class="bg-transparent p-4 sm:p-8 rounded-lg shadow-lg max-w-6xl w-full mx-auto">
+            <!-- Titre Principal -->
+            <h1 class="text-4xl sm:text-3xl md:text-5xl font-extrabold text-center text-yellow-500 mb-12 sm:mb-8 leading-tight tracking-[1px]">
+                Bienvenue Dans la Section<br>Championnat
+            </h1>
+
+            <!-- Barre de Recherche -->
+            <div class="flex items-center space-x-4 mb-8">
+                <input id="search-input" type="text" placeholder="Recherche" 
+                    class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-yellow-500">
+            </div>
+            <!-- Tableau des Championnats -->
+            <table class="min-w-full bg-gray-800 text-gray-400 rounded-lg overflow-hidden">
+                <thead>
+                    <tr>
+                        <th class="py-3 px-6 text-left">Planning des matchs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for encounter in encounters %}
+                            <tr class="tournament-card border-b border-gray-700 
+                            {% if (app.user.id == encounter.blueTeam.creator.id or app.user.id == encounter.greenTeam.creator.id) %}
+                                bg-yellow-200
+                            {% endif %}">
+                                <td class="py-3 px-6">{{ encounter.blueTeam.teamName }}</td>
+                                {% if encounter.scoreBlue != null %}
+                                    <td class="py-3 px-6">{{ encounter.scoreBlue }}</td>
+                                {% endif %}
+                                <td class="py-3 px-6">-</td>
+                                {% if encounter.scoreGreen != null %}
+                                    <td class="py-3 px-6">{{ encounter.scoreGreen }}</td>
+                                {% endif %}
+                                <td class="py-3 px-6">{{ encounter.greenTeam.teamName  }}</td>
+                            </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+
+</html>
