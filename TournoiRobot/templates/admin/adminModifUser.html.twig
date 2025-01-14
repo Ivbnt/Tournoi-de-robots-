@@ -79,11 +79,44 @@
             }
         }
 
+        async function updatePassword(userId, password) {
+            try {
+                const response = await fetch('/admin/admin-update-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId: userId,
+                        password: password || ''
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to update password');
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Error updating password:', error);
+                throw error;
+            }
+        }
+
         function updateUser(userId) {
+
+            const password = document.getElementById('password').value;
+            if (password) {
+                updatePassword(userId,password);                
+            }
+            
             const firstName = document.getElementById('first-name').value;
             const lastName = document.getElementById('name').value;
             const email = document.getElementById('email').value;
-
+            
             const xhr = new XMLHttpRequest();
             xhr.open('POST', '{{ path('app_admin_update_user') }}', true);
             xhr.setRequestHeader('Content-Type', 'application/json');
@@ -151,6 +184,11 @@
                             <input type="email" id="email" name="email" placeholder="Entrez l'email"
                                 class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
                                 value="{{user.Email}}">
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-100">Mot de passe</label>
+                            <input type="text" id="password" name="password" placeholder="Entrez le nouveau mot de passe (optionnel)"
+                                class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
                         </div>
                         <div class="flex justify-between">
                             <button type="button" onclick="updateUser({{ user.id }})" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700">

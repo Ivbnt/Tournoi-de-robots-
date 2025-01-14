@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AdminTemplate</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <style>
         #user-list-container {
             height: 400px; /* Hauteur fixe pour le module */
@@ -57,7 +58,6 @@
         });
 
         function addRole(userId, role) {
-            if (confirm("Êtes-vous sûr de vouloir ajouter ce rôle à l'utilisateur ?")) {
                 const xhr = new XMLHttpRequest();
                 xhr.open('POST', '{{ path('app_admin_add_role') }}', true);
                 xhr.setRequestHeader('Content-Type', 'application/json');
@@ -65,16 +65,15 @@
                 xhr.onreadystatechange = function () {
                     if (xhr.readyState === 4 && xhr.status === 200) {
                         alert("Rôle ajouté avec succès !");
+                        location.reload();
                     }
                 };
 
                 const data = JSON.stringify({ userId: userId, role: role });
                 xhr.send(data);
-            }
         }
 
         function delUser(userId) {
-            if (confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")) {
                 const xhr = new XMLHttpRequest();
                 xhr.open('POST', '{{ path('app_admin_del_user') }}', true);
                 xhr.setRequestHeader('Content-Type', 'application/json');
@@ -91,7 +90,6 @@
 
                 const data = JSON.stringify({ userId: userId });
                 xhr.send(data);
-            }
         }
 
         function incarnerUser(userId) {
@@ -165,17 +163,24 @@
                             <li id="user-row-{{ user.id }}" class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
                                 <span class="text-white">{{ user.userLastName }} {{ user.userFirstName }}</span>
                                 <div class="space-x-4">
-                                    <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class="bg-blue-500 text-white px-4 py-2 rounded">
-                                        Basculer "Orga"
+                                    
+                                    <button title="Incarner" onclick="incarnerUser({{ user.id }})" class=" text-white px-4 py-2 rounded ">
+                                        <i class="fas fa-user"></i>
                                     </button>
-                                    <button onclick="delUser({{ user.id }})" class="bg-green-500 text-white px-4 py-2 rounded">
-                                        Supprimer
+                                    <button onclick="modifUser({{ user.id }})" class="text-white px-4 py-2 rounded ">
+                                        <i class="fas fa-edit text-blue-500"></i>
                                     </button>
-                                    <button onclick="incarnerUser({{ user.id }})" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
-                                        Incarner
-                                    </button>
-                                    <button onclick="modifUser({{ user.id }})" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
-                                        Modifier
+                                    {% if 'ROLE_ORGANISATEUR' in user.roles %}
+                                        <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class=" text-white px-4 py-2 rounded">
+                                            <i class="fas fa-star" style="color: yellow;"></i>
+                                        </button>
+                                    {% else %} 
+                                        <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class=" text-white px-4 py-2 rounded">
+                                             <i class="fas fa-star" style="color: grey;"></i>
+                                        </button>
+                                    {% endif %} 
+                                    <button onclick="delUser({{ user.id }})" class=" text-white px-4 py-2 rounded">
+                                        <i class="fas fa-trash-alt text-red-500"></i>
                                     </button>
                                 </div>
                             </li>

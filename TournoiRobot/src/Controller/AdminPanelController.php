@@ -18,6 +18,8 @@ use App\Repository\TeamRepository;
 use App\Repository\TournamentRepository;
 use App\Service\ScoreMatchService;
 use App\Service\TournamentService;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Psr\Log\LoggerInterface;
 
 #[Route('/admin')]
 class AdminPanelController extends AbstractController
@@ -81,6 +83,7 @@ class AdminPanelController extends AbstractController
 
         return $this->json(['success' => 'Role updated successfully']);
     }
+    
 
 
     #[Route('/del-user', name: 'app_admin_del_user', methods: ['POST'])]
@@ -186,7 +189,6 @@ class AdminPanelController extends AbstractController
             return new JsonResponse(['error' => 'Missing data'], 403);
         }
 
-
         $user = $userRepository->find($userId);
 
         if (!$user) {
@@ -202,6 +204,63 @@ class AdminPanelController extends AbstractController
     
 
         return new JsonResponse(['success' => true]);
+    }
+
+    #[Route('/admin-update-password',name: 'app_admin_update_password', methods: ['POST'])]
+    public function adminUpdatePassword(Request $request,UserRepository $userRepository, EntityManagerInterface $entityManager,UserPasswordHasherInterface $userPasswordHasher,LoggerInterface $logger): Response
+    {
+        try {
+
+            $rawContent = $request->getContent();
+            $logger->debug('Raw request content: ' . $rawContent);
+            
+
+            $data = json_decode($rawContent, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $logger->error('JSON decode error: ' . json_last_error_msg());
+                return new JsonResponse(['error' => 'Invalid JSON data'], 400);
+            }
+            
+            $logger->debug('Decoded data: ' . print_r($data, true));
+
+            if (!isset($data['userId'])) {
+                $logger->error('Missing userId in request');
+                return new JsonResponse(['error' => 'Missing userId'], 400);
+            }
+
+            $user = $userRepository->find($data['userId']);
+            if (!$user) {
+                $logger->error('User not found with ID: ' . $data['userId']);
+                return new JsonResponse(['error' => 'User not found'], 404);
+            }
+            
+
+            if (isset($data['password']) && $data['password'] !== '') {
+                try {
+                    $hashedPassword = $userPasswordHasher->hashPassword($user, $data['password']);
+                    $user->setPassword($hashedPassword);
+                    $entityManager->persist($user);
+                    $entityManager->flush();
+                    $logger->info('Password updated successfully for user ID: ' . $data['userId']);
+                    return new JsonResponse(['success' => true, 'message' => 'Password updated successfully']);
+                } catch (\Exception $e) {
+                    $logger->error('Error hashing/saving password: ' . $e->getMessage());
+                    throw $e;
+                }
+            }
+            
+            $logger->info('No password update required for user ID: ' . $data['userId']);
+            return new JsonResponse(['success' => true, 'message' => 'No password update required']);
+            
+        } catch (\Exception $e) {
+            $logger->error('Error in adminUpdatePassword: ' . $e->getMessage());
+            $logger->error('Stack trace: ' . $e->getTraceAsString());
+            
+            return new JsonResponse([
+                'error' => 'Failed to update password',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
     
     #[Route('/gestion-tournament',name: 'app_adminTournament')]
