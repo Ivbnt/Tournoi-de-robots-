@@ -70,7 +70,36 @@
       showTab(tabBtnGrandEcran, grandEcranSection);
     });
   });
+
+
+    // Pour le back, c'est ici la création de l'onglet tournois maxime, evan,rodolphe
+
+
+  document.addEventListener('DOMContentLoaded', () => {
+  const btnCreateTournois  = document.getElementById('btn-create-tournois');
+  const btnDeleteTournois  = document.getElementById('btn-delete-tournois');
+  const tabBtnTournoi      = document.getElementById('tab-btn-Tournoi');
+  const tournoiSection     = document.getElementById('Tournoi'); // pour l'activer si on veut
+
+  // Au clic sur "Create Tournois" : on rend visible l'onglet
+  btnCreateTournois.addEventListener('click', () => {
+    // On enlève "hidden" sur le bouton d'onglet
+    tabBtnTournoi.classList.remove('hidden');
+    // (Optionnel) Bascule directement sur l'onglet Tournois :
+    // showTab(tabBtnTournoi, tournoiSection);
+  });
+
+  // Au clic sur "Supprimer Tournois" : on re-masque l'onglet
+  btnDeleteTournois.addEventListener('click', () => {
+    // On ajoute "hidden" au bouton, masquant l'onglet
+    tabBtnTournoi.classList.add('hidden');
+    // Et on repasse sur un autre onglet si besoin, ex: "Championnat"
+    // showTab(document.getElementById('tab-btn-Championnat'), document.getElementById('Championnat'));
+  });
+});
+
 </script>
+
 
 
 
@@ -104,7 +133,7 @@
 
             <!-- NOUVEAU Onglet 3 : Tournoi -->
             <button id="tab-btn-Tournoi"
-                class="py-2 px-4 text-gray-300 hover:text-yellow-500 focus:outline-none">
+                class="py-2 px-4 text-gray-300 hover:text-yellow-500 focus:outline-none hidden">
                 Tournois
             </button>
 
@@ -162,7 +191,22 @@
         <section id="Championnat" class="hidden">
             <!-- Tableau des Scores -->
             <section class="mb-12 text-center">
-                <h2 class="text-3xl font-bold text-yellow-500 mb-6">Classement des Équipes</h2>
+                <div class="relative w-2/3 mx-auto mb-6">
+                    <!-- Titre centré -->
+                    <h2 class="text-3xl font-bold text-yellow-500 text-center">
+                        Classement des Équipes
+                    </h2>
+
+                    <!-- Boutons "Create" et "Supprimer" en haut à droite -->
+                    <div class="absolute right-0 top-0 flex space-x-2">
+                        <button id="btn-create-tournois" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-500 transition">
+                        Create Tournois
+                        </button>
+                        <button id="btn-delete-tournois" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-500 transition">
+                        Supprimer Tournois
+                        </button>
+                    </div>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="table-auto mx-auto text-gray-300 bg-gray-800 rounded-lg shadow-lg w-2/3">
                         <thead>
