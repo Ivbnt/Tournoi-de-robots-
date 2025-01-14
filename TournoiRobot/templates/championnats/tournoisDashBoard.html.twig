@@ -98,52 +98,6 @@
 
 
             generateMatchesButton.addEventListener('click', () => {
-    const acceptedTeams = document.querySelectorAll('.accepted-team span');
-    const teams = Array.from(acceptedTeams).map(team => team.textContent);
-
-    if (teams.length < 2) {
-        alert('Il faut au moins deux équipes pour générer des affrontements.');
-        return;
-    }
-
-    // Récupérer l'ID du tournoi
-    const tournamentId = {{ tournament.id }}; // Assurez-vous que cette ligne est correcte
-
-    // Faire une requête AJAX
-    fetch(`/generate-matches/${tournamentId}`, {
-        method: 'GET',
-        headers: {
-            'Accept': 'application/json'
-        }
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Erreur lors de la génération des matchs');
-        }
-        return response.json();
-    })
-    .then(data => {
-        // Gérer la réponse réussie
-        console.log(data);
-        alert('Matchs générés avec succès !');
-        // Optionnellement, mettre à jour l'interface utilisateur
-        const matchesModule = document.getElementById('matches-module');
-        matchesModule.innerHTML = '<h2 class="text-2xl font-semibold mb-4">Affrontements générés</h2>';
-        // Ajouter la logique pour afficher les matchs générés
-    })
-    .catch(error => {
-        console.error('Erreur:', error);
-        alert('Une erreur est survenue lors de la génération des matchs.');
-    });
-});
-
-
-
-
-
-
-            generateMatchesButton.addEventListener('click', () => {
-
                 const acceptedTeams = document.querySelectorAll('.accepted-team span');
                 const teams = Array.from(acceptedTeams).map(team => team.textContent);
 
@@ -151,86 +105,37 @@
                     alert('Il faut au moins deux équipes pour générer des affrontements.');
                     return;
                 }
-                const matchesModule = document.getElementById('matches-module');
-                matchesModule.innerHTML = `
-                    <div class="bg-gray-700 p-4 rounded-lg mb-4">
-    {# Messages d'erreur #}
-    {% for message in app.flashes('error') %}
-        <div class="bg-red-500 text-white p-3 rounded-lg mb-4">
-            {{ message }}
-        </div>
-    {% endfor %}
 
-    {# Messages de succès #}
-    {% for message in app.flashes('success') %}
-        <div class="bg-green-500 text-white p-3 rounded-lg mb-4">
-            {{ message }}
-        </div>
-    {% endfor %}
+                // Récupérer l'ID du tournoi
+                const tournamentId = {{ tournament.id }}; // Assurez-vous que cette ligne est correcte
 
-    <form method="POST" action="{{ path('app_admin_set_score_done', { 'tournamentId': tournament.id }) }}" class="space-y-4">
-        <!-- Labels des équipes -->
-        <div class="flex justify-between mb-2">
-            <label for="id1" class="text-white font-semibold">Équipe bleue</label>
-            <label for="id2" class="text-white font-semibold">Équipe verte</label>
-        </div>
-
-        <!-- Select des équipes -->
-        <div class="flex gap-4 mb-4">
-            <select id="id1" name="id1" required class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none">
-                <option value="">Sélectionnez une équipe</option>
-                {% for team in teams %}
-                    <option value="{{ team.id }}">{{ team.teamName }}</option>
-                {% endfor %}
-            </select>
-
-            <div class="flex items-center text-white font-medium">
-                contre
-            </div>
-
-            <select id="id2" name="id2" required class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none">
-                <option value="">Sélectionnez une équipe</option>
-                {% for team in teams %}
-                    <option value="{{ team.id }}">{{ team.teamName }}</option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <!-- Labels des scores -->
-        <div class="flex justify-between mb-2">
-            <label for="scoreBleu" class="text-white font-semibold">Score</label>
-            <div class="text-white font-semibold">-</div>
-            <label for="scoreVert" class="text-white font-semibold">Score</label>
-        </div>
-
-        <!-- Inputs des scores -->
-        <div class="flex gap-4 mb-4">
-            <input type="text" id="scoreBleu" name="scoreBleu" required
-                class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none"
-                pattern="[0-9]+|[Ff]|[Aa]"
-                title="Entrez un score numérique, F pour forfait, ou A pour annulé"
-                oninvalid="this.setCustomValidity('Veuillez entrer un nombre ou F pour forfait')"
-                oninput="this.setCustomValidity('')"/>
-            
-            <input type="text" id="scoreVert" name="scoreVert" required
-                class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none"
-                pattern="[0-9]+|[Ff]|[Aa]"
-                title="Entrez un score numérique, F pour forfait, ou A pour annulé"
-                oninvalid="this.setCustomValidity('Veuillez entrer un nombre ou F pour forfait')"
-                oninput="this.setCustomValidity('')"/>
-        </div>
-
-        <!-- Bouton de validation -->
-        <button type="submit" class="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 w-full">
-            Envoyer
-        </button>
-    </form>
-</div>
-                
-                
-                `;
-                const tournamentId = {{ tournament.id }};
-                matchesModule.classList.remove('hidden');
+                // Faire une requête AJAX
+                fetch(`/generate-matches/${tournamentId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Erreur lors de la génération des matchs');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Gérer la réponse réussie
+                    console.log(data);
+                    alert('Matchs générés avec succès !');
+                    // Optionnellement, mettre à jour l'interface utilisateur
+                    location.reload();
+                    const matchesModule = document.getElementById('matches-module');
+                    matchesModule.innerHTML = '<h2 class="text-2xl font-semibold mb-4">Affrontements générés</h2>';
+                    // Ajouter la logique pour afficher les matchs générés
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Une erreur est survenue lors de la génération des matchs.');
+                });
             });
 
             document.addEventListener('DOMContentLoaded', function() {
@@ -445,7 +350,82 @@
     </div>
 </div>
 
+        <div id="matches-module" class="{% if not hasEncounters %}hidden{% endif %} border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-semibold mb-4">Affrontements générés</h2>
+        <div class="bg-gray-700 p-4 rounded-lg mb-4">
+            {# Messages d'erreur #}
+            {% for message in app.flashes('error') %}
+                <div class="bg-red-500 text-white p-3 rounded-lg mb-4">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            {# Messages de succès #}
+            {% for message in app.flashes('success') %}
+                <div class="bg-green-500 text-white p-3 rounded-lg mb-4">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            <form method="POST" action="{{ path('app_admin_set_score_done', { 'tournamentId': tournament.id }) }}" class="space-y-4">
+                <!-- Labels des équipes -->
+                <div class="flex justify-between mb-2">
+                    <label for="id1" class="text-white font-semibold">Équipe bleue</label>
+                    <label for="id2" class="text-white font-semibold">Équipe verte</label>
+                </div>
+
+                <!-- Select des équipes -->
+                <div class="flex gap-4 mb-4">
+                    <select id="id1" name="id1" required class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none">
+                        <option value="">Sélectionnez une équipe</option>
+                        {% for team in teams %}
+                            <option value="{{ team.id }}">{{ team.teamName }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <div class="flex items-center text-white font-medium">
+                        contre
+                    </div>
+
+                    <select id="id2" name="id2" required class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none">
+                        <option value="">Sélectionnez une équipe</option>
+                        {% for team in teams %}
+                            <option value="{{ team.id }}">{{ team.teamName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Labels des scores -->
+                <div class="flex justify-between mb-2">
+                    <label for="scoreBleu" class="text-white font-semibold">Score</label>
+                    <div class="text-white font-semibold">-</div>
+                    <label for="scoreVert" class="text-white font-semibold">Score</label>
+                </div>
+
+                <!-- Inputs des scores -->
+                <div class="flex gap-4 mb-4">
+                    <input type="text" id="scoreBleu" name="scoreBleu" required
+                        class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none"
+                        pattern="[0-9]+|[Ff]|[Aa]"
+                        title="Entrez un score numérique, F pour forfait, ou A pour annulé"
+                        oninvalid="this.setCustomValidity('Veuillez entrer un nombre ou F pour forfait')"
+                        oninput="this.setCustomValidity('')"/>
+                    
+                    <input type="text" id="scoreVert" name="scoreVert" required
+                        class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg focus:outline-none"
+                        pattern="[0-9]+|[Ff]|[Aa]"
+                        title="Entrez un score numérique, F pour forfait, ou A pour annulé"
+                        oninvalid="this.setCustomValidity('Veuillez entrer un nombre ou F pour forfait')"
+                        oninput="this.setCustomValidity('')"/>
+                </div>
+
+                <!-- Bouton de validation -->
+                <button type="submit" class="bg-yellow-500 text-white px-6 py-2 rounded-lg hover:bg-yellow-600 w-full">
+                    Envoyer
+                </button>
+            </form>
         </div>
+    </div>
 
         <!-- Onglet Modifier le tournoi -->
         <div id="content-edit" class="hidden">
