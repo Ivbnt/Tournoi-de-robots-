@@ -161,7 +161,7 @@
 									<!-- Afficher l'heure -->
 									<td class="py-3 px-6">{{ matchTime }}</td>
 									<!-- Afficher les équipes et les scores -->
-									<td class="py-3 px-6">{{ encounter.blueTeam.teamName }}</td>
+                                    <td class="py-3 px-6">{{ encounter.blueTeam is not null ? encounter.blueTeam.teamName : "null" }}</td>
 									<td class="py-3 px-6">
 										{% if encounter.scoreBlue is not null %}
 											{{ encounter.scoreBlue }}
@@ -175,7 +175,7 @@
 											-
 										{% endif %}
 									</td>
-									<td class="py-3 px-6">{{ encounter.greenTeam.teamName }}</td>
+                                    <td class="py-3 px-6">{{ encounter.greenTeam is not null ? encounter.greenTeam.teamName : "null" }}</td>
 								</tr>
 
 								{# Passer à l'heure suivante ou au jour suivant #}
@@ -191,110 +191,7 @@
 			</section>
 
 
-			<!-- Arbre de Rencontre -->
-			<section class="mb-12 text-center">
-				<h2 class="text-3xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
-				<div
-					class="flex space-x-6 justify-center items-center">
-					<!-- Round 1 -->
-					<div class="flex flex-col space-y-4">
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 5" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 6" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 7" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 8" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 9" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 10" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 11" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 12" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 13" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 14" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 15" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 16" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Round 2 -->
-					<div class="flex flex-col space-y-8 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 5" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 6" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 7" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 8" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Round 3 -->
-					<div class="flex flex-col space-y-16 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Quarterfinal Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Quarterfinal Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Quarterfinal Winner 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Quarterfinal Winner 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Final Round -->
-					<div class="flex flex-col space-y-24 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Semifinal Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Semifinal Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-                <!-- Champion -->
-                <div class="flex flex-col justify-center">
-                    <div class="flex items-center">
-                        <input type="text" placeholder="Grand Final Winner" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-48 text-center border border-gray-600">
-                    </div>
-                </div>
-            </div>
-        </section>
+			
         <section id="Championnat" class="hidden">
             <!-- Tableau des Scores -->
             <section class="mb-12 text-center">
