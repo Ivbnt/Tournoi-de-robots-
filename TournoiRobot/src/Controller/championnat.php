@@ -226,11 +226,15 @@ public function indexTournoisDetails(
                 $encounter->setForfeitGreen(false);
             }
             $encounter->setState("Terminé");
-            if (strtoupper($scoreBleu) === 'A' && strtoupper($scoreVert) === 'A') {
-                $encounter->setForfeitBlue(false);
-                $encounter->setForfeitGreen(false);
+            if (strtoupper($scoreBleu) === 'A' && strtoupper($scoreVert) === 'A'
+            || strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F'){
+                $encounter->setScoreBlue(0);
+                $encounter->setScoreGreen(0);
+                $encounter->setForfeitGreen(true);
+                $encounter->setForfeitGreen(true);
                 $encounter->setState("Annulé");
             }
+            
 
             $entityManager->persist($encounter);
             $entityManager->persist($equipeBleue);
@@ -274,9 +278,9 @@ public function indexTournoisDetails(
 
             if (strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F') {
                 $encounter->setScoreBlue(0);
-                $encounter->setScoreGreen(3);
+                $encounter->setScoreGreen(0);
                 $encounter->setForfeitBlue(true);
-                $encounter->setForfeitGreen(false);
+                $encounter->setForfeitGreen(true);
                 $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
                 $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
             } elseif (strtoupper($scoreVert) === 'F') {
@@ -308,12 +312,9 @@ public function indexTournoisDetails(
                 }
             }
             $encounter->setState("Terminé");
-            if (strtoupper($scoreBleu) === 'A' && strtoupper($scoreVert) === 'A'
-            || strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F'){
-                $encounter->setScoreBlue(0);
-                $encounter->setScoreGreen(0);
-                $encounter->setForfeitGreen(true);
-                $encounter->setForfeitGreen(true);
+            if (strtoupper($scoreBleu) === 'A' && strtoupper($scoreVert) === 'A') {
+                $encounter->setForfeitBlue(false);
+                $encounter->setForfeitGreen(false);
                 $encounter->setState("Annulé");
             }
 
