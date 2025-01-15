@@ -38,13 +38,13 @@ class Team
     #[ORM\Column]
     private ?int $totalPoint = null;
 
-    #[ORM\OneToMany(targetEntity: Encounter::class, mappedBy: 'blueTeam')]
+    #[ORM\OneToMany(targetEntity: Encounter::class, mappedBy: 'blueTeam', cascade: ['remove'], orphanRemoval: true)]
     private Collection $blueTeamEncounters;
 
     /**
      * @var Collection<int, Encounter>
      */
-    #[ORM\OneToMany(targetEntity: Encounter::class, mappedBy: 'greenTeam')]
+    #[ORM\OneToMany(targetEntity: Encounter::class, mappedBy: 'greenTeam', cascade: ['remove'], orphanRemoval: true)]
     private Collection $encounters;
 
     public function __construct()

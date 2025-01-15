@@ -7,11 +7,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const tournamentSelect = document.getElementById('tournament-select');
-      const teamSelect = document.getElementById('team-select');
-      const playerList = document.getElementById('player-list');
-      const teamDetails = document.getElementById('team-details');
-      const playerSection = document.getElementById('player-section');
+        const tournamentSelect = document.getElementById('tournament-select');
+        const teamSelect = document.getElementById('team-select');
+        const playerList = document.getElementById('player-list');
+        const teamDetails = document.getElementById('team-details');
+        const playerSection = document.getElementById('player-section');
+        tournamentSelect.value = '';
+        teamSelect.value = '';
+        teamDetails.innerHTML = '';
+        playerList.innerHTML = '';
+        playerSection.classList.add('hidden');
 
       // Récupérer les données des équipes depuis le script caché
       const teams = JSON.parse(document.getElementById('teams-data').textContent);
@@ -237,7 +242,7 @@
               <button id="show-add-player-form" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 w-full md:w-auto">Ajouter un joueur</button>
             </div>
             <div class="mb-4">
-              <button class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 w-full md:w-auto">Supprimer Equipe</button>
+              <button id="delete-team-button" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 w-full md:w-auto">Supprimer Equipe</button>
             </div>
             <div id="add-player-form" class="hidden mb-4 p-4 bg-gray-800 rounded">
               <h4 class="text-lg font-semibold text-white mb-2">Nouveau joueur</h4>
@@ -268,6 +273,26 @@
           document.getElementById('show-add-player-form').addEventListener('click', () => {
             document.getElementById('add-player-form').classList.toggle('hidden');
           });
+
+            //suppression equipe 
+          document.getElementById('delete-team-button').addEventListener('click', () => {
+            teamId = teamSelect.value ;
+            if (confirm('Voulez-vous vraiment supprimer cette équipe ?')) {
+                fetch('{{ path('app_admin_del_team') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ teamId: teamId })
+                })
+                .then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+                }
+          })
 
           // Gestion de l'envoi du formulaire de mise à jour de l'équipe
           document.getElementById('update-team-form').addEventListener('submit', async (e) => {
