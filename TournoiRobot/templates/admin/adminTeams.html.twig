@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +11,6 @@
         const teamSelect = document.getElementById('team-select');
         const playerList = document.getElementById('player-list');
         const teamDetails = document.getElementById('team-details');
-        const playerSection = document.getElementById('player-section'); // Nouveau conteneur
 
         // Get the teams data from the hidden script tag
         const teams = JSON.parse(document.getElementById('teams-data').textContent);
@@ -221,7 +220,6 @@
 
             teamDetails.innerHTML = '';
             playerList.innerHTML = '';
-            playerSection.classList.add('hidden'); // Cacher la section des joueurs
         });
 
         // Team selection handler
@@ -251,27 +249,29 @@
                         <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Enregistrer les modifications</button>
                     </form>
                     <div class="mb-4">
-                        <button id="show-add-player-form" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 w-full sm:w-auto">Ajouter un joueur</button>
+                        <button id="show-add-player-form" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Ajouter un joueur</button>
                     </div>
                     <div id="add-player-form" class="hidden mb-4 p-4 bg-gray-800 rounded">
                         <h4 class="text-lg font-semibold text-white mb-2">Nouveau joueur</h4>
-                        <div class="flex space-x-4 mb-4">
-                            <div class="w-1/2">
-                                <label for="new-player-firstname" class="block text-white mb-2">Prénom</label>
-                                <input type="text" id="new-player-firstname" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <form id="add-player-form-data">
+                            <div class="flex space-x-4 mb-4">
+                                <div class="w-1/2">
+                                    <label for="new-player-firstname" class="block text-white mb-2">Prénom</label>
+                                    <input type="text" id="new-player-firstname" name="firstName" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                                </div>
+                                <div class="w-1/2">
+                                    <label for="new-player-lastname" class="block text-white mb-2">Nom</label>
+                                    <input type="text" id="new-player-lastname" name="lastName" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                                </div>
                             </div>
-                            <div class="w-1/2">
-                                <label for="new-player-lastname" class="block text-white mb-2">Nom</label>
-                                <input type="text" id="new-player-lastname" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                            <div class="mb-4">
+                                <label for="new-player-email" class="block text-white mb-2">Email</label>
+                                <input type="email" id="new-player-email" name="email" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
                             </div>
-                        </div>
-                        <div class="mb-4">
-                            <label for="new-player-email" class="block text-white mb-2">Email</label>
-                            <input type="email" id="new-player-email" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                        </div>
-                        <button id="add-player" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Ajouter</button>
+                            <input type="hidden" name="teamId" value="${selectedTeam.id}">
+                            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Ajouter</button>
+                        </form>
                     </div>
-                    <button class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600" onclick="alert('Modifications enregistrées !')">Enregistrer les modifications</button>
                 `;
 
                 // Toggle add player form
@@ -342,44 +342,22 @@
                 }
             });
 
-                // Affiche les joueurs
-                updatePlayerList(selectedTeam.players);
+                // Display players
+                updatePlayerList(selectedTeam.members, selectedTeam.id);
             } else {
                 teamDetails.innerHTML = '';
                 playerList.innerHTML = '';
-                playerSection.classList.add('hidden');
             }
         });
-
-        // Met à jour la liste des joueurs affichée
-        function updatePlayerList(players) {
-            playerList.innerHTML = players.map(player => `
-                <li class="flex justify-between items-center bg-gray-700 p-4 rounded-md mb-2">
-                    <div class="text-white">
-                        <strong>Nom :</strong> ${player.firstName} ${player.lastName}<br>
-                        <strong>Email :</strong> ${player.email}
-                    </div>
-                    <div class="space-x-2">
-                        <button class="bg-yellow-500 text-white px-4 py-2 rounded">Modifier</button>
-                        <button class="bg-red-500 text-white px-4 py-2 rounded" onclick="alert('Supprimé: ${player.firstName} ${player.lastName}')">Supprimer</button>
-                    </div>
-                </li>
-            `).join('');
-        }
     });
   </script>
-  <style>
-    /* Styles optionnels pour améliorer l'apparence */
-    /* Cacher les barres de défilement si nécessaire */
-    /* Ici, aucun conteneur défilant spécifique n'est présent */
-  </style>
 </head>
 <body class="bg-gray-900 text-gray-100 font-sans">
   {% include 'navbar.html.twig' %}
 
-  <div class="flex flex-col md:flex-row min-h-screen">
+  <div class="flex">
     <!-- Sidebar -->
-    <aside class="w-full md:w-64 bg-gray-800 text-gray-100 p-4 space-y-4 border-b md:border-r border-gray-700 hidden md:block min-h-screen">
+    <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700 hidden md:block">
         <h2 class="text-lg font-semibold">Menu</h2>
         <ul class="space-y-2">
             <li><a href="{{ path('app_adminIndex') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Tableau de bord</a></li>
@@ -392,7 +370,7 @@
 
     <!-- Main Content -->
     <main class="flex-1 bg-gray-900 p-6">
-    <h1 class="text-3xl font-extrabold text-center text-white-500 mb-16 leading-normal tracking-[2px]">Gestion des Equipes Inscrits</h1>
+      <h1 class="text-3xl font-extrabold text-center text-white-500 mb-16 leading-normal tracking-[2px]">Gestion des Équipes Inscrites</h1>
       <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-3xl mx-auto">
         <h2 class="text-2xl font-semibold text-white mb-6">Gestion des Équipes</h2>
 
@@ -425,8 +403,8 @@
           <!-- Les détails de l'équipe apparaîtront ici -->
         </div>
 
-        <!-- Section des joueurs (titre et liste) -->
-        <div id="player-section" class="hidden">
+        <!-- Liste des joueurs -->
+        <div>
           <h3 class="text-xl font-semibold text-white mb-4">Liste des joueurs</h3>
           <ul id="player-list" class="space-y-4">
             <!-- Les joueurs seront affichés ici dynamiquement -->
