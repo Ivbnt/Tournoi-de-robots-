@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,348 +7,337 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const tournamentSelect = document.getElementById('tournament-select');
-        const teamSelect = document.getElementById('team-select');
-        const playerList = document.getElementById('player-list');
-        const teamDetails = document.getElementById('team-details');
+      const tournamentSelect = document.getElementById('tournament-select');
+      const teamSelect = document.getElementById('team-select');
+      const playerList = document.getElementById('player-list');
+      const teamDetails = document.getElementById('team-details');
+      const playerSection = document.getElementById('player-section');
 
-        // Get the teams data from the hidden script tag
-        const teams = JSON.parse(document.getElementById('teams-data').textContent);
-        // Get all tournaments from the tournament select element
-        const tournaments = Array.from(tournamentSelect.options).map(option => ({
-            id: parseInt(option.value, 10),
-            tournamentName: option.text
-        })).filter(t => t.id); // Filter out the empty option
+      // Récupérer les données des équipes depuis le script caché
+      const teams = JSON.parse(document.getElementById('teams-data').textContent);
+      
+      // Récupérer tous les tournois depuis l'élément de sélection
+      const tournaments = Array.from(tournamentSelect.options).map(option => ({
+        id: parseInt(option.value, 10),
+        tournamentName: option.text
+      })).filter(t => t.id); // Filtrer l'option vide
 
-        // Function to show notifications
-        const showNotification = (message, isError = false) => {
-            const notification = document.createElement('div');
-            notification.className = `fixed top-4 right-4 p-4 rounded-lg ${isError ? 'bg-red-500' : 'bg-green-500'} text-white`;
-            notification.textContent = message;
-            document.body.appendChild(notification);
-            setTimeout(() => notification.remove(), 3000);
-        };
+      // Fonction pour afficher les notifications
+      const showNotification = (message, isError = false) => {
+        const notification = document.createElement('div');
+        notification.className = `fixed top-4 right-4 p-4 rounded-lg ${isError ? 'bg-red-500' : 'bg-green-500'} text-white`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 3000);
+      };
 
-        // Function to update player list
-        const updatePlayerList = (players, teamId) => {
-            playerList.innerHTML = players.map(player => `
-                <li class="bg-gray-700 p-4 rounded-lg flex justify-between items-center mb-4">
-                    <div class="player-info">
-                        <span class="font-semibold">${player.memberFirstName} ${player.memberLastName}</span>
-                        <span class="text-gray-400 ml-2">${player.email}</span>
-                    </div>
-                    <div class="flex gap-2">
-                        <button 
-                            class="edit-player-btn bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600"
-                            data-player-id="${player.id}"
-                            data-team-id="${teamId}"
-                            data-firstname="${player.memberFirstName}"
-                            data-lastname="${player.memberLastName}"
-                            data-email="${player.email}">
-                            Modifier
-                        </button>
-                        <button 
-                            class="remove-player-btn bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
-                            data-player-id="${player.id}"
-                            data-team-id="${teamId}">
-                            Supprimer
-                        </button>
-                    </div>
-                    <div id="edit-form-${player.id}" class="hidden bg-gray-800 p-4 rounded-lg mt-2">
-                        <form class="edit-player-form">
-                            <div class="flex space-x-4 mb-4">
-                                <div class="w-1/2">
-                                    <label class="block text-white mb-2">Prénom</label>
-                                    <input type="text" name="firstName" value="${player.memberFirstName}" required 
-                                        class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                                </div>
-                                <div class="w-1/2">
-                                    <label class="block text-white mb-2">Nom</label>
-                                    <input type="text" name="lastName" value="${player.memberLastName}" required 
-                                        class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                                </div>
-                            </div>
-                            <div class="mb-4">
-                                <label class="block text-white mb-2">Email</label>
-                                <input type="email" name="email" value="${player.email}" required 
-                                    class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                            </div>
-                            <input type="hidden" name="playerId" value="${player.id}">
-                            <input type="hidden" name="teamId" value="${teamId}">
-                            <div class="flex gap-2">
-                                <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
-                                    Sauvegarder
-                                </button>
-                                <button type="button" class="cancel-edit bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
-                                    Annuler
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </li>
-            `).join('');
+      // Fonction pour mettre à jour la liste des joueurs
+      const updatePlayerList = (players, teamId) => {
+        playerList.innerHTML = players.map(player => `
+          <li class="bg-gray-700 p-4 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
+            <div class="player-info mb-2 md:mb-0">
+              <span class="font-semibold">${player.memberFirstName} ${player.memberLastName}</span>
+              <span class="text-gray-400 ml-2">${player.email}</span>
+            </div>
+            <div class="flex flex-col md:flex-row gap-2 w-full md:w-auto">
+              <button 
+                class="edit-player-btn bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 w-full md:w-auto"
+                data-player-id="${player.id}"
+                data-team-id="${teamId}"
+                data-firstname="${player.memberFirstName}"
+                data-lastname="${player.memberLastName}"
+                data-email="${player.email}">
+                Modifier
+              </button>
+              <button 
+                class="remove-player-btn bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 w-full md:w-auto"
+                data-player-id="${player.id}"
+                data-team-id="${teamId}">
+                Supprimer
+              </button>
+            </div>
+            <div id="edit-form-${player.id}" class="hidden bg-gray-800 p-4 rounded-lg mt-4 md:mt-2 w-full">
+              <form class="edit-player-form">
+                <div class="flex flex-col md:flex-row md:space-x-4 mb-4">
+                  <div class="w-full md:w-1/2 mb-4 md:mb-0">
+                    <label class="block text-white mb-2">Prénom</label>
+                    <input type="text" name="firstName" value="${player.memberFirstName}" required 
+                      class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                  </div>
+                  <div class="w-full md:w-1/2">
+                    <label class="block text-white mb-2">Nom</label>
+                    <input type="text" name="lastName" value="${player.memberLastName}" required 
+                      class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="block text-white mb-2">Email</label>
+                  <input type="email" name="email" value="${player.email}" required 
+                    class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                </div>
+                <input type="hidden" name="playerId" value="${player.id}">
+                <input type="hidden" name="teamId" value="${teamId}">
+                <div class="flex flex-col md:flex-row gap-2">
+                  <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 w-full md:w-auto">
+                    Sauvegarder
+                  </button>
+                  <button type="button" class="cancel-edit bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 w-full md:w-auto">
+                    Annuler
+                  </button>
+                </div>
+              </form>
+            </div>
+          </li>
+        `).join('');
 
-            //edit player
-            document.querySelectorAll('.edit-player-btn').forEach(button => {
-                button.addEventListener('click', (e) => {
-                    const playerId = e.target.dataset.playerId;
-                    const editForm = document.getElementById(`edit-form-${playerId}`);
-                    editForm.classList.toggle('hidden');
-                    // Hide the buttons row when showing form
-                    e.target.closest('div').classList.toggle('hidden');
-                });
-            });
+        // Afficher la section des joueurs
+        if (players.length > 0) {
+          playerSection.classList.remove('hidden');
+        } else {
+          playerSection.classList.add('hidden');
+        }
 
-            //cancel edit
-            document.querySelectorAll('.cancel-edit').forEach(button => {
-                button.addEventListener('click', (e) => {
-                    const form = e.target.closest('form');
-                    const playerId = form.querySelector('input[name="playerId"]').value;
-                    const editForm = document.getElementById(`edit-form-${playerId}`);
-                    editForm.classList.add('hidden');
-                    // Show the buttons row again
-                    editForm.closest('li').querySelector('.flex.gap-2').classList.remove('hidden');
-                });
-            });
-
-            //event listener for edit form 
-            document.querySelectorAll('.edit-player-form').forEach(form => {
-                form.addEventListener('submit', async (e) => {
-                    e.preventDefault();
-                    const formData = new FormData(e.target);
-
-                    try {
-                        const response = await fetch('/admin/edit-player', {
-                            method: 'POST',
-                            body: formData
-                        });
-
-                        const data = await response.json();
-                        
-                        if (response.ok) {
-                            showNotification(data.success);
-                            // Refresh the team data and update the display
-                            const teamResponse = await fetch(`/admin/get-team/${teamId}`);
-                            const updatedTeam = await teamResponse.json();
-                            if (updatedTeam) {
-                                updatePlayerList(updatedTeam.members, updatedTeam.id);
-                            }
-                        } else {
-                            showNotification(data.error, true);
-                        }
-                    } catch (error) {
-                        showNotification('Erreur lors de la modification du joueur', true);
-                    }
-                });
-            });
-
-
-            // Add event listeners for remove buttons (existing code)
-            document.querySelectorAll('.remove-player-btn').forEach(button => {
-                button.addEventListener('click', async (e) => {
-                    const playerId = e.target.dataset.playerId;
-                    const teamId = e.target.dataset.teamId;
-                    
-                    try {
-                        const formData = new FormData();
-                        formData.append('teamId', teamId);
-                        formData.append('playerId', playerId);
-
-                        const response = await fetch('/admin/remove-player', {
-                            method: 'POST',
-                            body: formData
-                        });
-
-                        const data = await response.json();
-                        
-                        if (response.ok) {
-                            e.target.closest('li').remove();
-                            showNotification(data.success);
-                        } else {
-                            showNotification(data.error, true);
-                        }
-                    } catch (error) {
-                        showNotification('Erreur lors de la suppression du joueur', true);
-                    }
-                });
-            });
-        };
-            // Add event listeners for remove buttons
-            document.querySelectorAll('.remove-player-btn').forEach(button => {
-                button.addEventListener('click', async (e) => {
-                    const playerId = e.target.dataset.playerId;
-                    const teamId = e.target.dataset.teamId;
-                    
-                    try {
-                        const formData = new FormData();
-                        formData.append('teamId', teamId);
-                        formData.append('playerId', playerId);
-
-                        const response = await fetch('/admin/remove-player', {
-                        method: 'POST',
-                        body: formData
-                    });
-
-                    const data = await response.json();
-                    
-                    if (response.ok) {
-                        e.target.closest('li').remove();
-                        showNotification(data.success);
-                    } else {
-                        showNotification(data.error, true);
-                    }
-                } catch (error) {
-                    showNotification('Erreur lors de la suppression du joueur', true);
-                }
-            });
+        // Événements pour modifier un joueur
+        document.querySelectorAll('.edit-player-btn').forEach(button => {
+          button.addEventListener('click', (e) => {
+            const playerId = e.target.dataset.playerId;
+            const editForm = document.getElementById(`edit-form-${playerId}`);
+            editForm.classList.toggle('hidden');
+            // Masquer la rangée des boutons lors de l'affichage du formulaire
+            e.target.closest('div').classList.toggle('hidden');
+          });
         });
 
-        // Tournament selection handler
-        tournamentSelect.addEventListener('change', () => {
-            const selectedTournamentId = parseInt(tournamentSelect.value, 10);
-            const filteredTeams = teams.filter(team => 
-                team.tournament && team.tournament.id === selectedTournamentId
-            );
-
-            teamSelect.innerHTML = '<option value="">Sélectionnez une équipe</option>';
-            filteredTeams.forEach(team => {
-                const option = document.createElement('option');
-                option.value = team.id;
-                option.textContent = team.teamName;
-                teamSelect.appendChild(option);
-            });
-
-            teamDetails.innerHTML = '';
-            playerList.innerHTML = '';
+        // Événements pour annuler l'édition
+        document.querySelectorAll('.cancel-edit').forEach(button => {
+          button.addEventListener('click', (e) => {
+            const form = e.target.closest('form');
+            const playerId = form.querySelector('input[name="playerId"]').value;
+            const editForm = document.getElementById(`edit-form-${playerId}`);
+            editForm.classList.add('hidden');
+            // Afficher la rangée des boutons à nouveau
+            editForm.closest('li').querySelector('.flex.gap-2').classList.remove('hidden');
+          });
         });
 
-        // Team selection handler
-        teamSelect.addEventListener('change', () => {
-            const selectedTeamId = parseInt(teamSelect.value, 10);
-            const selectedTeam = teams.find(team => team.id === selectedTeamId);
+        // Gestion de l'envoi du formulaire d'édition
+        document.querySelectorAll('.edit-player-form').forEach(form => {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const teamId = formData.get('teamId');
 
-            if (selectedTeam) {
-                teamDetails.innerHTML = `
-                    <h3 class="text-xl font-semibold text-white mb-4">Modifier l'équipe</h3>
-                    <form id="update-team-form" class="mb-6">
-                        <div class="mb-4">
-                            <label for="team-name" class="block text-white mb-2">Nom de l'équipe</label>
-                            <input type="text" id="team-name" name="teamName" value="${selectedTeam.teamName}" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                        </div>
-                        <div class="mb-4">
-                            <label for="team-tournament" class="block text-white mb-2">Changer le tournoi</label>
-                            <select id="team-tournament" name="tournamentId" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                                ${tournaments.map(t => `
-                                    <option value="${t.id}" ${t.id === selectedTeam.tournament.id ? 'selected' : ''}>
-                                        ${t.tournamentName}
-                                    </option>
-                                `).join('')}
-                            </select>
-                        </div>
-                        <input type="hidden" name="teamId" value="${selectedTeam.id}">
-                        <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Enregistrer les modifications</button>
-                    </form>
-                    <div class="mb-4">
-                        <button id="show-add-player-form" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Ajouter un joueur</button>
-                    </div>
-                    <div id="add-player-form" class="hidden mb-4 p-4 bg-gray-800 rounded">
-                        <h4 class="text-lg font-semibold text-white mb-2">Nouveau joueur</h4>
-                        <form id="add-player-form-data">
-                            <div class="flex space-x-4 mb-4">
-                                <div class="w-1/2">
-                                    <label for="new-player-firstname" class="block text-white mb-2">Prénom</label>
-                                    <input type="text" id="new-player-firstname" name="firstName" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                                </div>
-                                <div class="w-1/2">
-                                    <label for="new-player-lastname" class="block text-white mb-2">Nom</label>
-                                    <input type="text" id="new-player-lastname" name="lastName" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                                </div>
-                            </div>
-                            <div class="mb-4">
-                                <label for="new-player-email" class="block text-white mb-2">Email</label>
-                                <input type="email" id="new-player-email" name="email" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                            </div>
-                            <input type="hidden" name="teamId" value="${selectedTeam.id}">
-                            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Ajouter</button>
-                        </form>
-                    </div>
-                `;
+            try {
+              const response = await fetch('/admin/edit-player', {
+                method: 'POST',
+                body: formData
+              });
 
-                // Toggle add player form
-                document.getElementById('show-add-player-form').addEventListener('click', () => {
-                    document.getElementById('add-player-form').classList.toggle('hidden');
-                });
-
-                // Update team form handler
-                
-                document.getElementById('update-team-form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const formData = new FormData(e.target);
-
-                try {
-                    const response = await fetch('/admin/update-team', {
-                        method: 'POST',
-                        body: formData
-                    });
-
-                    const data = await response.json();
-                    
-                    if (response.ok) {
-                        showNotification(data.success);
-                        location.reload();
-                        // Update local data
-                        const team = teams.find(t => t.id === parseInt(formData.get('teamId')));
-                        if (team) {
-                            team.teamName = formData.get('teamName');
-                            team.tournament = tournaments.find(t => t.id === parseInt(formData.get('tournamentId')));
-                        }
-                    } else {
-                        showNotification(data.error, true);
-                    }
-                } catch (error) {
-                    showNotification('Erreur lors de la mise à jour de l\'équipe', true);
+              const data = await response.json();
+              
+              if (response.ok) {
+                showNotification(data.success);
+                // Rafraîchir les données de l'équipe et mettre à jour l'affichage
+                const teamResponse = await fetch(`/admin/get-team/${teamId}`);
+                const updatedTeam = await teamResponse.json();
+                if (updatedTeam) {
+                  updatePlayerList(updatedTeam.members, updatedTeam.id);
                 }
-            });
-
-            // Add player form handler
-
-            document.getElementById('add-player-form-data').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const formData = new FormData(e.target);
-
-                try {
-                    const response = await fetch('/admin/add-player', {
-                        method: 'POST',
-                        body: formData
-                    });
-
-                    const data = await response.json();
-                    
-                    if (response.ok) {
-                        showNotification(data.success);
-                        // Refresh the team data and update the display
-                        const teamResponse = await fetch(`/admin/get-team/${selectedTeam.id}`);
-                        const updatedTeam = await teamResponse.json();
-                        if (updatedTeam) {
-                            updatePlayerList(updatedTeam.members, updatedTeam.id);
-                        }
-                        e.target.reset();
-                        document.getElementById('add-player-form').classList.add('hidden');
-                    } else {
-                        showNotification(data.error, true);
-                    }
-                } catch (error) {
-                    showNotification('Erreur lors de l\'ajout du joueur', true);
-                }
-            });
-
-                // Display players
-                updatePlayerList(selectedTeam.members, selectedTeam.id);
-            } else {
-                teamDetails.innerHTML = '';
-                playerList.innerHTML = '';
+              } else {
+                showNotification(data.error, true);
+              }
+            } catch (error) {
+              showNotification('Erreur lors de la modification du joueur', true);
             }
+          });
         });
+
+        // Événements pour supprimer un joueur
+        document.querySelectorAll('.remove-player-btn').forEach(button => {
+          button.addEventListener('click', async (e) => {
+            const playerId = e.target.dataset.playerId;
+            const teamId = e.target.dataset.teamId;
+            
+            try {
+              const formData = new FormData();
+              formData.append('teamId', teamId);
+              formData.append('playerId', playerId);
+
+              const response = await fetch('/admin/remove-player', {
+                method: 'POST',
+                body: formData
+              });
+
+              const data = await response.json();
+              
+              if (response.ok) {
+                e.target.closest('li').remove();
+                showNotification(data.success);
+              } else {
+                showNotification(data.error, true);
+              }
+            } catch (error) {
+              showNotification('Erreur lors de la suppression du joueur', true);
+            }
+          });
+        });
+      };
+
+      // Gestion de la sélection du tournoi
+      tournamentSelect.addEventListener('change', () => {
+        const selectedTournamentId = parseInt(tournamentSelect.value, 10);
+        const filteredTeams = teams.filter(team => 
+          team.tournament && team.tournament.id === selectedTournamentId
+        );
+
+        teamSelect.innerHTML = '<option value="">Sélectionnez une équipe</option>';
+        filteredTeams.forEach(team => {
+          const option = document.createElement('option');
+          option.value = team.id;
+          option.textContent = team.teamName;
+          teamSelect.appendChild(option);
+        });
+
+        teamDetails.innerHTML = '';
+        playerList.innerHTML = '';
+        playerSection.classList.add('hidden'); // Cacher la liste des joueurs
+      });
+
+      // Gestion de la sélection de l'équipe
+      teamSelect.addEventListener('change', () => {
+        const selectedTeamId = parseInt(teamSelect.value, 10);
+        const selectedTeam = teams.find(team => team.id === selectedTeamId);
+
+        if (selectedTeam) {
+          teamDetails.innerHTML = `
+            <h3 class="text-xl font-semibold text-white mb-4">Modifier l'équipe</h3>
+            <form id="update-team-form" class="mb-6">
+              <div class="flex flex-col md:flex-row md:space-x-4 mb-4">
+                <div class="w-full md:w-1/2 mb-4 md:mb-0">
+                  <label for="team-name" class="block text-white mb-2">Nom de l'équipe</label>
+                  <input type="text" id="team-name" name="teamName" value="${selectedTeam.teamName}" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                </div>
+                <div class="w-full md:w-1/2">
+                  <label for="team-tournament" class="block text-white mb-2">Changer le tournoi</label>
+                  <select id="team-tournament" name="tournamentId" class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    ${tournaments.map(t => `
+                      <option value="${t.id}" ${t.id === selectedTeam.tournament.id ? 'selected' : ''}>
+                        ${t.tournamentName}
+                      </option>
+                    `).join('')}
+                  </select>
+                </div>
+              </div>
+              <input type="hidden" name="teamId" value="${selectedTeam.id}">
+              <div class="flex flex-col md:flex-row gap-2">
+                <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 w-full md:w-auto">Enregistrer les modifications</button>
+              </div>
+            </form>
+            <div class="mb-4">
+              <button id="show-add-player-form" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 w-full md:w-auto">Ajouter un joueur</button>
+            </div>
+            <div class="mb-4">
+              <button class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 w-full md:w-auto">Supprimer Equipe</button>
+            </div>
+            <div id="add-player-form" class="hidden mb-4 p-4 bg-gray-800 rounded">
+              <h4 class="text-lg font-semibold text-white mb-2">Nouveau joueur</h4>
+              <form id="add-player-form-data">
+                <div class="flex flex-col md:flex-row md:space-x-4 space-y-4 md:space-y-0 mb-4">
+                  <div class="w-full md:w-1/2">
+                    <label for="new-player-firstname" class="block text-white mb-2">Prénom</label>
+                    <input type="text" id="new-player-firstname" name="firstName" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                  </div>
+                  <div class="w-full md:w-1/2">
+                    <label for="new-player-lastname" class="block text-white mb-2">Nom</label>
+                    <input type="text" id="new-player-lastname" name="lastName" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label for="new-player-email" class="block text-white mb-2">Email</label>
+                  <input type="email" id="new-player-email" name="email" required class="w-full p-2 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                </div>
+                <input type="hidden" name="teamId" value="${selectedTeam.id}">
+                <div class="flex flex-col md:flex-row gap-2">
+                  <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 w-full md:w-auto">Ajouter</button>
+                </div>
+              </form>
+            </div>
+          `;
+
+          // Afficher/Masquer le formulaire d'ajout de joueur
+          document.getElementById('show-add-player-form').addEventListener('click', () => {
+            document.getElementById('add-player-form').classList.toggle('hidden');
+          });
+
+          // Gestion de l'envoi du formulaire de mise à jour de l'équipe
+          document.getElementById('update-team-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+
+            try {
+              const response = await fetch('/admin/update-team', {
+                method: 'POST',
+                body: formData
+              });
+
+              const data = await response.json();
+              
+              if (response.ok) {
+                showNotification(data.success);
+                location.reload();
+                // Mettre à jour les données locales
+                const team = teams.find(t => t.id === parseInt(formData.get('teamId')));
+                if (team) {
+                  team.teamName = formData.get('teamName');
+                  team.tournament = tournaments.find(t => t.id === parseInt(formData.get('tournamentId')));
+                }
+              } else {
+                showNotification(data.error, true);
+              }
+            } catch (error) {
+              showNotification('Erreur lors de la mise à jour de l\'équipe', true);
+            }
+          });
+
+          // Gestion de l'envoi du formulaire d'ajout de joueur
+          document.getElementById('add-player-form-data').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+
+            try {
+              const response = await fetch('/admin/add-player', {
+                method: 'POST',
+                body: formData
+              });
+
+              const data = await response.json();
+              
+              if (response.ok) {
+                showNotification(data.success);
+                // Rafraîchir les données de l'équipe et mettre à jour l'affichage
+                const teamResponse = await fetch(`/admin/get-team/${selectedTeam.id}`);
+                const updatedTeam = await teamResponse.json();
+                if (updatedTeam) {
+                  updatePlayerList(updatedTeam.members, updatedTeam.id);
+                }
+                e.target.reset();
+                document.getElementById('add-player-form').classList.add('hidden');
+              } else {
+                showNotification(data.error, true);
+              }
+            } catch (error) {
+              showNotification('Erreur lors de l\'ajout du joueur', true);
+            }
+          });
+
+          // Afficher la liste des joueurs
+          updatePlayerList(selectedTeam.members, selectedTeam.id);
+        } else {
+          teamDetails.innerHTML = '';
+          playerList.innerHTML = '';
+          playerSection.classList.add('hidden'); // Cacher la liste des joueurs
+        }
+      });
     });
   </script>
 </head>
@@ -356,7 +345,7 @@
   {% include 'navbar.html.twig' %}
 
   <div class="flex">
-    <!-- Sidebar -->
+    <!-- Sidebar (inchangée) -->
     <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700 hidden md:block">
         <h2 class="text-lg font-semibold">Menu</h2>
         <ul class="space-y-2">
@@ -370,7 +359,7 @@
 
     <!-- Main Content -->
     <main class="flex-1 bg-gray-900 p-6">
-      <h1 class="text-3xl font-extrabold text-center text-white-500 mb-16 leading-normal tracking-[2px]">Gestion des Équipes Inscrites</h1>
+      <h1 class="text-3xl font-extrabold text-center text-white mb-16 leading-normal tracking-[2px]">Gestion des Équipes Inscrites</h1>
       <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-3xl mx-auto">
         <h2 class="text-2xl font-semibold text-white mb-6">Gestion des Équipes</h2>
 
@@ -403,8 +392,8 @@
           <!-- Les détails de l'équipe apparaîtront ici -->
         </div>
 
-        <!-- Liste des joueurs -->
-        <div>
+        <!-- Liste des joueurs (cachée initialement) -->
+        <div id="player-section" class="hidden">
           <h3 class="text-xl font-semibold text-white mb-4">Liste des joueurs</h3>
           <ul id="player-list" class="space-y-4">
             <!-- Les joueurs seront affichés ici dynamiquement -->
