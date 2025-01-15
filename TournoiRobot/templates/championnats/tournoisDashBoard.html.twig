@@ -328,6 +328,26 @@
             });
             xhr.send(data);
         }
+
+
+        //suppression equipe 
+        document.getElementById('delete-tournament-button').addEventListener('click', () => {k
+        if (confirm('Voulez-vous vraiment supprimer ce tournoi ?')) {
+            fetch('{{ path('app_delete_tournament') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ tournamentId: {{ tournament.tournamentId }} })
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                }
+            })
+            .catch(error => console.error('Error:', error));
+            }
+        })
     </script>
     <style>
     .no-scrollbar::-webkit-scrollbar {
@@ -514,6 +534,7 @@
                         Modifier le tournoi
                     </button>
                     <button type="submit"
+                        id="delete-tournament-button"
                         class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 focus:ring-4 focus:ring-red-400 transition shadow-md">
                         Supprimer Tournoi
                     </button>

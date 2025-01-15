@@ -361,4 +361,32 @@ public function indexTournoisDetails(
             'user' => $user,
         ]);
     }
+
+
+    #[Route('/tournois-dashboard/delete', name: 'app_delete_tournament', methods: ['POST'])]
+    public function deleteTournament(EntityManagerInterface $entityManager,Request $request,TournamentRepository $tournamentRepository): Response {
+        try {
+            $data = json_decode($request->getContent(), true);
+
+            if (!isset($data['tournamentId']) ) {
+                return new JsonResponse(['error' => 'Missing tournamentId'], 400);
+            }
+
+            $tournamentId = (int)$data['tournamentId'];
+
+            $tournament = $tournamentRepository->find($tournamentId);
+
+            if (!$tournament) {
+                return new JsonResponse(['error' => 'Team not found'], 404);
+            }
+
+            $team->setStatus($status);
+            $entityManager->persist($team);
+            $entityManager->flush();
+
+            return new JsonResponse(['success' => true]);
+        } catch (\Exception $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 500);
+        }
+    }
 }
