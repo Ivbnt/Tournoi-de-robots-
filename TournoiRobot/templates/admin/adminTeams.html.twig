@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -220,6 +220,7 @@
 
             teamDetails.innerHTML = '';
             playerList.innerHTML = '';
+            playerSection.classList.add('hidden'); // Cacher la section des joueurs
         });
 
         // Team selection handler
@@ -249,7 +250,7 @@
                         <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Enregistrer les modifications</button>
                     </form>
                     <div class="mb-4">
-                        <button id="show-add-player-form" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Ajouter un joueur</button>
+                        <button id="show-add-player-form" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 w-full sm:w-auto">Ajouter un joueur</button>
                     </div>
                     <div id="add-player-form" class="hidden mb-4 p-4 bg-gray-800 rounded">
                         <h4 class="text-lg font-semibold text-white mb-2">Nouveau joueur</h4>
@@ -347,17 +348,23 @@
             } else {
                 teamDetails.innerHTML = '';
                 playerList.innerHTML = '';
+                playerSection.classList.add('hidden');
             }
         });
     });
   </script>
+  <style>
+    /* Styles optionnels pour améliorer l'apparence */
+    /* Cacher les barres de défilement si nécessaire */
+    /* Ici, aucun conteneur défilant spécifique n'est présent */
+  </style>
 </head>
 <body class="bg-gray-900 text-gray-100 font-sans">
   {% include 'navbar.html.twig' %}
 
-  <div class="flex">
+  <div class="flex flex-col md:flex-row min-h-screen">
     <!-- Sidebar -->
-    <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700 hidden md:block">
+    <aside class="w-full md:w-64 bg-gray-800 text-gray-100 p-4 space-y-4 border-b md:border-r border-gray-700 hidden md:block min-h-screen">
         <h2 class="text-lg font-semibold">Menu</h2>
         <ul class="space-y-2">
             <li><a href="{{ path('app_adminIndex') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Tableau de bord</a></li>
@@ -403,8 +410,8 @@
           <!-- Les détails de l'équipe apparaîtront ici -->
         </div>
 
-        <!-- Liste des joueurs -->
-        <div>
+        <!-- Section des joueurs (titre et liste) -->
+        <div id="player-section" class="hidden">
           <h3 class="text-xl font-semibold text-white mb-4">Liste des joueurs</h3>
           <ul id="player-list" class="space-y-4">
             <!-- Les joueurs seront affichés ici dynamiquement -->
