@@ -9,6 +9,7 @@ use App\Repository\EncounterRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Psr\Log\LoggerInterface;
+use App\Form\DataTransformer\BooleanToStringTransformer;
 
 class MatchGeneratorService
 {
@@ -26,26 +27,29 @@ class MatchGeneratorService
     ) {
         try {
             if ($tournament->getEncounters()->count() === $tournament->getTeamId()->count() * ($tournament->getTeamId()->count() - 1) / 2) {
-                $logger->critical("################### DES MATCHS EXISTE DEJA EVAN OU QUOICOUBEH UwU ><  #############################");
+                $logger->critical("################### DES MATCHS EXISTE DEJA #############################");
                 return [
                     'success' => false,
                     'message' => 'Des matchs existent déjà pour ce tournoi'
                 ];
             }
 
-            $teams = $tournament->getTeamId()->filter(function ($team) {
-                return $team->getStatus() === 'approved';
-            })->toArray();
+            $teamsArray = [];
+            foreach ($tournament->getTeamId() as $index => $team) {
+                if ($team->getStatus() === 'approved') {
+                    $teamsArray[] = $team;
+                }
+            }
+            $teams = array_values($teamsArray);
 
-
-            $encounters = $encounterRepository->findByTournament($tournament);
 
             $teamsWithoutEncounter = [];
             $indexteamsWoutEncounter = [];
             $index = 0;
             foreach ($teams as $team) {
                 $logger->critical($team->getTeamName());
-                if (!$encounters->findByTeam($team)) {
+                $teamEncounters = $encounterRepository->findByTeamAndTournament($team, $tournament);
+                if (empty($teamEncounters)) {
                     $teamsWithoutEncounter[] = $team;
                     $indexteamsWoutEncounter[] = $index;
                 }
@@ -68,26 +72,50 @@ class MatchGeneratorService
 
             $this->entityManager->beginTransaction();
 
-            if (!empty($teamsWithoutEncounter)) {
-                try {
-                    $teamsCount = count($teams);
-                    $j = 0;
-                    for ($i = 0; $i < $teamsCount; $i++) {
-                        if ($i != $indexteamsWoutEncounter[$j]) {
-                            $encounter = new Encounter();
-                            $encounter->setTournament($tournament);
-                            $encounter->setBlueTeam($teamsWithoutEncounter[$j]);
-                            $encounter->setGreenTeam($teams[$i]);
-                            $encounter->setState('A venir');
-                            $encounter->setScoreBlue(null);
-                            $encounter->setScoreGreen(null);
-                            $encounter->setForfeitBlue(false);
-                            $encounter->setForfeitGreen(false);
+            $logger->critical("###################". (!empty($teamsWithoutEncounter) && $tournament->getEncounters()->count() > 0 ? 'true' : 'false') ."#############################");
 
-                            $this->entityManager->persist($encounter);
-                            $encounters[] = $encounter;
-                            $j++;
+            if (!empty($teamsWithoutEncounter) && $tournament->getEncounters()->count() != 0) {
+                try {
+                    $encounters = [];
+                    $teamsCount = count($teams);
+                    $newTeamsCount = count($teamsWithoutEncounter);
+
+                    // Pour chaque nouvelle équipe
+                    for ($j = 0; $j < $newTeamsCount; $j++) {
+                        // Contre chaque équipe existante
+                        for ($i = 0; $i < $teamsCount; $i++) {
+                            if (!in_array($i, $indexteamsWoutEncounter)) {
+                                // Vérifier si un match existe déjà entre ces équipes
+                                $existingMatch = $encounterRepository->findOneBy([
+                                    'tournament' => $tournament,
+                                    'blueTeam' => $teamsWithoutEncounter[$j],
+                                    'greenTeam' => $teams[$i]
+                                ]);
+                    
+                                $reverseMatch = $encounterRepository->findOneBy([
+                                    'tournament' => $tournament,
+                                    'blueTeam' => $teams[$i],
+                                    'greenTeam' => $teamsWithoutEncounter[$j]
+                                ]);
+
+                                if (!$existingMatch && !$reverseMatch) {
+                                    $encounter = new Encounter();
+                                    $encounter->setTournament($tournament);
+                                    $encounter->setBlueTeam($teamsWithoutEncounter[$j]);
+                                    $encounter->setGreenTeam($teams[$i]);
+                                    $encounter->setState('A venir');
+                                    $encounter->setScoreBlue(null);
+                                    $encounter->setScoreGreen(null);
+                                    $encounter->setForfeitBlue(false);
+                                    $encounter->setForfeitGreen(false);
+
+                                    $this->entityManager->persist($encounter);
+                                    $encounters[] = $encounter;
+                                }
+                            }
                         }
+                        $teams[] = $teamsWithoutEncounter[$j];
+                        $teamsCount++;
                     }
                     $this->entityManager->flush();
                     $this->entityManager->commit();
@@ -147,11 +175,10 @@ class MatchGeneratorService
                         ];
                     }, $encounters);
 
-
                     return [
                         'success' => true,
                         'message' => 'Les matchs ont été générés avec succès',
-                        'matches' => $matchesData // Return the generated matches
+                        'matches' => $matchesData
                     ];
 
                 } catch (Exception $e) {
