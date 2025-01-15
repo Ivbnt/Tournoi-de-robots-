@@ -178,15 +178,6 @@ public function indexTournoisDetails(
         $is_knockout = $request->request->get('is_knockout');
         if($is_knockout == 'true'){
 
-        $is_knockout = $request->request->get('is_knockout');
-        if($is_knockout == 'true'){
-
-            $encounter = $encounterRepository->findOneBy([
-                'blueTeam' => $equipeBleue,
-                'greenTeam' => $equipeVerte,
-                'tournament' => $tournament,
-                'is_knockout' => true,
-            ]);
             $encounter = $encounterRepository->findOneBy([
                 'blueTeam' => $equipeBleue,
                 'greenTeam' => $equipeVerte,
@@ -205,26 +196,6 @@ public function indexTournoisDetails(
                     $tempEquipe = $equipeBleue;
                     $equipeBleue = $equipeVerte;
                     $equipeVerte = $tempEquipe;
-            if (!$encounter) {
-                $encounter = $encounterRepository->findOneBy([
-                    'blueTeam' => $equipeVerte,
-                    'greenTeam' => $equipeBleue,
-                    'tournament' => $tournament,
-                    'is_knockout' => true,
-                ]);
-                if ($encounter) {
-                    $tempEquipe = $equipeBleue;
-                    $equipeBleue = $equipeVerte;
-                    $equipeVerte = $tempEquipe;
-
-                    $tempScore = $scoreBleu;
-                    $scoreBleu = $scoreVert;
-                    $scoreVert = $tempScore;
-                }
-            }
-                    $tempScore = $scoreBleu;
-                    $scoreBleu = $scoreVert;
-                    $scoreVert = $tempScore;
                 }
             }
 
@@ -243,7 +214,6 @@ public function indexTournoisDetails(
                 $encounter->setScoreGreen(0);
                 $encounter->setForfeitBlue(false);
                 $encounter->setForfeitGreen(true);
-
             } else {
                 $encounter->setScoreBlue((int)$scoreBleu);
                 $encounter->setScoreGreen((int)$scoreVert);
@@ -374,7 +344,10 @@ public function indexTournoisDetails(
     }
 
     #[Route('/generate-matches/{tournamentId}', name: 'app_generate_matches', methods: ['GET'])]
-    public function generateMatches(int $tournamentId,TournamentRepository $tournamentRepository,MatchGeneratorService $matchGenerator,LoggerInterface $logger): JsonResponse {
+    public function generateMatches(int $tournamentId,
+    TournamentRepository $tournamentRepository,
+    MatchGeneratorService $matchGenerator,
+    LoggerInterface $logger): JsonResponse {
         try {
             $tournament = $tournamentRepository->find($tournamentId);
             if (!$tournament) {
