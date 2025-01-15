@@ -445,5 +445,30 @@ class AdminPanelController extends AbstractController
 
         return new JsonResponse($teamData);
     }
+
+    #[Route('/edit-player', name: 'app_edit_player', methods: ['POST'])]
+    public function editPlayer(Request $request, EntityManagerInterface $entityManager, MemberRepository $memberRepository): JsonResponse
+    {
+        $data = $request->request->all();
+        $playerId = $data['playerId'];
+        $firstName = $data['firstName'];
+        $lastName = $data['lastName'];
+        $email = $data['email'];
+
+        $player = $memberRepository->find($playerId);
+        if (!$player) {
+            return new JsonResponse(['error' => 'Player not found'], 404);
+        }
+
+        // Update player details
+        $player->setMemberFirstName($firstName);
+        $player->setMemberLastName($lastName);
+        $player->setEmail($email);
+
+        $entityManager->persist($player);
+        $entityManager->flush();
+
+        return new JsonResponse(['success' => 'Player updated successfully']);
+    }
     
 }
