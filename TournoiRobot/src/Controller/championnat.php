@@ -178,6 +178,15 @@ public function indexTournoisDetails(
         $is_knockout = $request->request->get('is_knockout');
         if($is_knockout == 'true'){
 
+        $is_knockout = $request->request->get('is_knockout');
+        if($is_knockout == 'true'){
+
+            $encounter = $encounterRepository->findOneBy([
+                'blueTeam' => $equipeBleue,
+                'greenTeam' => $equipeVerte,
+                'tournament' => $tournament,
+                'is_knockout' => true,
+            ]);
             $encounter = $encounterRepository->findOneBy([
                 'blueTeam' => $equipeBleue,
                 'greenTeam' => $equipeVerte,
@@ -196,7 +205,23 @@ public function indexTournoisDetails(
                     $tempEquipe = $equipeBleue;
                     $equipeBleue = $equipeVerte;
                     $equipeVerte = $tempEquipe;
+            if (!$encounter) {
+                $encounter = $encounterRepository->findOneBy([
+                    'blueTeam' => $equipeVerte,
+                    'greenTeam' => $equipeBleue,
+                    'tournament' => $tournament,
+                    'is_knockout' => true,
+                ]);
+                if ($encounter) {
+                    $tempEquipe = $equipeBleue;
+                    $equipeBleue = $equipeVerte;
+                    $equipeVerte = $tempEquipe;
 
+                    $tempScore = $scoreBleu;
+                    $scoreBleu = $scoreVert;
+                    $scoreVert = $tempScore;
+                }
+            }
                     $tempScore = $scoreBleu;
                     $scoreBleu = $scoreVert;
                     $scoreVert = $tempScore;
@@ -274,6 +299,26 @@ public function indexTournoisDetails(
             if (!$encounter) {
                 $this->addFlash('error', 'Aucune rencontre trouvée pour ces équipes.');
                 return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
+            }
+
+            $oldScoreBleu = $encounter->getScoreBlue();
+            $oldScoreVert = $encounter->getScoreGreen();
+
+            if ($oldScoreBleu !== null && $oldScoreVert !== null) {
+                if ($oldScoreBleu === 'F') {
+                    $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() + 1);
+                    $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+                } elseif ($oldScoreVert === 'F') {
+                    $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() + 1);
+                    $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+                } elseif ($oldScoreBleu === $oldScoreVert) {
+                    $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 1);
+                    $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 1);
+                } elseif ($oldScoreBleu > $oldScoreVert) {
+                    $equipeBleue->setTotalPoint($equipeBleue->getTotalPoint() - 3);
+                } else {
+                    $equipeVerte->setTotalPoint($equipeVerte->getTotalPoint() - 3);
+                }
             }
 
             if (strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F') {
