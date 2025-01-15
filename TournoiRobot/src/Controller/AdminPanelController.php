@@ -13,8 +13,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Form\NewTournamentFormType;
+use App\Entity\Team;
+use App\Entity\Member;
 
 use App\Repository\TeamRepository;
+use App\Repository\MemberRepository;
 use App\Repository\TournamentRepository;
 use App\Service\ScoreMatchService;
 use App\Service\TournamentService;
@@ -126,12 +129,50 @@ class AdminPanelController extends AbstractController
     }
 
     #[Route('/gestion-team', name: 'app_adminTeam')]
-    public function indexAdminTeam(): Response
+    public function indexAdminTeam(EntityManagerInterface $em): Response
     {
         $user = $this->getUser();
-        //$error = $authenticationUtils->getLastAuthenticationError();
+        // Fetch all tournaments from the database
+        $tournaments = $em->getRepository(Tournament::class)->findAll();
+        
+        // Fetch all teams with their tournament and members relationships
+        $teams = $em->getRepository(Team::class)->createQueryBuilder('t')
+            ->leftJoin('t.tournament', 'tournament')
+            ->leftJoin('t.members', 'members') // Add this line to join members
+            ->addSelect('tournament')
+            ->addSelect('members')    // Add this line to select members
+            ->getQuery()
+            ->getResult();
+    
+        // Manually serialize the teams data
+        $teamsData = [];
+        foreach ($teams as $team) {
+            $membersData = [];
+            foreach ($team->getMembers() as $member) {
+                $membersData[] = [
+                    'id' => $member->getId(),
+                    'memberFirstName' => $member->getMemberFirstName(),
+                    'memberLastName' => $member->getMemberLastName(),
+                    'email' => $member->getEmail()
+                ];
+            }
+    
+            $teamsData[] = [
+                'id' => $team->getId(),
+                'teamName' => $team->getTeamName(),
+                'tournament' => [
+                    'id' => $team->getTournament()->getId(),
+                    'tournamentName' => $team->getTournament()->getTournamentName(),
+                ],
+                'members' => $membersData,
+            ];
+        }
+    
         return $this->render('admin/adminTeams.html.twig', [
-            'controller_name' => 'AdminPanelController', 'user' => $user
+            'controller_name' => 'AdminPanelController',
+            'user' => $user,
+            'tournaments' => $tournaments,
+            'teams' => $teamsData,
         ]);
     }
 
@@ -282,6 +323,152 @@ class AdminPanelController extends AbstractController
         return $this->render('admin/adminTournament.html.twig', [
             'form' => $form,
         ]);
+    }
+
+    #[Route('/update-team', name: 'app_update_team', methods: ['POST'])]
+    public function updateTeam(Request $request, EntityManagerInterface $entityManager, TeamRepository $teamRepository, TournamentRepository $tournamentRepository): JsonResponse
+    {
+        $data = $request->request->all();
+
+        $teamId = $data['teamId'];
+        $teamName = $data['teamName'];
+        $tournamentId = $data['tournamentId'];
+
+        $team = $teamRepository->find($teamId);
+        if (!$team) {
+            return new JsonResponse(['error' => 'Team not found'], 404);
+        }
+
+        $tournament = $tournamentRepository->find($tournamentId);
+        if (!$tournament) {
+            return new JsonResponse(['error' => 'Tournament not found'], 404);
+        }
+
+        // Update team details
+        $team->setTeamName($teamName);
+        $team->setTournament($tournament);
+
+        $entityManager->persist($team);
+        $entityManager->flush();
+
+        return new JsonResponse(['success' => 'Team updated successfully']);
+    }
+
+    #[Route('/add-player', name: 'app_add_player', methods: ['POST'])]
+    public function addPlayer(Request $request, EntityManagerInterface $entityManager, TeamRepository $teamRepository): JsonResponse
+    {
+        $data = $request->request->all();
+
+        $teamId = $data['teamId'];
+        $firstName = $data['firstName'];
+        $lastName = $data['lastName'];
+        $email = $data['email'];
+
+        $team = $teamRepository->find($teamId);
+        if (!$team) {
+            return new JsonResponse(['error' => 'Team not found'], 404);
+        }
+
+        // Create a new player
+        $player = new Member();
+        $player->setMemberFirstName($firstName);
+        $player->setMemberLastName($lastName);
+        $player->setEmail($email);
+        $player->setUserId($this->getUser()); // Assuming the logged-in user is the creator
+
+        // Add the player to the team
+        $team->addMember($player);
+
+        $entityManager->persist($player);
+        $entityManager->persist($team);
+        $entityManager->flush();
+
+        return new JsonResponse(['success' => 'Player added successfully']);
+    }
+
+    #[Route('/remove-player', name: 'app_remove_player', methods: ['POST'])]
+    public function removePlayer(Request $request, EntityManagerInterface $entityManager, TeamRepository $teamRepository, MemberRepository $memberRepository): JsonResponse
+    {
+        $data = $request->request->all();
+
+        $teamId = $data['teamId'];
+        $playerId = $data['playerId'];
+
+        $team = $teamRepository->find($teamId);
+        if (!$team) {
+            return new JsonResponse(['error' => 'Team not found'], 404);
+        }
+
+        $player = $memberRepository->find($playerId);
+        if (!$player) {
+            return new JsonResponse(['error' => 'Player not found'], 404);
+        }
+
+        // Remove the player from the team
+        $team->removeMember($player);
+
+        $entityManager->persist($team);
+        $entityManager->flush();
+
+        return new JsonResponse(['success' => 'Player removed successfully']);
+    }
+
+    #[Route('/get-team/{id}', name: 'app_get_team', methods: ['GET'])]
+    public function getTeam(int $id, TeamRepository $teamRepository): JsonResponse
+    {
+        $team = $teamRepository->find($id);
+
+        if (!$team) {
+            return new JsonResponse(['error' => 'Team not found'], 404);
+        }
+
+        // Create array of member data
+        $members = $team->getMembers()->map(function($member) {
+            return [
+                'id' => $member->getId(),
+                'memberFirstName' => $member->getMemberFirstName(),
+                'memberLastName' => $member->getMemberLastName(),
+                'email' => $member->getEmail()
+            ];
+        })->toArray();
+
+        // Create team data array
+        $teamData = [
+            'id' => $team->getId(),
+            'teamName' => $team->getTeamName(),
+            'tournament' => [
+                'id' => $team->getTournament()->getId(),
+                'tournamentName' => $team->getTournament()->getTournamentName()
+            ],
+            'members' => $members
+        ];
+
+        return new JsonResponse($teamData);
+    }
+
+    #[Route('/edit-player', name: 'app_edit_player', methods: ['POST'])]
+    public function editPlayer(Request $request, EntityManagerInterface $entityManager, MemberRepository $memberRepository): JsonResponse
+    {
+        $data = $request->request->all();
+        $playerId = $data['playerId'];
+        $firstName = $data['firstName'];
+        $lastName = $data['lastName'];
+        $email = $data['email'];
+
+        $player = $memberRepository->find($playerId);
+        if (!$player) {
+            return new JsonResponse(['error' => 'Player not found'], 404);
+        }
+
+        // Update player details
+        $player->setMemberFirstName($firstName);
+        $player->setMemberLastName($lastName);
+        $player->setEmail($email);
+
+        $entityManager->persist($player);
+        $entityManager->flush();
+
+        return new JsonResponse(['success' => 'Player updated successfully']);
     }
     
 }
