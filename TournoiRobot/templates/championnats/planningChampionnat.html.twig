@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Championnat</title>
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+			document.addEventListener('DOMContentLoaded', () => {
+const toggleSection = document.getElementById('toggle-section');
+const planningOverlay = document.getElementById('planning-overlay');
+const closePlanning = document.getElementById('close-planning');
+
+// Afficher le planning en plein écran
+toggleSection.addEventListener('click', () => {
+planningOverlay.classList.remove('hidden');
+planningOverlay.classList.add('flex');
+document.body.style.overflow = 'hidden';
+});
+
+// Fermer le planning
+closePlanning.addEventListener('click', () => {
+planningOverlay.classList.add('hidden');
+planningOverlay.classList.remove('flex');
+document.body.style.overflow = 'auto';
+});
+});
+		</script>
+	</head>
+
+	<body class="bg-gray-900 text-gray-100 font-sans">
+		{% include 'navbar.html.twig' %}
+
+		<!-- Main Content -->
+		<main class="p-8">
+			<section class="text-center mb-8">
+				<h1 class="text-4xl font-bold mb-2">ROBOT CUP TOURNOI</h1>
+				<p class="text-gray-400">Planning des matchs avec horaires générés automatiquement.</p>
+			</section>
+
+			<!-- Section Toggle -->
+			<section id="toggle-section" class="bg-gray-800 p-6 rounded-lg shadow-lg max-w-4xl mx-auto cursor-pointer hover:bg-gray-700">
+				<div class="flex justify-between items-center">
+					<div class="flex items-center space-x-2">
+						<span class="text-lg font-semibold">Planning des Matchs</span>
+						<span class="text-gray-400">{{ encounters|length }}
+							matchs</span>
+					</div>
+					<svg class="w-5 h-5 transform transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+					</svg>
+				</div>
+			</section>
+		</main>
+
+		<!-- Planning Overlay (Plein écran) -->
+		<div id="planning-overlay" class="hidden fixed inset-0 bg-gray-900 z-50 overflow-auto">
+			<div class="w-full min-h-full p-4">
+				<div class="flex justify-end mb-4">
+					<button id="close-planning" class="bg-gray-700 p-2 rounded-full hover:bg-gray-600 transition-colors">
+						<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+						</svg>
+					</button>
+				</div>
+
+				<!-- Tableau des matchs -->
+				<div class="bg-gray-800 rounded-lg shadow-lg max-w-7xl mx-auto overflow-x-auto">
+					<table class="min-w-full bg-gray-800 text-gray-400 rounded-lg overflow-hidden">
+						<thead>
+							<tr>
+								<th class="py-3 px-6 text-left">Jour</th>
+								<th class="py-3 px-6 text-left">Heure</th>
+								<th class="py-3 px-6 text-left">Équipe Bleue</th>
+								<th class="py-3 px-6 text-left">Score</th>
+								<th class="py-3 px-6 text-left">Équipe Verte</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% set currentDay = tournament.startDate|date('Y-m-d') %}
+							{% set matchTime = "09:00" %}
+
+							{% for encounter in encounters %}
+								<tr
+									class="tournament-card border-b border-gray-700">
+									<!-- Afficher la date -->
+									<td class="py-3 px-6">
+										{{ currentDay }}
+									</td>
+									<!-- Afficher l'heure -->
+									<td class="py-3 px-6">
+										{{ matchTime }}
+									</td>
+									<!-- Afficher les équipes et les scores -->
+									<td class="py-3 px-6">{{ encounter.blueTeam.teamName }}</td>
+									<td class="py-3 px-6">
+										{% if encounter.scoreBlue is not null %}
+											{{ encounter.scoreBlue }}
+										{% else %}
+											-
+										{% endif %}
+										:
+										{% if encounter.scoreGreen is not null %}
+											{{ encounter.scoreGreen }}
+										{% else %}
+											-
+										{% endif %}
+									</td>
+									<td class="py-3 px-6">{{ encounter.greenTeam.teamName }}</td>
+								</tr>
+
+								{# Passer à l'heure suivante ou au jour suivant #}
+								{% set matchTime = (matchTime|date_modify("+1 hour"))|date('H:i') %}
+								{% if matchTime == "18:00" %}
+									{% set currentDay = (currentDay|date_modify("+1 day"))|date('Y-m-d') %}
+									{% set matchTime = "09:00" %}
+								{% endif %}
+							{% endfor %}
+
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</body>
+
+</html>

@@ -142,6 +142,8 @@ class championnat extends AbstractController
             return $teamStats[$b->getId()]['goalAverage'] - $teamStats[$a->getId()]['goalAverage'];
         });
 
+        $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
+
         // Vérifiez si un arbre existe sans le créer
         $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
 
@@ -222,19 +224,21 @@ class championnat extends AbstractController
 
         $matches = $encounterRepository->findBy(['tournament' => $tournament]);
 
-        return $this->render('championnats/tournoiDetails.html.twig', [
-            'controller_name' => 'TournoisController',
-            'user' => $user,
-            'tournament' => $tournament,
-            'teams' => $teams,
-            'teamStats' => $teamStats,
-            'tree' => $tree,
-            'matches' => $matches,
-            'hasCompletedMatch' => $hasCompletedMatch,
-            'showAdjustButton' => $knockout && $tree && $showAdjustButton,
-            'showNextRoundButton' => $showNextRoundButton,
-        ]);
-    }
+    return $this->render('championnats/tournoiDetails.html.twig', [
+        'controller_name' => 'TournoisController',
+        'user' => $user,
+        'tournament' => $tournament,
+        'teams' => $teams,
+        'teamStats' => $teamStats,
+        'encounters' => $encounters, // Ajouter les rencontres au rendu,
+        'tree' => $tree,
+        'matches' => $matches,
+        'hasCompletedMatch' => $hasCompletedMatch,
+        'showAdjustButton' => $knockout && $tree && $showAdjustButton,
+        'showNextRoundButton' => $showNextRoundButton,
+    ]);
+}
+
 
 
 

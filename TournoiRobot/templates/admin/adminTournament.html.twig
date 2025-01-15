@@ -33,7 +33,7 @@
     {% include 'navbar.html.twig' %}
 
     <!-- Sidebar intégrée -->
-    <div class="flex">
+    <div class="flex ">
         <!-- Sidebar -->
         <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700 hidden md:block">
             <h2 class="text-lg font-semibold">Menu</h2>
@@ -49,7 +49,7 @@
         <!-- Contenu principal -->
         <main class="flex-1 bg-gray-900 p-6">
             <!-- Titre principal -->
-            <h1 class="text-3xl font-extrabold text-center text-white-500 mb-16 leading-normal tracking-[2px]">Gestion des Tournois</h1>
+            <h1 class="text-3xl font-extrabold text-center text-white mb-16 leading-normal tracking-[2px]">Gestion des Tournois</h1>
 
             <div class="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-3xl mx-auto">
                 <h2 class="text-2xl font-semibold text-white mb-4">Création d'un tournoi</h2>
@@ -65,8 +65,6 @@
                         }
                     }) }}
                 </div>
-
-
 
                 <!-- Module Date -->
                 <div class="mb-4">
@@ -110,8 +108,8 @@
                 </div>
 
                 <!-- Bouton de Soumission -->
-                <div class="flex justify-end">
-                    <button type="submit" class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700">Créer le tournoi</button>
+                <div class="flex flex-col sm:flex-row sm:space-x-4">
+                    <button type="submit" class="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-700 w-full sm:w-auto">Créer le tournoi</button>
                 </div>
                 {{ form_end(form) }}
             </div>
