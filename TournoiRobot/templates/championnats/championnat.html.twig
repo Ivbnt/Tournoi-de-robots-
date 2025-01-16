@@ -49,10 +49,10 @@
                 <input id="search-input" type="text" placeholder="Recherche" 
                     class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full focus:outline-none focus:ring focus:ring-yellow-500">
                 {% if is_granted('ROLE_ORGANISATEUR') %}
-                <button onclick="location.href='{{ path('app_adminTournament') }}'" 
-                    class="bg-gray-600 text-white py-2 px-6 rounded-lg hover:bg-gray-500">
-                    Create
-                </button>
+                    <button onclick="location.href='{{ path('app_adminTournament') }}'" 
+                        class="bg-gray-600 text-white py-2 px-6 rounded-lg hover:bg-gray-500">
+                        Create
+                    </button>
                 {% endif %}
             </div>
 

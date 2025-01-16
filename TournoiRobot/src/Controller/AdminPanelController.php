@@ -23,8 +23,10 @@ use App\Service\ScoreMatchService;
 use App\Service\TournamentService;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin')]
+#[IsGranted('ROLE_ADMIN', statusCode: 403)]
 class AdminPanelController extends AbstractController
 {
 
@@ -110,9 +112,12 @@ class AdminPanelController extends AbstractController
 
     #[Route('/incarner', name: 'app_admin_incarner', methods: ['POST'])]
     public function incarner(Request $request, UserRepository $userRepository): Response
-    {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        
+
+        {
+            if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->redirectToRoute('app_home');
+        }
+
         $data = json_decode($request->getContent(), true);
         if (!isset($data['userId'])) {
             return $this->json(['error' => 'userId is required'], Response::HTTP_BAD_REQUEST);

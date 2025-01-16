@@ -6,11 +6,12 @@ use App\Entity\Tournament;
 use App\Service\MatchGeneratorService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use app\Repository\EncounterRepository;
 use Monolog\Logger;
 
+#[IsGranted('ROLE_ORGANISATEUR')]
 class TournamentController extends AbstractController
 {
     private $matchGenerator;
