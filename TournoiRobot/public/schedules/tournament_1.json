@@ -1,0 +1,228 @@
+{
+    "dayStart": "09:00",
+    "dayEnd": "18:00",
+    "matchDuration": 60,
+    "numberOfDays": 1,
+    "matches": [
+        {
+            "time": "2025-01-15 09:00",
+            "blueTeam": "1",
+            "greenTeam": "2",
+            "state": "Termin\u00e9",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-15 10:00",
+            "blueTeam": "1",
+            "greenTeam": "3",
+            "state": "Termin\u00e9",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-15 11:00",
+            "blueTeam": "1",
+            "greenTeam": "4",
+            "state": "Termin\u00e9",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-15 12:00",
+            "blueTeam": null,
+            "greenTeam": null,
+            "state": "Pause d\u00e9jeuner"
+        },
+        {
+            "time": "2025-01-15 14:00",
+            "blueTeam": "2",
+            "greenTeam": "3",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-15 15:00",
+            "blueTeam": "2",
+            "greenTeam": "4",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-15 16:00",
+            "blueTeam": "3",
+            "greenTeam": "4",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-15 17:00",
+            "blueTeam": "5",
+            "greenTeam": "1",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-16 09:00",
+            "blueTeam": "5",
+            "greenTeam": "2",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-16 10:00",
+            "blueTeam": "5",
+            "greenTeam": "3",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-16 11:00",
+            "blueTeam": "5",
+            "greenTeam": "4",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-16 12:00",
+            "blueTeam": null,
+            "greenTeam": null,
+            "state": "Pause d\u00e9jeuner"
+        },
+        {
+            "time": "2025-01-16 14:00",
+            "blueTeam": "6",
+            "greenTeam": "1",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-16 15:00",
+            "blueTeam": "6",
+            "greenTeam": "2",
+            "state": "Termin\u00e9",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-16 16:00",
+            "blueTeam": "6",
+            "greenTeam": "3",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-16 17:00",
+            "blueTeam": "6",
+            "greenTeam": "4",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-17 09:00",
+            "blueTeam": "6",
+            "greenTeam": "5",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-17 10:00",
+            "blueTeam": "7",
+            "greenTeam": "1",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-17 11:00",
+            "blueTeam": "7",
+            "greenTeam": "2",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-17 12:00",
+            "blueTeam": null,
+            "greenTeam": null,
+            "state": "Pause d\u00e9jeuner"
+        },
+        {
+            "time": "2025-01-17 14:00",
+            "blueTeam": "7",
+            "greenTeam": "3",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-17 15:00",
+            "blueTeam": "7",
+            "greenTeam": "4",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-17 16:00",
+            "blueTeam": "7",
+            "greenTeam": "5",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-17 17:00",
+            "blueTeam": "7",
+            "greenTeam": "6",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-18 09:00",
+            "blueTeam": "8",
+            "greenTeam": "1",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-18 10:00",
+            "blueTeam": "8",
+            "greenTeam": "2",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-18 11:00",
+            "blueTeam": "8",
+            "greenTeam": "3",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-18 12:00",
+            "blueTeam": null,
+            "greenTeam": null,
+            "state": "Pause d\u00e9jeuner"
+        },
+        {
+            "time": "2025-01-18 14:00",
+            "blueTeam": "8",
+            "greenTeam": "4",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-18 15:00",
+            "blueTeam": "8",
+            "greenTeam": "5",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-18 16:00",
+            "blueTeam": "8",
+            "greenTeam": "6",
+            "state": "A venir",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-18 17:00",
+            "blueTeam": "8",
+            "greenTeam": "7",
+            "state": "A venir",
+            "roundNumber": null
+        }
+    ]
+}
