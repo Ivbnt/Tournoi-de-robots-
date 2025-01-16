@@ -95,10 +95,10 @@
     <main class="p-4 sm:p-8">
         <!-- Informations du Tournoi -->
         <section class="mb-8 sm:mb-12 text-center">
-            <h1 class="text-2xl sm:text-4xl font-extrabold text-yellow-500 mb-4">Nom du Tournoi</h1>
-            <p class="text-gray-300 mb-2">Lieu : Paris</p>
-            <p class="text-gray-300 mb-2">Dates : 10/03/2023 - 17/03/2023</p>
-            <p class="text-gray-400">Description : Un tournoi passionnant réunissant les meilleures équipes de la région pour un affrontement épique !</p>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-yellow-500 mb-4">{{ tournament.tournamentName }}</h1>
+            <p class="text-gray-300 mb-2">Lieu : {{ tournament.place }}</p>
+            <p class="text-gray-300 mb-2">Dates : {{ tournament.startDate|date("d/m/Y")}} - {{ tournament.endDate|date("d/m/Y")}}</p>
+            <p class="text-gray-400">Description : {{ tournament.description }}</p>
         </section>
         <!-- Navigation des onglets -->
         <div class="flex flex-nowrap space-x-4 border-b border-gray-700 mb-4 overflow-x-auto no-scrollbar">
