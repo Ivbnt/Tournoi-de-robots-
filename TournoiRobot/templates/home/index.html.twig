@@ -61,7 +61,7 @@
     <!-- Liste des Tournois -->
     {% if tournaments is not empty %}
       {% for tournament in tournaments %}
-        <section class="bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg max-w-4xl mx-auto cursor-pointer hover:bg-gray-700 mb-4 transition-colors duration-200 toggle-section" aria-expanded="false">
+        <a href="{{ path('app_tournois', {'id': tournament.id}) }}"><section class="bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg max-w-4xl mx-auto cursor-pointer hover:bg-gray-700 mb-4 transition-colors duration-200 toggle-section" aria-expanded="false">
           <div class="flex justify-between items-center">
             <div class="flex items-center space-x-2">
               <span class="text-lg sm:text-xl font-semibold">{{ tournament.tournamentName }}</span>
@@ -75,7 +75,7 @@
           <div class="hidden mt-4 border-t border-gray-700 pt-4 planning-list">
             <p class="text-gray-400 text-sm sm:text-base">Le planning du tournoi sera affiché ici.</p>
           </div>
-        </section>
+        </section></a>
       {% endfor %}
     {% else %}
       <section class="flex flex-col items-center justify-center bg-gray-800 p-6 rounded-lg shadow-lg max-w-3xl mx-auto mt-12">
