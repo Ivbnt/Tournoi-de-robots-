@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
+use App\Entity\Member;
 use App\Repository\TeamRepository;
 use App\Repository\TournamentRepository;
 use App\Service\ScoreMatchService;
@@ -363,16 +364,10 @@ public function indexTournoisDetails(
     }
 
 
-    #[Route('/tournois-dashboard/delete', name: 'app_delete_tournament', methods: ['POST'])]
-    public function deleteTournament(EntityManagerInterface $entityManager,Request $request,TournamentRepository $tournamentRepository): Response {
+    #[Route('/tournois-dashboard/{tournamentId}/delete-tournament', name: 'app_delete_tournament', methods: ['POST'])]
+    public function deleteTournament(EntityManagerInterface $entityManager,Request $request,TournamentRepository $tournamentRepository,int $tournamentId,): Response {
         try {
-            $data = json_decode($request->getContent(), true);
 
-            if (!isset($data['tournamentId']) ) {
-                return new JsonResponse(['error' => 'Missing tournamentId'], 400);
-            }
-
-            $tournamentId = (int)$data['tournamentId'];
 
             $tournament = $tournamentRepository->find($tournamentId);
 
@@ -380,8 +375,7 @@ public function indexTournoisDetails(
                 return new JsonResponse(['error' => 'Team not found'], 404);
             }
 
-            $team->setStatus($status);
-            $entityManager->persist($team);
+            $entityManager->remove($tournament);
             $entityManager->flush();
 
             return new JsonResponse(['success' => true]);

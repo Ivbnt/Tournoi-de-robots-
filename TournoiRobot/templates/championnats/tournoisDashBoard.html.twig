@@ -189,6 +189,9 @@
                 acceptedTeamsCounter.textContent = `${currentCount}/${newSize}`;
                 alert(`La taille du tournoi a été mise à jour à ${newSize} équipes.`);
             });
+
+                    //suppression equipe 
+
         });
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -329,25 +332,39 @@
             xhr.send(data);
         }
 
+        document.addEventListener('DOMContentLoaded', () => {
+            const deleteTournamentButton = document.getElementById('delete-tournament-button');
+            if (!deleteTournamentButton) {
+                console.log('pas trouvé');
+            } else {
+                deleteTournamentButton.addEventListener('click', () => {
+                    if (confirm('Êtes-vous sûr de vouloir supprimer ce tournoi ?')) {
+                        const tournamentId = '{{ tournament.id }}';
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', `/tournois-dashboard/${tournamentId}/delete-tournament`, true);
+                        xhr.setRequestHeader('Content-Type', 'application/json');
 
-        //suppression equipe 
-        document.getElementById('delete-tournament-button').addEventListener('click', () => {k
-        if (confirm('Voulez-vous vraiment supprimer ce tournoi ?')) {
-            fetch('{{ path('app_delete_tournament') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ tournamentId: {{ tournament.tournamentId }} })
-            })
-            .then(response => {
-                if (response.redirected) {
-                    window.location.href = response.url;
-                }
-            })
-            .catch(error => console.error('Error:', error));
+                        xhr.onreadystatechange = function () {
+                            if (xhr.readyState === 4) {
+                                if (xhr.status === 200) {
+                                    location.href = '/championnat';
+                                } else {
+                                    alert('Une erreur s\'est produite lors de la suppression du tournoi.');
+                                }
+                            }
+                        };
+
+                        xhr.send();
+                    }
+                });
             }
-        })
+            
+        });
+
+            
+            
+             
+
     </script>
     <style>
     .no-scrollbar::-webkit-scrollbar {
@@ -533,13 +550,14 @@
                         class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 focus:ring-4 focus:ring-blue-400 transition shadow-md">
                         Modifier le tournoi
                     </button>
-                    <button type="submit"
-                        id="delete-tournament-button"
-                        class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 focus:ring-4 focus:ring-red-400 transition shadow-md">
-                        Supprimer Tournoi
-                    </button>
+                   
                 </div>
                 {{ form_end(form) }}
+                 <button
+                    id="delete-tournament-button"
+                    class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 focus:ring-4 focus:ring-red-400 transition shadow-md">
+                    Supprimer Tournoi
+                </button>
             </div>
         </div>
 
