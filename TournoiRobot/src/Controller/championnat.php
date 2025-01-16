@@ -34,8 +34,6 @@ class championnat extends AbstractController
     private TournamentService $tournamentService;
     private string $projectDir;
 
-    private string $projectDir;
-
     public function __construct(KernelInterface $kernel, TournamentService $tournamentService)
     {
         $this->tournamentService = $tournamentService;
@@ -88,7 +86,6 @@ class championnat extends AbstractController
             $schedule = json_decode(file_get_contents($jsonFilePath), true);
         }
 
-
         return $this->render('championnats/tournoisDashBoard.html.twig', [
             'controller_name' => 'TournoisController',
             'user' => $user,
@@ -98,8 +95,7 @@ class championnat extends AbstractController
             'hasEncounters' => $hasEncounters,
             'encounters' => $encounters,
             'schedule' => $schedule,
-            'isScheduleGenerated' => $isScheduleGenerated,
-
+            'isScheduleGenerated' => $isScheduleGenerated
 
         ]);
     }
@@ -254,15 +250,6 @@ class championnat extends AbstractController
             $schedule = json_decode(file_get_contents($jsonFilePath), true);
         }
 
-        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
-        $isScheduleGenerated = file_exists($jsonFilePath);
-
-        // Si le fichier JSON existe, chargez les données pour les afficher
-        $schedule = null;
-        if ($isScheduleGenerated) {
-            $schedule = json_decode(file_get_contents($jsonFilePath), true);
-        }
-
         return $this->render('championnats/tournoiDetails.html.twig', [
             'controller_name' => 'TournoisController',
             'user' => $user,
@@ -277,7 +264,6 @@ class championnat extends AbstractController
             'showNextRoundButton' => $showNextRoundButton,
             'schedule' => $schedule,
             'isScheduleGenerated' => $isScheduleGenerated
-
         ]);
     }
 
@@ -1424,4 +1410,5 @@ class championnat extends AbstractController
 
         return $response;
     }
+
 }
