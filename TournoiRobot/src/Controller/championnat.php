@@ -21,6 +21,9 @@ use App\Form\NewTournamentFormType;
 use App\Service\MatchGeneratorService;
 use Monolog\Logger;
 use Psr\Log\LoggerInterface;
+use App\Entity\KnockoutTournament;
+use App\Repository\KnockoutTournamentRepository;
+use Doctrine\ORM\Mapping\Id;
 
 class championnat extends AbstractController
 {
@@ -47,7 +50,7 @@ class championnat extends AbstractController
     }
 
     #[Route('/tournois-dashboard/{id}', name: 'app_tournoisDashboard')]
-    public function indexTournois(Request $request, $id, EncounterRepository $encounterRepository, EntityManagerInterface $entityManager,TournamentRepository $tournamentRepository): Response
+    public function indexTournois(Request $request, $id, EncounterRepository $encounterRepository, EntityManagerInterface $entityManager, TournamentRepository $tournamentRepository): Response
     {
         $user = $this->getUser();
         $tournament = $tournamentRepository->find($id);
@@ -74,71 +77,152 @@ class championnat extends AbstractController
             'tournament' => $tournament,
             'teams' => $teams,
             'form' => $form,
-            'hasEncounters' => $hasEncounters, 
+            'hasEncounters' => $hasEncounters,
             'encounters' => $encounters,
 
         ]);
     }
 
     #[Route('/tournois-nomtournois/{id}', name: 'app_tournois')]
-public function indexTournoisDetails(
-    int $id,
-    TournamentRepository $tournamentRepository,
-    TeamRepository $teamRepository,
-    EncounterRepository $encounterRepository
-): Response {
-    $user = $this->getUser();
-    $tournament = $tournamentRepository->find($id);
+    public function indexTournoisDetails(
+        int $id,
+        TournamentRepository $tournamentRepository,
+        TeamRepository $teamRepository,
+        KnockoutTournamentRepository $knockoutRepository,
+        EncounterRepository $encounterRepository
+    ): Response {
+        $user = $this->getUser();
+        $tournament = $tournamentRepository->find($id);
 
-    // Récupérer les équipes
-    $teams = $teamRepository->createQueryBuilder('t')
-        ->where('t.tournament = :tournament')
-        ->andWhere('t.status = :isApproved')
-        ->setParameter('tournament', $tournament)
-        ->setParameter('isApproved', 'approved')
-        ->orderBy('t.totalPoint', 'DESC')
-        ->getQuery()
-        ->getResult();
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournoi non trouvé.');
+        }
 
-    // Calculer les statistiques pour chaque équipe
-    $teamStats = [];
-    foreach ($teams as $team) {
-        $goalScored = 0;
-        $goalConceded = 0;
+        // Récupération des équipes approuvées
+        $teams = $teamRepository->createQueryBuilder('t')
+            ->where('t.tournament = :tournament')
+            ->andWhere('t.status = :isApproved')
+            ->setParameter('tournament', $tournament)
+            ->setParameter('isApproved', 'approved')
+            ->orderBy('t.totalPoint', 'DESC')
+            ->getQuery()
+            ->getResult();
 
-        // Matchs en tant qu'équipe verte
-        foreach ($team->getEncounters() as $encounter) {
-            if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitGreen()) {
-                $goalScored += $encounter->getScoreGreen() ?? 0;
-                $goalConceded += $encounter->getScoreBlue() ?? 0;
+        // Calcul des statistiques des équipes
+        $teamStats = [];
+        foreach ($teams as $team) {
+            $goalScored = 0;
+            $goalConceded = 0;
+
+            foreach ($team->getEncounters() as $encounter) {
+                if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitGreen()) {
+                    $goalScored += $encounter->getScoreGreen() ?? 0;
+                    $goalConceded += $encounter->getScoreBlue() ?? 0;
+                }
+            }
+
+            foreach ($team->getBlueTeamEncounters() as $encounter) {
+                if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitBlue()) {
+                    $goalScored += $encounter->getScoreBlue() ?? 0;
+                    $goalConceded += $encounter->getScoreGreen() ?? 0;
+                }
+            }
+
+            $teamStats[$team->getId()] = [
+                'goalScored' => $goalScored,
+                'goalConceded' => $goalConceded,
+                'goalAverage' => $goalScored - $goalConceded,
+            ];
+        }
+
+        usort($teams, function ($a, $b) use ($teamStats) {
+            if ($a->getTotalPoint() !== $b->getTotalPoint()) {
+                return $b->getTotalPoint() - $a->getTotalPoint();
+            }
+            return $teamStats[$b->getId()]['goalAverage'] - $teamStats[$a->getId()]['goalAverage'];
+        });
+
+        $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
+
+        // Vérifiez si un arbre existe sans le créer
+        $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
+
+        // Passez l'arbre seulement s'il existe
+        $tree = $knockout ? $this->buildTreeStructure($knockout->getMatches()->toArray(), $knockout->getDepth()) : null;
+
+
+
+
+        $matches = $encounterRepository->findBy(['tournament' => $tournament, 'roundNumber' => 1]);
+        $hasOneMatch = false;
+        foreach ($matches as $match) {
+            if ($match->getGreenTeam() && $match->getBlueTeam()) {
+                $hasOneMatch = true;
+                break;
             }
         }
 
-        // Matchs en tant qu'équipe bleue
-        foreach ($team->getBlueTeamEncounters() as $encounter) {
-            if ($encounter->getState() === 'Terminé' && !$encounter->isForfeitBlue()) {
-                $goalScored += $encounter->getScoreBlue() ?? 0;
-                $goalConceded += $encounter->getScoreGreen() ?? 0;
+        $hasCompletedMatch = false;
+
+        foreach ($matches as $match) {
+            if ($match->getState() === 'Terminé' && $match->getGreenTeam() && $match->getBlueTeam()) {
+                $hasCompletedMatch = true;
+                break;
             }
         }
 
-        $teamStats[$team->getId()] = [
-            'goalScored' => $goalScored,
-            'goalConceded' => $goalConceded,
-            'goalAverage' => $goalScored - $goalConceded
-        ];
-    }
+        $showNextRoundButton = false;
+        if ($knockout) {
+            $matchesByRound = [];
+            $allMatches = $encounterRepository->findBy(['knockoutTournament' => $knockout], ['roundNumber' => 'ASC']);
+            foreach ($allMatches as $match) {
+                $round = $match->getRoundNumber();
+                if (!isset($matchesByRound[$round])) {
+                    $matchesByRound[$round] = [];
+                }
+                $matchesByRound[$round][] = $match;
+            }
 
-    // Trier les équipes par points puis par goal average
-    usort($teams, function ($a, $b) use ($teamStats) {
-        if ($a->getTotalPoint() !== $b->getTotalPoint()) {
-            return $b->getTotalPoint() - $a->getTotalPoint();
+            // Vérifier le premier round non terminé
+            foreach ($matchesByRound as $roundNumber => $matches) {
+                $allFinished = true;
+                foreach ($matches as $match) {
+                    if ($match->getState() !== 'Terminé') {
+                        $allFinished = false;
+                        break;
+                    }
+                }
+                if ($allFinished) {
+                    continue; // Round terminé, passe au suivant
+                }
+
+                // Round non terminé trouvé : on ne montre pas le bouton
+                $showNextRoundButton = false;
+                break;
+            }
+
+            // Si tous les matchs d'un round sont terminés, afficher le bouton pour le round suivant
+            $showNextRoundButton = $allFinished;
         }
-        return $teamStats[$b->getId()]['goalAverage'] - $teamStats[$a->getId()]['goalAverage'];
-    });
 
-    // Récupérer les rencontres liées au tournoi
-    $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
+        $showAdjustButton = false;
+
+        if ($knockout) {
+            // Récupérer les matchs du premier round
+            $firstRoundMatches = $encounterRepository->findBy([
+                'knockoutTournament' => $knockout,
+                'roundNumber' => 1,
+            ]);
+
+            // Vérifier la profondeur optimale
+            $optimalDepth = $this->getOptimalDepth(count($teams));
+
+            if ($tree && !empty($firstRoundMatches) && $knockout->getDepth() !== $optimalDepth && $hasOneMatch) {
+                $showAdjustButton = true;
+            }
+        }
+
+        $matches = $encounterRepository->findBy(['tournament' => $tournament]);
 
     return $this->render('championnats/tournoiDetails.html.twig', [
         'controller_name' => 'TournoisController',
@@ -146,9 +230,17 @@ public function indexTournoisDetails(
         'tournament' => $tournament,
         'teams' => $teams,
         'teamStats' => $teamStats,
-        'encounters' => $encounters, // Ajouter les rencontres au rendu
+        'encounters' => $encounters, // Ajouter les rencontres au rendu,
+        'tree' => $tree,
+        'matches' => $matches,
+        'hasCompletedMatch' => $hasCompletedMatch,
+        'showAdjustButton' => $knockout && $tree && $showAdjustButton,
+        'showNextRoundButton' => $showNextRoundButton,
     ]);
 }
+
+
+
 
 
     #[Route('/set-score-done/{tournamentId}', name: 'app_admin_set_score_done', methods: 'POST')]
@@ -170,7 +262,6 @@ public function indexTournoisDetails(
         $equipeVerte = $teamRepository->find($equipeVerteId);
 
         if (!$tournament || !$equipeBleue || !$equipeVerte) {
-            $this->addFlash('error', 'Données invalides.');
             return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
         }
 
@@ -198,7 +289,6 @@ public function indexTournoisDetails(
         }
 
         if (!$encounter) {
-            $this->addFlash('error', 'Aucune rencontre trouvée pour ces équipes.');
             return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
         }
 
@@ -271,12 +361,12 @@ public function indexTournoisDetails(
         $entityManager->persist($equipeVerte);
         $entityManager->flush();
 
-        $this->addFlash('success', 'Les scores ont été mis à jour avec succès.');
         return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
     }
 
     #[Route('/generate-matches/{tournamentId}', name: 'app_generate_matches', methods: ['GET'])]
-    public function generateMatches(int $tournamentId,TournamentRepository $tournamentRepository,MatchGeneratorService $matchGenerator,LoggerInterface $logger): JsonResponse {
+    public function generateMatches(int $tournamentId, TournamentRepository $tournamentRepository, MatchGeneratorService $matchGenerator, LoggerInterface $logger): JsonResponse
+    {
         try {
             $tournament = $tournamentRepository->find($tournamentId);
             if (!$tournament) {
@@ -334,31 +424,535 @@ public function indexTournoisDetails(
         }
     }
 
-
-    #[Route('/planning-tournament/{tournamentId}', name: 'app_planning_tournament')]
-    public function getEncounter(
-        int $tournamentId,
+    #[Route('/tournoi/{id}', name: 'app_tournoi')]
+    public function showTournamentTree(
+        int $id,
         TournamentRepository $tournamentRepository,
-        EncounterRepository $encounterRepository
+        KnockoutTournamentRepository $knockoutRepository,
+        EncounterRepository $encounterRepository,
+        EntityManagerInterface $entityManager,
+        Request $request
     ): Response {
-        // Récupérer le tournoi
-        $tournament = $tournamentRepository->find($tournamentId);
-
+        $tournament = $tournamentRepository->find($id);
         if (!$tournament) {
-            throw $this->createNotFoundException('Tournoi introuvable.');
+            throw $this->createNotFoundException('Tournoi non trouvé.');
         }
 
-        // Récupérer les rencontres associées au tournoi
-        $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
+        $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
 
-        // Récupérer l'utilisateur
-        $user = $this->getUser();
+        // Créer l'arbre s'il n'existe pas
+        if (!$knockout) {
+            $knockout = new KnockoutTournament();
+            $knockout->setTournament($tournament);
+            $knockout->setDepth(3); // Exemple : profondeur par défaut
+            $entityManager->persist($knockout);
+            $entityManager->flush();
 
-        // Transmettre les variables au template
-        return $this->render('championnats/planningChampionnat.html.twig', [
+            // Créer les rencontres du premier round
+            $this->createFirstRoundOnly($tournament, $knockout, $entityManager);
+        }
+
+        // Générer la structure de l'arbre
+        $tree = $this->buildTreeStructure($knockout->getMatches()->toArray(), $knockout->getDepth());
+
+        return $this->render('championnats/tournoi.html.twig', [
             'tournament' => $tournament,
-            'encounters' => $encounters,
-            'user' => $user,
+            'tree' => $tree,
+            'knockout' => $knockout
         ]);
+    }
+
+    private function createFirstRoundOnly(
+        Tournament $tournament,
+        KnockoutTournament $knockout,
+        EntityManagerInterface $entityManager
+    ): void {
+        $numMatches = pow(2, $knockout->getDepth() - 1);
+
+        for ($i = 0; $i < $numMatches; $i++) {
+            $encounter = new Encounter();
+            $encounter->setTournament($tournament)
+                ->setKnockoutTournament($knockout)
+                ->setRoundNumber(1)
+                ->setKnockout(true)
+                ->setState('À venir')
+                ->setGreenTeam(null)
+                ->setBlueTeam(null);
+
+            $entityManager->persist($encounter);
+        }
+        $entityManager->flush();
+    }
+
+    private function buildTreeStructure(array $matches, int $depth): array
+    {
+        $tree = [];
+
+        for ($round = 1; $round <= $depth; $round++) {
+            $roundMatches = array_filter($matches, fn($m) => $m->getRoundNumber() === $round);
+            $matchesData = [];
+            $expectedMatches = pow(2, $depth - $round);
+
+            foreach ($roundMatches as $match) {
+                $matchesData[] = [
+                    'id' => $match->getId(),
+                    'team1' => $match->getGreenTeam()?->getTeamName() ?? 'En attente',
+                    'team2' => $match->getBlueTeam()?->getTeamName() ?? 'En attente',
+                    'score1' => $match->getScoreGreen(),
+                    'score2' => $match->getScoreBlue(),
+                    'state' => $match->getState()
+                ];
+            }
+
+            while (count($matchesData) < $expectedMatches) {
+                $matchesData[] = [
+                    'id' => null,
+                    'team1' => 'En attente',
+                    'team2' => 'En attente',
+                    'score1' => null,
+                    'score2' => null,
+                    'state' => 'À venir'
+                ];
+            }
+
+            $tree[] = [
+                'round' => $round === $depth ? 'Finale' : "Round $round",
+                'matches' => $matchesData
+            ];
+        }
+
+        return $tree;
+    }
+
+    #[Route('/tournois-nomtournois/{id}/create-tree', name: 'create_knockout_tournament', methods: ['POST'])]
+    public function createKnockoutTournament(
+        int $id,
+        Request $request,
+        TournamentRepository $tournamentRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        if (!$request->isMethod('POST')) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_ORGANIZER')) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+        $tournament = $tournamentRepository->find($id);
+
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournoi non trouvé.');
+        }
+
+        $existingKnockout = $entityManager->getRepository(KnockoutTournament::class)->findOneBy(['tournament' => $tournament]);
+        if ($existingKnockout) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+        // Récupérer la profondeur choisie dans le formulaire
+        $depth = (int) $request->request->get('treeDepth', 0);
+
+        if ($depth < 1 || $depth > 5) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        // Créer le KnockoutTournament
+        $knockout = new KnockoutTournament();
+        $knockout->setTournament($tournament);
+        $knockout->setDepth($depth);
+        $entityManager->persist($knockout);
+        $entityManager->flush();
+
+        // Ajouter les rencontres du premier round uniquement
+        $numMatches = pow(2, $depth - 1);
+        for ($i = 0; $i < $numMatches; $i++) {
+            $encounter = new Encounter();
+            $encounter->setTournament($tournament)
+                ->setKnockoutTournament($knockout)
+                ->setRoundNumber(1)
+                ->setKnockout(true)
+                ->setState('À venir')
+                ->setGreenTeam(null)
+                ->setBlueTeam(null);
+
+            $entityManager->persist($encounter);
+        }
+
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+    #[Route('tournois-nomtournois/{id}/delete-tree', name: 'delete_tournament_tree')]
+    public function delTree(
+        int $id,
+        TournamentRepository $tournamentRepository,
+        KnockoutTournamentRepository $knockoutRepository,
+        EncounterRepository $encounterRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_ORGANIZER')) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+        $tournament = $tournamentRepository->find($id);
+
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournament not found.');
+        }
+
+        $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
+
+        if ($knockout) {
+            // Delete all encounters related to the knockout tournament
+            $encounters = $encounterRepository->findBy(['knockoutTournament' => $knockout]);
+            foreach ($encounters as $encounter) {
+                $entityManager->remove($encounter);
+            }
+
+            // Delete the knockout tournament
+            $entityManager->remove($knockout);
+            $entityManager->flush();
+        } else {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+    #[Route('tournois-nomtournois/{id}/add-tree', name: 'add_teams_to_tournament')]
+    public function addTeamsToTournament(
+        int $id,
+        TournamentRepository $tournamentRepository,
+        KnockoutTournamentRepository $knockoutRepository,
+        EncounterRepository $encounterRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_ORGANISATEUR')) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+        $tournament = $tournamentRepository->find($id);
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournament not found.');
+        }
+
+        $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
+        if (!$knockout) {
+            throw $this->createNotFoundException('Knockout tournament not found.');
+        }
+        $firstRoundMatches = $encounterRepository->findBy([
+            'knockoutTournament' => $knockout,
+            'roundNumber' => 1
+        ]);
+
+        foreach ($firstRoundMatches as $match) {
+            if ($match->getGreenTeam() || $match->getBlueTeam()) {
+                return $this->redirectToRoute('app_tournois', ['id' => $id]);
+            }
+        }
+
+        // Récupérer les équipes approuvées et les trier par points
+        $teams = array_filter(
+            $tournament->getTeamId()->toArray(),
+            fn($team) => $team->getStatus() === 'approved'
+        );
+        usort($teams, fn($a, $b) => $b->getTotalPoint() <=> $a->getTotalPoint());
+
+        // Récupérer les matchs du premier round
+        $firstRoundMatches = $encounterRepository->findBy([
+            'knockoutTournament' => $knockout,
+            'roundNumber' => 1
+        ]);
+
+        // Assigner les équipes aux matchs existants
+        foreach ($firstRoundMatches as $index => $match) {
+            // Si le match est déjà terminé, on ne le modifie pas
+            if ($match->getState() === 'Terminé') {
+                continue;
+            }
+
+            // Équipe verte (première équipe du match)
+            if (isset($teams[$index * 2])) {
+                $match->setGreenTeam($teams[$index * 2]);
+
+                // Équipe bleue (deuxième équipe du match)
+                if (isset($teams[$index * 2 + 1])) {
+                    $match->setBlueTeam($teams[$index * 2 + 1]);
+                    if ($match->getState() !== 'Terminé') {
+                        $match->setState('À venir');
+                    }
+                } else {
+                    // Victoire par forfait si pas d'adversaire
+                    if ($match->getState() !== 'Terminé') {
+                        $match->setState('Terminé');
+                        $match->setScoreGreen(1);
+                        $match->setScoreBlue(0);
+                    }
+                }
+            } else {
+                // Si pas d'équipe verte, le match est automatiquement fini
+                $match->setGreenTeam(null);
+                $match->setBlueTeam(null);
+                $match->setState('Terminé');
+                $match->setScoreGreen(0);
+                $match->setScoreBlue(0);
+            }
+        }
+
+        $entityManager->flush();
+
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+    #[Route('/tournois-nomtournois/{id}/adjust-tree', name: 'adjust_tournament_tree')]
+    public function adjustTree(
+        int $id,
+        TournamentRepository $tournamentRepository,
+        KnockoutTournamentRepository $knockoutRepository,
+        EncounterRepository $encounterRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_ORGANISATEUR')) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+        $tournament = $tournamentRepository->find($id);
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournament not found.');
+        }
+
+        $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
+        if (!$knockout) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+
+        $teams = array_filter($tournament->getTeamId()->toArray(), fn($team) => $team->getStatus() === 'approved');
+        $optimalDepth = $this->getOptimalDepth(count($teams));
+
+        if ($knockout->getDepth() !== $optimalDepth) {
+            // Supprimer uniquement les matchs du premier round où deux équipes fantômes s'affrontent
+            $firstRoundMatches = $encounterRepository->findBy([
+                'knockoutTournament' => $knockout,
+                'roundNumber' => 1
+            ]);
+
+
+            $hasOneMatch = false;
+            foreach ($firstRoundMatches as $match) {
+                if ($match->getGreenTeam() && $match->getBlueTeam()) {
+                    $hasOneMatch = true;
+                    break;
+                }
+            }
+
+            if (!$hasOneMatch) {
+                return $this->redirectToRoute('app_tournois', ['id' => $id]);
+            }
+
+            foreach ($firstRoundMatches as $match) {
+                if ($match->getGreenTeam() === null && $match->getBlueTeam() === null) {
+                    $entityManager->remove($match);
+                }
+            }
+
+            // Mettre à jour la profondeur
+            $knockout->setDepth($optimalDepth);
+
+            $entityManager->flush();
+
+            // Rediriger vers add-teams pour réassigner les équipes
+            return $this->redirectToRoute('add_teams_to_tournament', [
+                'id' => $id
+            ]);
+        }
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+    private function getOptimalDepth(int $teamCount): int
+    {
+        // On compte le nombre de tours nécessaires
+        return max(1, ceil(log($teamCount, 2)));
+    }
+
+    #[Route('/tournois-nomtournois/{id}/next-tree', name: 'tournament_next_round')]
+    public function nextRound(
+        int $id,
+        TournamentRepository $tournamentRepository,
+        KnockoutTournamentRepository $knockoutRepository,
+        EncounterRepository $encounterRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $tournament = $tournamentRepository->find($id);
+        if (!$tournament) {
+            $this->addFlash('error', 'Tournoi non trouvé.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
+        if (!$knockout) {
+            $this->addFlash('error', 'Arbre de tournoi non trouvé.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        $allMatches = $encounterRepository->findBy(
+            ['knockoutTournament' => $knockout],
+            ['roundNumber' => 'ASC']
+        );
+
+        // Regrouper les matches par round
+        $matchesByRound = [];
+        foreach ($allMatches as $match) {
+            $round = $match->getRoundNumber();
+            if (!isset($matchesByRound[$round])) {
+                $matchesByRound[$round] = [];
+            }
+            $matchesByRound[$round][] = $match;
+        }
+
+        $currentRound = null;
+        ksort($matchesByRound);
+
+        foreach ($matchesByRound as $round => $matches) {
+            $allFinished = true;
+            foreach ($matches as $match) {
+                if ($match->getState() !== 'Terminé' && $match->getState() !== 'Annulé') {
+                    $allFinished = false;
+                    break;
+                }
+            }
+
+            if ($allFinished) {
+                $currentRound = $round;
+            } else {
+                break;
+            }
+        }
+
+        if ($currentRound === null) {
+            $this->addFlash('error', 'Aucun round terminé trouvé.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        // Si on atteint le dernier round
+        if ($currentRound === $knockout->getDepth()) {
+            $this->addFlash('info', 'Le tournoi est terminé.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        // Créer les matchs du prochain round
+        $winners = $this->getWinnersFromRound($matchesByRound[$currentRound]);
+        if (count($winners) < 2) {
+            $this->addFlash('error', 'Pas assez de gagnants pour le prochain round.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        $this->createNextRoundMatches(
+            $tournament,
+            $knockout,
+            $winners,
+            $currentRound + 1,
+            $encounterRepository,
+            $entityManager
+        );
+
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+
+
+
+
+    private function getWinnersFromRound(array $matches): array
+    {
+        $winners = [];
+        foreach ($matches as $match) {
+            if ($match->getState() === 'Terminé') {
+                $greenTeam = $match->getGreenTeam();
+                $blueTeam = $match->getBlueTeam();
+
+                // Gagnant automatique si le match est contre une équipe fantôme
+                if ($greenTeam && $blueTeam === null) {
+                    $winners[] = $greenTeam;
+                    continue;
+                }
+
+                if ($blueTeam && $greenTeam === null) {
+                    $winners[] = $blueTeam;
+                    continue;
+                }
+
+                // Cas où les deux équipes sont présentes
+                if ($greenTeam && $blueTeam) {
+                    // Gestion des forfaits
+                    if ($match->isForfeitGreen() && !$match->isForfeitBlue()) {
+                        $winners[] = $blueTeam; // Équipe bleue gagne car équipe verte forfait
+                    } elseif ($match->isForfeitBlue() && !$match->isForfeitGreen()) {
+                        $winners[] = $greenTeam; // Équipe verte gagne car équipe bleue forfait
+                    } elseif ($match->isForfeitGreen() && $match->isForfeitBlue()) {
+                        $winners[] = null; // Aucun gagnant, match annulé ou équipe fantôme gagnante
+                    } else {
+                        // Pas de forfaits, appliquer les règles normales
+                        if ($match->getScoreGreen() > $match->getScoreBlue()) {
+                            $winners[] = $greenTeam;
+                        } elseif ($match->getScoreGreen() < $match->getScoreBlue()) {
+                            $winners[] = $blueTeam;
+                        } else {
+                            // En cas d'égalité, comparer les points totaux
+                            $winner = ($greenTeam->getTotalPoint() > $blueTeam->getTotalPoint())
+                                ? $greenTeam
+                                : $blueTeam;
+                            $winners[] = $winner;
+                        }
+                    }
+                }
+            }
+        }
+        return $winners;
+    }
+
+
+
+    private function createNextRoundMatches(
+        Tournament $tournament,
+        KnockoutTournament $knockout,
+        array $winners,
+        int $nextRound,
+        EncounterRepository $encounterRepository,
+        EntityManagerInterface $entityManager
+    ): void {
+        $existingMatches = $encounterRepository->findBy([
+            'knockoutTournament' => $knockout,
+            'roundNumber' => $nextRound,
+        ]);
+
+        if (!empty($existingMatches)) {
+            dump("Matches for round $nextRound already exist");
+            return;
+        }
+
+        $numMatches = ceil(count($winners) / 2);
+        while (count($winners) < $numMatches * 2) {
+            $winners[] = null;
+        }
+
+        $pairs = array_chunk($winners, 2);
+        foreach ($pairs as $pair) {
+            $encounter = new Encounter();
+            $encounter->setTournament($tournament)
+                ->setKnockoutTournament($knockout)
+                ->setRoundNumber($nextRound)
+                ->setKnockout(true)
+                ->setGreenTeam($pair[0] ?? null)
+                ->setBlueTeam($pair[1] ?? null)
+                ->setState($pair[1] === null ? 'Terminé' : 'À venir');
+
+            if ($pair[1] === null && $pair[0] !== null) {
+                $encounter->setScoreGreen(1);
+                $encounter->setScoreBlue(0);
+            }
+
+            $entityManager->persist($encounter);
+        }
+
+        $entityManager->flush();
     }
 }

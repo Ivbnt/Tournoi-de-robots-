@@ -43,6 +43,24 @@ class Encounter
     #[ORM\Column(type: 'boolean', nullable: true)]
     private ?bool $isForfeitGreen = null;
 
+    #[ORM\Column]
+    private ?bool $isKnockout = false;
+
+    #[ORM\Column]
+    private bool $isThirdPlace = false;
+
+    public function getIsThirdPlace(): bool
+    {
+        return $this->isThirdPlace;
+    }
+
+    public function setIsThirdPlace(bool $isThirdPlace): self
+    {
+        $this->isThirdPlace = $isThirdPlace;
+        return $this;
+    }
+
+
     public function getId(): ?int
     {
         return $this->id;
@@ -169,4 +187,17 @@ class Encounter
 
         return $this;
     }
+
+    public function isKnockout(): ?bool
+    {
+        return $this->isKnockout;
+    }
+
+    public function setKnockout(bool $isKnockout): static
+    {
+        $this->isKnockout = $isKnockout;
+
+        return $this;
+    }
+
 }
