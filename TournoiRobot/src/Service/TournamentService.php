@@ -18,7 +18,7 @@ class TournamentService{
             ->where('t.endDate >= :currentTime')
             ->setParameter('currentTime', new \DateTime())
             ->orderBy('t.startDate', 'ASC');
-            return $qb->getQuery()->getResult();
+            return $qb->getQuery()->getResult() === null ? null : $qb->getQuery()->getResult();
         }
 
     public function endedTournament(TournamentRepository $tournamentRepository): array 
