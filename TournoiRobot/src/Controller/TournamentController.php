@@ -8,6 +8,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use app\Repository\EncounterRepository;
+use Monolog\Logger;
 
 class TournamentController extends AbstractController
 {
@@ -19,9 +21,12 @@ class TournamentController extends AbstractController
     }
 
     #[Route('/tournois-dashboard/{tournamentId}/generate-matches', name: 'app_tournament_generate_matches', methods: ['POST'])]
-    public function generateMatches(Tournament $tournament): JsonResponse
+    public function generateMatches(Tournament $tournament, 
+    EncounterRepository $encounterRepository,
+    Logger $logger,
+    ): JsonResponse
     {
-        $result = $this->matchGenerator->generateMatches($tournament);
+        $result = $this->matchGenerator->generateMatche($tournament, $encounterRepository, $logger);
 
         if (!$result['success']) {
             return new JsonResponse(['error' => $result['message']], 400);

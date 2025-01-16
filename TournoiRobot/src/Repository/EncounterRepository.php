@@ -3,8 +3,10 @@
 namespace App\Repository;
 
 use App\Entity\Encounter;
+use App\Entity\Team;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\Tournament;
 
 /**
  * @extends ServiceEntityRepository<Encounter>
@@ -22,6 +24,17 @@ class EncounterRepository extends ServiceEntityRepository
         if ($flush) {
             $this->getEntityManager()->flush();
         }
+    }
+
+    public function findByTeamAndTournament(Team $team, Tournament $tournament): array
+    {
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.tournament = :tournament')
+            ->andWhere('(e.greenTeam = :team OR e.blueTeam = :team)')
+            ->setParameter('tournament', $tournament)
+            ->setParameter('team', $team)
+            ->getQuery()
+            ->getResult();
     }
 
     //    /**

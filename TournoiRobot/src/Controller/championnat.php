@@ -432,20 +432,17 @@ class championnat extends AbstractController
     }
 
     #[Route('/generate-matches/{tournamentId}', name: 'app_generate_matches', methods: ['GET'])]
-    public function generateMatches(
-        int $tournamentId,
-        TournamentRepository $tournamentRepository,
-        MatchGeneratorService $matchGenerator,
-        LoggerInterface $logger
-    ): JsonResponse {
+    public function generateMatches(int $tournamentId,
+    TournamentRepository $tournamentRepository,MatchGeneratorService $matchGenerator,
+    LoggerInterface $logger,
+    EncounterRepository $encounterRepository): JsonResponse {
         try {
             $tournament = $tournamentRepository->find($tournamentId);
             if (!$tournament) {
                 return new JsonResponse(['error' => 'Tournament not found'], 404);
             }
 
-            // Generate matches using the service
-            $result = $matchGenerator->generateMatches($tournament, $logger);
+            $result = $matchGenerator->generateMatche($tournament, $encounterRepository, $logger);
 
             if (!$result['success']) {
                 return new JsonResponse(['error' => $result['message']], 400);
