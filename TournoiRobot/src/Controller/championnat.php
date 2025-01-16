@@ -25,15 +25,18 @@ use Psr\Log\LoggerInterface;
 use App\Entity\KnockoutTournament;
 use App\Repository\KnockoutTournamentRepository;
 use Doctrine\ORM\Mapping\Id;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 
 class championnat extends AbstractController
 {
     private TournamentService $tournamentService;
+    private string $projectDir;
 
-    public function __construct(TournamentService $tournamentService)
+    public function __construct(KernelInterface $kernel, TournamentService $tournamentService)
     {
         $this->tournamentService = $tournamentService;
+        $this->projectDir = $kernel->getProjectDir();
     }
 
     #[Route('/championnat', name: 'app_championnat')]
@@ -73,6 +76,15 @@ class championnat extends AbstractController
             return $this->redirectToRoute('app_home');
         }
 
+        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
+        $isScheduleGenerated = file_exists($jsonFilePath);
+
+        // Si le fichier JSON existe, chargez les données pour les afficher
+        $schedule = null;
+        if ($isScheduleGenerated) {
+            $schedule = json_decode(file_get_contents($jsonFilePath), true);
+        }
+
         return $this->render('championnats/tournoisDashBoard.html.twig', [
             'controller_name' => 'TournoisController',
             'user' => $user,
@@ -81,6 +93,8 @@ class championnat extends AbstractController
             'form' => $form,
             'hasEncounters' => $hasEncounters,
             'encounters' => $encounters,
+            'schedule' => $schedule,
+            'isScheduleGenerated' => $isScheduleGenerated
 
         ]);
     }
@@ -91,7 +105,8 @@ class championnat extends AbstractController
         TournamentRepository $tournamentRepository,
         TeamRepository $teamRepository,
         KnockoutTournamentRepository $knockoutRepository,
-        EncounterRepository $encounterRepository
+        EncounterRepository $encounterRepository,
+        string $projectDir = null,
     ): Response {
         $user = $this->getUser();
         $tournament = $tournamentRepository->find($id);
@@ -224,7 +239,15 @@ class championnat extends AbstractController
             }
         }
 
-        $matches = $encounterRepository->findBy(['tournament' => $tournament]);
+
+        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
+        $isScheduleGenerated = file_exists($jsonFilePath);
+
+        // Si le fichier JSON existe, chargez les données pour les afficher
+        $schedule = null;
+        if ($isScheduleGenerated) {
+            $schedule = json_decode(file_get_contents($jsonFilePath), true);
+        }
 
         return $this->render('championnats/tournoiDetails.html.twig', [
             'controller_name' => 'TournoisController',
@@ -232,12 +255,14 @@ class championnat extends AbstractController
             'tournament' => $tournament,
             'teams' => $teams,
             'teamStats' => $teamStats,
-            'encounters' => $encounters, // Ajouter les rencontres au rendu,
+            'encounters' => $encounters,
             'tree' => $tree,
             'matches' => $matches,
             'hasCompletedMatch' => $hasCompletedMatch,
             'showAdjustButton' => $knockout && $tree && $showAdjustButton,
             'showNextRoundButton' => $showNextRoundButton,
+            'schedule' => $schedule,
+            'isScheduleGenerated' => $isScheduleGenerated
         ]);
     }
 
@@ -1082,4 +1107,303 @@ class championnat extends AbstractController
             return new JsonResponse(['error' => $e->getMessage()], 500);
         }
     }
+
+    #[Route('/generate-schedule/{id}', name: 'app_generate_schedule', methods: ['POST'])]
+    public function generateSchedule(
+        int $id,
+        Request $request,
+        TournamentRepository $tournamentRepository,
+        EncounterRepository $encounterRepository
+    ): Response {
+        $tournament = $tournamentRepository->find($id);
+
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournoi non trouvé.');
+        }
+
+        // Récupérer les paramètres du formulaire
+        $dayStart = $request->request->get('dayStart', '09:00');
+        $dayEnd = $request->request->get('dayEnd', '18:00');
+        $matchDuration = (int) $request->request->get('matchDuration', 60); // en minutes
+        $numberOfDays = (int) $request->request->get('numberOfDays', 1);
+
+        // Récupérer les rencontres
+        $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
+
+        $currentDay = $tournament->getStartDate();
+        $currentTime = new \DateTime($dayStart);
+        $dayEndTime = new \DateTime($dayEnd);
+        $scheduleMatches = [];
+
+        foreach ($encounters as $encounter) {
+            // Ignorer les matchs entre deux équipes null
+            if ($encounter->getBlueTeam() === null && $encounter->getGreenTeam() === null) {
+                continue;
+            }
+
+            // Passer à un nouveau jour si l'heure dépasse la fin de la journée
+            if ($currentTime >= $dayEndTime) {
+                $currentTime = new \DateTime($dayStart);
+                $currentDay->modify('+1 day');
+                if (--$numberOfDays < 0) {
+                    break;
+                }
+            }
+
+            // Ajouter une pause déjeuner à 12:00
+            if ($currentTime->format('H:i') === '12:00') {
+                $scheduleMatches[] = [
+                    'time' => $currentDay->format('Y-m-d') . ' 12:00',
+                    'blueTeam' => null,
+                    'greenTeam' => null,
+                    'state' => 'Pause déjeuner',
+                ];
+                $currentTime->modify('+120 minutes'); // Pause de 2 heures
+            }
+
+            // Ajouter le match (sans les scores)
+            $scheduleMatches[] = [
+                'time' => $currentDay->format('Y-m-d') . ' ' . $currentTime->format('H:i'),
+                'blueTeam' => $encounter->getBlueTeam()?->getTeamName(),
+                'greenTeam' => $encounter->getGreenTeam()?->getTeamName(),
+                'state' => $encounter->getState(),
+                'roundNumber' => $encounter->getRoundNumber(),
+            ];
+
+            // Avancer l'heure pour le prochain match
+            $currentTime->modify("+{$matchDuration} minutes");
+        }
+
+        $schedule = [
+            'dayStart' => $dayStart,
+            'dayEnd' => $dayEnd,
+            'matchDuration' => $matchDuration,
+            'numberOfDays' => $numberOfDays,
+            'matches' => $scheduleMatches,
+        ];
+
+        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
+        file_put_contents($jsonFilePath, json_encode($schedule, JSON_PRETTY_PRINT));
+
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+    #[Route('/update-schedule/{id}', name: 'app_update_schedule', methods: ['POST'])]
+    public function updateSchedule(
+        int $id,
+        TournamentRepository $tournamentRepository,
+        EncounterRepository $encounterRepository
+    ): Response {
+        $tournament = $tournamentRepository->find($id);
+
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournoi non trouvé.');
+        }
+
+        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
+
+        if (!file_exists($jsonFilePath)) {
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        // Charger les paramètres existants du planning
+        $existingSchedule = json_decode(file_get_contents($jsonFilePath), true);
+        $dayStart = $existingSchedule['dayStart'];
+        $dayEnd = $existingSchedule['dayEnd'];
+        $matchDuration = $existingSchedule['matchDuration'];
+        $numberOfDays = $existingSchedule['numberOfDays'];
+
+        // Supprimer l'ancien planning pour le remplacer
+        $scheduleMatches = [];
+
+        $currentDay = $tournament->getStartDate();
+        $currentTime = new \DateTime($dayStart);
+        $dayEndTime = new \DateTime($dayEnd);
+
+        $allEncounters = $encounterRepository->findBy(['tournament' => $tournament]);
+
+        foreach ($allEncounters as $encounter) {
+            // Ignorer les matchs entre deux équipes null
+            if ($encounter->getBlueTeam() === null && $encounter->getGreenTeam() === null) {
+                continue;
+            }
+
+            // Passer à un nouveau jour si l'heure dépasse la fin de la journée
+            if ($currentTime >= $dayEndTime) {
+                $currentTime = new \DateTime($dayStart);
+                $currentDay->modify('+1 day');
+                if (--$numberOfDays < 0) {
+                    break;
+                }
+            }
+
+            // Ajouter une pause déjeuner à 12:00
+            if ($currentTime->format('H:i') === '12:00') {
+                $scheduleMatches[] = [
+                    'time' => $currentDay->format('Y-m-d') . ' 12:00',
+                    'blueTeam' => null,
+                    'greenTeam' => null,
+                    'state' => 'Pause déjeuner',
+                ];
+                $currentTime->modify('+120 minutes'); // Pause de 2 heures
+            }
+
+            // Ajouter le match (sans les scores)
+            $scheduleMatches[] = [
+                'time' => $currentDay->format('Y-m-d') . ' ' . $currentTime->format('H:i'),
+                'blueTeam' => $encounter->getBlueTeam()?->getTeamName(),
+                'greenTeam' => $encounter->getGreenTeam()?->getTeamName(),
+                'state' => $encounter->getState(),
+                'roundNumber' => $encounter->getRoundNumber(),
+            ];
+
+            // Avancer l'heure pour le prochain match
+            $currentTime->modify("+{$matchDuration} minutes");
+        }
+
+        // Créer le nouveau planning
+        $updatedSchedule = [
+            'dayStart' => $dayStart,
+            'dayEnd' => $dayEnd,
+            'matchDuration' => $matchDuration,
+            'numberOfDays' => $numberOfDays,
+            'matches' => $scheduleMatches,
+        ];
+
+        // Écraser l'ancien JSON avec le nouveau planning
+        file_put_contents($jsonFilePath, json_encode($updatedSchedule, JSON_PRETTY_PRINT));
+
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+    #[Route('/import-schedule/{id}', name: 'app_import_schedule', methods: ['POST'])]
+    public function importSchedule(
+        int $id,
+        Request $request,
+        TournamentRepository $tournamentRepository
+    ): Response {
+        $tournament = $tournamentRepository->find($id);
+
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournoi non trouvé.');
+        }
+
+        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
+
+        // Vérifier si un planning existe déjà
+        if (file_exists($jsonFilePath)) {
+            $this->addFlash('error', 'Un planning existe déjà pour ce tournoi.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        // Récupérer le fichier téléchargé
+        $uploadedFile = $request->files->get('scheduleFile');
+
+        if (!$uploadedFile || $uploadedFile->getClientOriginalExtension() !== 'json') {
+            $this->addFlash('error', 'Veuillez importer un fichier JSON valide.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        // Valider et sauvegarder le fichier
+        try {
+            $scheduleData = json_decode(file_get_contents($uploadedFile->getPathname()), true);
+
+            // Valider la structure du JSON
+            if (!isset($scheduleData['matches'], $scheduleData['dayStart'], $scheduleData['dayEnd'], $scheduleData['matchDuration'], $scheduleData['numberOfDays'])) {
+                $this->addFlash('error', 'Fichier JSON invalide ou structure incorrecte.');
+                return $this->redirectToRoute('app_tournois', ['id' => $id]);
+            }
+
+            // Enregistrer le fichier dans le dossier des plannings
+            file_put_contents($jsonFilePath, json_encode($scheduleData, JSON_PRETTY_PRINT));
+
+            $this->addFlash('success', 'Le planning a été importé avec succès.');
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'Une erreur est survenue lors de l\'importation : ' . $e->getMessage());
+        }
+
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+    #[Route('/delete-schedule/{id}', name: 'app_delete_schedule', methods: ['POST'])]
+    public function deleteSchedule(
+        int $id,
+        TournamentRepository $tournamentRepository
+    ): Response {
+        $tournament = $tournamentRepository->find($id);
+
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournoi non trouvé.');
+        }
+
+        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
+
+        // Vérifier si le fichier existe
+        if (!file_exists($jsonFilePath)) {
+            $this->addFlash('error', 'Aucun planning trouvé pour ce tournoi.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        try {
+            // Supprimer le fichier
+            unlink($jsonFilePath);
+            $this->addFlash('success', 'Le planning a été supprimé avec succès.');
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'Erreur lors de la suppression du planning : ' . $e->getMessage());
+        }
+
+        return $this->redirectToRoute('app_tournois', ['id' => $id]);
+    }
+
+    #[Route('/export-ical/{id}', name: 'app_export_ical', methods: ['GET'])]
+    public function exportIcal(int $id, TournamentRepository $tournamentRepository): Response
+    {
+        $tournament = $tournamentRepository->find($id);
+
+        if (!$tournament) {
+            throw $this->createNotFoundException('Tournoi non trouvé.');
+        }
+
+        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
+
+        if (!file_exists($jsonFilePath)) {
+            $this->addFlash('error', 'Aucun planning trouvé pour ce tournoi.');
+            return $this->redirectToRoute('app_tournois', ['id' => $id]);
+        }
+
+        $schedule = json_decode(file_get_contents($jsonFilePath), true);
+        $events = $schedule['matches'] ?? [];
+
+        // Construire le contenu iCal
+        $ical = "BEGIN:VCALENDAR\r\n";
+        $ical .= "VERSION:2.0\r\n";
+        $ical .= "PRODID:-//VotreOrganisation//NONSGML v1.0//EN\r\n";
+
+        foreach ($events as $event) {
+            if (isset($event['time'], $event['blueTeam'], $event['greenTeam']) && $event['blueTeam'] && $event['greenTeam']) {
+                $startTime = new \DateTime($event['time']);
+                $endTime = clone $startTime;
+                $endTime->modify('+60 minutes'); // Durée par défaut de 1 heure, ajustez si nécessaire
+
+                $ical .= "BEGIN:VEVENT\r\n";
+                $ical .= "UID:" . uniqid() . "@votreorganisation.com\r\n";
+                $ical .= "DTSTAMP:" . $startTime->format('Ymd\THis\Z') . "\r\n";
+                $ical .= "DTSTART:" . $startTime->format('Ymd\THis\Z') . "\r\n";
+                $ical .= "DTEND:" . $endTime->format('Ymd\THis\Z') . "\r\n";
+                $ical .= "SUMMARY:Match: " . $event['blueTeam'] . " vs " . $event['greenTeam'] . "\r\n";
+                $ical .= "DESCRIPTION:État: " . ($event['state'] ?? 'À venir') . "\r\n";
+                $ical .= "END:VEVENT\r\n";
+            }
+        }
+
+        $ical .= "END:VCALENDAR\r\n";
+
+        // Retourner le fichier iCal en réponse
+        $response = new Response($ical);
+        $response->headers->set('Content-Type', 'text/calendar');
+        $response->headers->set('Content-Disposition', 'attachment; filename="tournament_' . $id . '.ics"');
+
+        return $response;
+    }
+
 }
