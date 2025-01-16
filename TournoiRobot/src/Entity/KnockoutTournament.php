@@ -24,6 +24,11 @@ class KnockoutTournament
     #[ORM\OneToMany(targetEntity: Encounter::class, mappedBy: 'knockoutTournament')]
     private Collection $matches;
 
+
+    #[ORM\ManyToOne(inversedBy: 'knockoutTournaments')]
+    private ?Tournament $tournament = null;
+
+
     public function __construct()
     {
         $this->matches = new ArrayCollection();
@@ -75,5 +80,18 @@ class KnockoutTournament
 
         return $this;
     }
+
+    public function getTournament(): ?Tournament
+    {
+        return $this->tournament;
+    }
+
+    public function setTournament(?Tournament $tournament): static
+    {
+        $this->tournament = $tournament;
+
+        return $this;
+    }
+
 
 }

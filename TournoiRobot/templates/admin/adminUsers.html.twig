@@ -8,88 +8,318 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <style>
+        /* Suppression de la barre de défilement tout en permettant le défilement */
         #user-list-container {
             height: 400px; /* Hauteur fixe pour le module */
-            overflow-y: auto; /* Active le défilement si nécessaire */
+            overflow-y: scroll; /* Permet le défilement */
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
         }
 
-        #user-list::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        #user-list::-webkit-scrollbar-thumb {
-            background-color: #555; /* Couleur de la barre */
-            border-radius: 4px;
-        }
-
-        #user-list::-webkit-scrollbar-thumb:hover {
-            background-color: #888; /* Couleur au survol */
+        #user-list-container::-webkit-scrollbar {
+            display: none; /* Safari and Chrome */
         }
     </style>
+</head>
+
+<body class="bg-gray-900 text-gray-100 font-sans">
+    {% include 'navbar.html.twig' %}
+
+    <div class="flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700 hidden md:block">
+            <h2 class="text-lg font-semibold">Menu</h2>
+            <ul class="space-y-2">
+                <li><a href="{{ path('app_adminIndex') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Tableau de bord</a></li>
+                <li><a href="{{ path('app_admin_list_users') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Utilisateurs</a></li>
+                <li><a href="{{ path('app_adminTeam') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Équipes</a></li>
+                <li><a href="{{ path('app_adminTournament') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Créer Tournois</a></li>
+                <li><a href="{{ path('app_championnat') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Tournois</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex flex-col items-center justify-center flex-1 min-h-screen p-4">
+            <!-- Titre principal -->
+            <h1 class="text-2xl md:text-3xl font-extrabold text-center text-white mb-8 md:mb-16 leading-normal tracking-[2px]">
+                Gestion des Utilisateurs Inscrits
+            </h1>
+
+            <!-- Module central -->
+            <div class="bg-gray-800 p-6 md:p-8 rounded-lg shadow-lg w-full max-w-4xl">
+                <!-- Barre de recherche -->
+                <div class="mb-4">
+                    <input 
+                        type="text" 
+                        id="search-input-users" 
+                        placeholder="Rechercher une personne (Nom Prénom)..."
+                        class="w-full p-3 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    >
+                </div>
+
+                <!-- Liste des utilisateurs avec pagination -->
+                <div id="user-list-container" class="mb-4">
+                    <ul id="user-list" class="space-y-4">
+                        {% for user in users %}
+                            <li 
+                                id="user-row-{{ user.id }}" 
+                                class="user-card flex flex-col sm:flex-row justify-between items-center bg-gray-700 p-4 rounded-md"
+                            >
+                                <span class="text-white text-center sm:text-left mb-2 sm:mb-0">
+                                    {{ user.userLastName }} {{ user.userFirstName }}
+                                </span>
+                                <div class="flex space-x-2">
+                                    <button 
+                                        title="Incarner" 
+                                        onclick="incarnerUser({{ user.id }})" 
+                                        class="text-white px-3 py-1 rounded hover:bg-gray-600"
+                                    >
+                                        <i class="fas fa-user"></i>
+                                    </button>
+                                    <button 
+                                        onclick="modifUser({{ user.id }})" 
+                                        class="text-white px-3 py-1 rounded hover:bg-gray-600"
+                                    >
+                                        <i class="fas fa-edit text-blue-500"></i>
+                                    </button>
+                                    {% if 'ROLE_ORGANISATEUR' in user.roles %}
+                                        <button 
+                                            onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" 
+                                            class="text-white px-3 py-1 rounded hover:bg-gray-600"
+                                        >
+                                            <i class="fas fa-star" style="color: yellow;"></i>
+                                        </button>
+                                    {% else %}
+                                        <button 
+                                            onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" 
+                                            class="text-white px-3 py-1 rounded hover:bg-gray-600"
+                                        >
+                                             <i class="fas fa-star" style="color: grey;"></i>
+                                        </button>
+                                    {% endif %}
+                                    <button 
+                                        onclick="delUser({{ user.id }})" 
+                                        class="text-white px-3 py-1 rounded hover:bg-gray-600"
+                                    >
+                                        <i class="fas fa-trash-alt text-red-500"></i>
+                                    </button>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Message aucun résultat -->
+                <div 
+                    id="no-results-message-users" 
+                    class="hidden text-center text-yellow-500 mt-4"
+                >
+                    Aucun utilisateur ne correspond à votre recherche.
+                </div>
+
+                <!-- Conteneur de pagination -->
+                <div id="pagination-container-users" class="flex justify-center space-x-2 mt-4 flex-wrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const searchInput = document.getElementById('search-input');
-            const userList = document.getElementById('user-list');
+            // 1) Récupère TOUTES les cartes "Utilisateur"
+            const allUserCards = Array.from(document.querySelectorAll('.user-card'));
 
-            searchInput.addEventListener('input', () => {
-                const filter = searchInput.value.toLowerCase();
-                const users = userList.getElementsByTagName('li');
+            // 2) Sélectionne la barre de recherche et le conteneur de pagination
+            const searchInput = document.getElementById('search-input-users');
+            const paginationContainer = document.getElementById('pagination-container-users');
 
-                let hasVisibleUser = false; // To check if any user matches the search
+            // 3) Variables de pagination
+            const itemsPerPage = 5;        
+            let currentPage = 1;
+            let filteredUsers = allUserCards.slice(); 
+            let totalPages = Math.ceil(filteredUsers.length / itemsPerPage) || 1;
 
-                for (let i = 0; i < users.length; i++) {
-                    const userName = users[i].getElementsByTagName('span')[0].textContent.toLowerCase();
-                    if (userName.indexOf(filter) > -1) {
-                        users[i].classList.remove('hidden');
-                        hasVisibleUser = true;
-                    } else {
-                        users[i].classList.add('hidden');
-                    }
+            // 4) Fonctions
+
+            function showUserPage(page) {
+                const startIndex = (page - 1) * itemsPerPage;
+                const endIndex   = startIndex + itemsPerPage;
+                
+                // On masque tout
+                allUserCards.forEach(card => card.classList.add('hidden'));
+
+                // On affiche seulement l'intervalle sur filteredUsers
+                for (let i = startIndex; i < endIndex && i < filteredUsers.length; i++) {
+                    filteredUsers[i].classList.remove('hidden');
                 }
 
-                // If no user matches, display a message
-                const noResultsMessage = document.getElementById('no-results-message');
-                if (hasVisibleUser) {
+                // Mise à jour des boutons
+                updatePaginationButtons();
+            }
+
+            function rebuildUserPagination() {
+                paginationContainer.innerHTML = '';
+                for (let p = 1; p <= totalPages; p++) {
+                    const btn = document.createElement('button');
+                    btn.textContent = p;
+                    btn.dataset.page = p;
+                    btn.classList.add(
+                        'px-3','py-1','rounded',
+                        'bg-gray-700','text-gray-300','font-semibold',
+                        'hover:bg-gray-600','transition',
+                        'focus:outline-none'
+                    );
+                    btn.addEventListener('click', () => {
+                        currentPage = p;
+                        showUserPage(currentPage);
+                    });
+                    paginationContainer.appendChild(btn);
+                }
+            }
+
+            function applyUserFilter() {
+                const searchText = (searchInput.value || '').toLowerCase().trim();
+
+                // Filtrer
+                filteredUsers = allUserCards.filter(card => {
+                    return card.textContent.toLowerCase().includes(searchText);
+                });
+
+                // Recalculer pages
+                totalPages = Math.ceil(filteredUsers.length / itemsPerPage) || 1;
+
+                // Reconstruire pagination
+                rebuildUserPagination();
+
+                // Afficher page 1
+                currentPage = 1;
+                showUserPage(currentPage);
+
+                // Afficher ou masquer le message aucun résultat
+                const noResultsMessage = document.getElementById('no-results-message-users');
+                if (filteredUsers.length > 0) {
                     noResultsMessage.classList.add('hidden');
                 } else {
                     noResultsMessage.classList.remove('hidden');
                 }
-            });
+            }
+
+            function updatePaginationButtons() {
+                const buttons = paginationContainer.querySelectorAll('button[data-page]');
+                buttons.forEach(btn => {
+                    btn.classList.remove('bg-yellow-600','text-white');
+                    btn.classList.add('bg-gray-700','text-gray-300');
+                });
+                const activeBtn = paginationContainer.querySelector(`button[data-page='${currentPage}']`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('bg-gray-700','text-gray-300');
+                    activeBtn.classList.add('bg-yellow-600','text-white');
+                }
+
+                // Bouton Précédent et Suivant
+                // Ajoutons des boutons "Précédent" et "Suivant" uniquement si nécessaire
+                // Pour une meilleure expérience mobile, on peut omettre ces boutons si le nombre de pages est faible
+                // Mais pour conserver la fonctionnalité, nous allons les ajouter
+
+                // Supprimer les anciens boutons "Précédent" et "Suivant" s'ils existent
+                const prevBtn = paginationContainer.querySelector('.prev-btn');
+                const nextBtn = paginationContainer.querySelector('.next-btn');
+                if (prevBtn) prevBtn.remove();
+                if (nextBtn) nextBtn.remove();
+
+                // Créer les boutons "Précédent" et "Suivant"
+                const newPrevBtn = document.createElement('button');
+                newPrevBtn.textContent = 'Précédent';
+                newPrevBtn.classList.add(
+                    'px-3','py-1','rounded',
+                    'bg-gray-700','text-gray-300','font-semibold',
+                    'hover:bg-gray-600','transition',
+                    'focus:outline-none', 'prev-btn'
+                );
+                newPrevBtn.disabled = currentPage === 1;
+                if (newPrevBtn.disabled) {
+                    newPrevBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    newPrevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+                newPrevBtn.addEventListener('click', () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        showUserPage(currentPage);
+                    }
+                });
+                paginationContainer.insertBefore(newPrevBtn, paginationContainer.firstChild);
+
+                const newNextBtn = document.createElement('button');
+                newNextBtn.textContent = 'Suivant';
+                newNextBtn.classList.add(
+                    'px-3','py-1','rounded',
+                    'bg-gray-700','text-gray-300','font-semibold',
+                    'hover:bg-gray-600','transition',
+                    'focus:outline-none', 'next-btn'
+                );
+                newNextBtn.disabled = currentPage === totalPages;
+                if (newNextBtn.disabled) {
+                    newNextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    newNextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+                newNextBtn.addEventListener('click', () => {
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        showUserPage(currentPage);
+                    }
+                });
+                paginationContainer.appendChild(newNextBtn);
+            }
+
+            // 5) Init
+            rebuildUserPagination();
+            showUserPage(currentPage);
+
+            if (searchInput) {
+                searchInput.addEventListener('input', applyUserFilter);
+            }
         });
 
+        // ----------- Fonctions AJAX (ajout rôle, suppression, incarnation, etc.) -----------
         function addRole(userId, role) {
-                const xhr = new XMLHttpRequest();
-                xhr.open('POST', '{{ path('app_admin_add_role') }}', true);
-                xhr.setRequestHeader('Content-Type', 'application/json');
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '{{ path('app_admin_add_role') }}', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
 
-                xhr.onreadystatechange = function () {
-                    if (xhr.readyState === 4 && xhr.status === 200) {
-                        alert("Rôle ajouté avec succès !");
-                        location.reload();
-                    }
-                };
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    alert("Rôle ajouté avec succès !");
+                    location.reload();
+                }
+            };
 
-                const data = JSON.stringify({ userId: userId, role: role });
-                xhr.send(data);
+            const data = JSON.stringify({ userId: userId, role: role });
+            xhr.send(data);
         }
 
         function delUser(userId) {
-                const xhr = new XMLHttpRequest();
-                xhr.open('POST', '{{ path('app_admin_del_user') }}', true);
-                xhr.setRequestHeader('Content-Type', 'application/json');
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '{{ path('app_admin_del_user') }}', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
 
-                xhr.onreadystatechange = function () {
-                    if (xhr.readyState === 4 && xhr.status === 200) {
-                        alert("Utilisateur supprimé avec succès !");
-                        const userRow = document.getElementById('user-row-' + userId);
-                        if (userRow) {
-                            userRow.remove();
-                        }
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    alert("Utilisateur supprimé avec succès !");
+                    const userRow = document.getElementById('user-row-' + userId);
+                    if (userRow) {
+                        userRow.remove();
+                        // On remet à jour la pagination après suppression
+                        // Recalculer la pagination en déclenchant un événement input
+                        const event = new Event('input');
+                        document.getElementById('search-input-users').dispatchEvent(event);
                     }
-                };
+                }
+            };
 
-                const data = JSON.stringify({ userId: userId });
-                xhr.send(data);
+            const data = JSON.stringify({ userId: userId });
+            xhr.send(data);
         }
 
         function incarnerUser(userId) {
@@ -126,75 +356,6 @@
             xhr.send(data);
         }
     </script>
-</head>
-
-<body class="bg-gray-900 text-gray-100 font-sans">
-    {% include 'navbar.html.twig' %}
-
-    <div class="flex">
-        <!-- Sidebar -->
-        <aside class="w-64 bg-gray-800 text-gray-100 h-screen p-4 space-y-4 border-r border-gray-700 hidden md:block">
-            <h2 class="text-lg font-semibold">Menu</h2>
-            <ul class="space-y-2">
-                <li><a href="{{ path('app_adminIndex') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">tableau de bord</a></li>
-                <li><a href="{{ path('app_admin_list_users') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Utilisateurs</a></li>
-                <li><a href="{{ path('app_adminTeam') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Équipes</a></li>
-                <li><a href="{{ path('app_adminTournament') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Créer Tournois</a></li>
-                <li><a href="{{ path('app_championnat') }}" class="block px-4 py-2 hover:bg-gray-700 rounded">Gestion Tournois</a></li>
-            </ul>
-        </aside>
-
-        <!-- Main Content -->
-        <div class="flex flex-col items-center justify-center flex-1 min-h-screen">
-            <!-- Titre principal -->
-            <h1 class="text-3xl font-extrabold text-center text-white-500 mb-16 leading-normal tracking-[2px]">Gestion des Utilisateurs Inscrits</h1>
-
-            <!-- Module central -->
-            <div class="bg-gray-800 p-8 rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2">
-                <!-- Barre de recherche -->
-                <div class="mb-6">
-                    <input type="text" id="search-input" placeholder="Rechercher une personne..."
-                        class="w-full p-3 bg-gray-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500">
-                </div>
-
-                <div id="user-list-container">
-                    <ul id="user-list" class="space-y-4">
-                        {% for user in users %}
-                            <li id="user-row-{{ user.id }}" class="flex justify-between items-center bg-gray-700 p-4 rounded-md">
-                                <span class="text-white">{{ user.userLastName }} {{ user.userFirstName }}</span>
-                                <div class="space-x-4">
-                                    
-                                    <button title="Incarner" onclick="incarnerUser({{ user.id }})" class=" text-white px-4 py-2 rounded ">
-                                        <i class="fas fa-user"></i>
-                                    </button>
-                                    <button onclick="modifUser({{ user.id }})" class="text-white px-4 py-2 rounded ">
-                                        <i class="fas fa-edit text-blue-500"></i>
-                                    </button>
-                                    {% if 'ROLE_ORGANISATEUR' in user.roles %}
-                                        <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class=" text-white px-4 py-2 rounded">
-                                            <i class="fas fa-star" style="color: yellow;"></i>
-                                        </button>
-                                    {% else %} 
-                                        <button onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" class=" text-white px-4 py-2 rounded">
-                                             <i class="fas fa-star" style="color: grey;"></i>
-                                        </button>
-                                    {% endif %} 
-                                    <button onclick="delUser({{ user.id }})" class=" text-white px-4 py-2 rounded">
-                                        <i class="fas fa-trash-alt text-red-500"></i>
-                                    </button>
-                                </div>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-
-                <!-- Message aucun résultat -->
-                <div id="no-results-message" class="hidden text-center text-yellow-500 mt-4">
-                    Aucun utilisateur ne correspond à votre recherche.
-                </div>
-            </div>
-        </div>
-    </div>
 </body>
 
 </html>
