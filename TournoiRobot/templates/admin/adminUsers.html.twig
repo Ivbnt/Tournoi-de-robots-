@@ -69,35 +69,35 @@
                                     {{ user.userLastName }} {{ user.userFirstName }}
                                 </span>
                                 <div class="flex space-x-2">
-                                    <button 
+                                    <button title="Incarner"
                                         title="Incarner" 
                                         onclick="incarnerUser({{ user.id }})" 
                                         class="text-white px-3 py-1 rounded hover:bg-gray-600"
                                     >
                                         <i class="fas fa-user"></i>
                                     </button>
-                                    <button 
+                                    <button title="Modifier"
                                         onclick="modifUser({{ user.id }})" 
                                         class="text-white px-3 py-1 rounded hover:bg-gray-600"
                                     >
                                         <i class="fas fa-edit text-blue-500"></i>
                                     </button>
                                     {% if 'ROLE_ORGANISATEUR' in user.roles %}
-                                        <button 
+                                        <button title="Organisateur" 
                                             onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" 
                                             class="text-white px-3 py-1 rounded hover:bg-gray-600"
                                         >
                                             <i class="fas fa-star" style="color: yellow;"></i>
                                         </button>
                                     {% else %}
-                                        <button 
+                                        <button title="Utilisateur"
                                             onclick="addRole({{ user.id }}, 'ROLE_ORGANISATEUR')" 
                                             class="text-white px-3 py-1 rounded hover:bg-gray-600"
                                         >
                                              <i class="fas fa-star" style="color: grey;"></i>
                                         </button>
                                     {% endif %}
-                                    <button 
+                                    <button title="Supprimer"
                                         onclick="delUser({{ user.id }})" 
                                         class="text-white px-3 py-1 rounded hover:bg-gray-600"
                                     >
