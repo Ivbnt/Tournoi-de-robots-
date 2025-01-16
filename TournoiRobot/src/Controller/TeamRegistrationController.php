@@ -9,7 +9,6 @@ use App\Entity\Tournament;
 use App\Repository\TournamentRepository;
 use App\Repository\TeamRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Repository\Exception\InvalidFindByCall;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,7 +33,6 @@ class TeamRegistrationController extends AbstractController
         $allTeams = $teamRepository->findBy(['creator' => $user]);
         $existingTeam = $entityManager->getRepository(Team::class)
             ->findOneBy(['creator' => $user]);
-        
 
         if ($request->isMethod('POST')) {
             $teamName = $request->request->get('teamName');
@@ -127,14 +125,18 @@ class TeamRegistrationController extends AbstractController
     #[Route('/member/{id}/edit-inline', name: 'app_member_edit_inline', methods: ['POST'])]
     public function editInline(Member $member, Request $request, EntityManagerInterface $em, \App\Repository\MemberRepository $memberRepository): Response
     {
-
-        
+        $user = $this->getUser();
         $team = $member->getTeamId()->first();
+
+        if ($team->getCreator() !== $user) {
+            $this->addFlash('error', "You do not have permission to edit this member.");
+            return $this->redirectToRoute('app_team_registration');
+        }
 
         $status = $team->getStatus();
         if (in_array($status, ['accepted'])) {
             $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
-            return $this->redirectToRoute('app_team_registration'); // Ou une autre route
+            return $this->redirectToRoute('app_team_registration');
         }
         if ($team && $team->getCreator() && $member->getEmail() === $team->getCreator()->getEmail()) {
             $this->addFlash('error', "Impossible de modifier le créateur de l'équipe.");
@@ -171,11 +173,17 @@ class TeamRegistrationController extends AbstractController
     #[Route('/team/{id}/add-member', name: 'app_team_add_member', methods: ['POST'])]
     public function addMember(Team $team, Request $request, EntityManagerInterface $em, \App\Repository\MemberRepository $memberRepository): Response
     {
+        $user = $this->getUser();
+
+        if ($team->getCreator() !== $user) {
+            $this->addFlash('error', "You do not have permission to add members to this team.");
+            return $this->redirectToRoute('app_team_registration');
+        }
 
         $status = $team->getStatus();
         if (in_array($status, ['accepted'])) {
             $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
-            return $this->redirectToRoute('app_team_registration'); // Ou une autre route
+            return $this->redirectToRoute('app_team_registration');
         }
         $firstName = $request->request->get('firstName');
         $lastName = $request->request->get('lastName');
@@ -210,6 +218,14 @@ class TeamRegistrationController extends AbstractController
     #[Route('/{id}/delete', name: 'app_member_delete', methods: ['POST'])]
     public function delete(Member $member, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+        $team = $member->getTeamId()->first();
+
+        if ($team->getCreator() !== $user) {
+            $this->addFlash('error', "You do not have permission to delete this member.");
+            return $this->redirectToRoute('app_team_registration');
+        }
+
         $em->remove($member);
         $em->flush();
 
@@ -221,10 +237,17 @@ class TeamRegistrationController extends AbstractController
     #[Route('/team/{id}/delete', name: 'app_team_delete', methods: ['POST'])]
     public function deleteTeam(Team $team, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+
+        if ($team->getCreator() !== $user) {
+            $this->addFlash('error', "You do not have permission to delete this team.");
+            return $this->redirectToRoute('app_team_registration');
+        }
+
         $status = $team->getStatus();
         if (in_array($status, ['accepted'])) {
             $this->addFlash('error', "Impossible de supprimer une équipe dont le statut est '{$status}'.");
-            return $this->redirectToRoute('app_team_registration'); // Ou une autre route
+            return $this->redirectToRoute('app_team_registration');
         }
         $members = $team->getMembers();
         foreach ($members as $member) {
@@ -243,6 +266,13 @@ class TeamRegistrationController extends AbstractController
     #[Route('/team/{id}/resubmit', name: 'app_team_resubmit', methods: ['POST'])]
     public function resubmitTeam(Team $team, EntityManagerInterface $em): Response
     {
+        $user = $this->getUser();
+
+        if ($team->getCreator() !== $user) {
+            $this->addFlash('error', "You do not have permission to resubmit this team.");
+            return $this->redirectToRoute('app_team_registration');
+        }
+
         if ($team->getStatus() !== 'rejected') {
             $this->addFlash('error', "Impossible de redemander la validation si l'équipe n'est pas rejetée.");
             return $this->redirectToRoute('app_team_registration');

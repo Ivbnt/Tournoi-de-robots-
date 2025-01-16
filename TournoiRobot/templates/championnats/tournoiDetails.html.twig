@@ -9,68 +9,73 @@
 </head>
 <!-- Script pour les 4 onglets -->
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    // 1) Récupérer les boutons
-    const tabBtnPlanning   = document.getElementById('tab-btn-Informations');
-    const tabBtnBracket    = document.getElementById('tab-btn-Championnat');
-    const tabBtnTournoi    = document.getElementById('tab-btn-Tournoi');
-    const tabBtnGrandEcran = document.getElementById('tab-btn-GrandEcran');
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1) Récupérer les boutons
+        const tabBtnPlanning = document.getElementById('tab-btn-Informations');
+        const tabBtnBracket = document.getElementById('tab-btn-Championnat');
+        const tabBtnTournoi = document.getElementById('tab-btn-Tournoi');
+        const tabBtnGrandEcran = document.getElementById('tab-btn-GrandEcran');
 
-    // 2) Récupérer les sections
-    const planningSection   = document.getElementById('Informations');
-    const bracketSection    = document.getElementById('Championnat');
-    const tournoiSection    = document.getElementById('Tournoi');
-    const grandEcranSection = document.getElementById('GrandEcran');
+        // 2) Récupérer les sections
+        const planningSection = document.getElementById('Informations');
+        const bracketSection = document.getElementById('Championnat');
+        const tournoiSection = document.getElementById('Tournois'); // section principale Tournois
+        const grandEcranSection = document.getElementById('GrandEcran');
 
-    // Listes pour itération
-    const allButtons  = [tabBtnPlanning, tabBtnBracket, tabBtnTournoi, tabBtnGrandEcran];
-    const allSections = [planningSection, bracketSection, tournoiSection, grandEcranSection];
+        // Listes pour itération
+        const allButtons = [tabBtnPlanning, tabBtnBracket, tabBtnTournoi, tabBtnGrandEcran];
+        const allSections = [planningSection, bracketSection, tournoiSection, grandEcranSection];
 
-    // 3) Fonction showTab
-    function showTab(selectedButton, selectedSection) {
-      // Masquer toutes les sections
-      allSections.forEach(section => {
-        section.classList.add('hidden');
-        section.classList.remove('block');
-      });
+        // 3) Fonction showTab
+        function showTab(selectedButton, selectedSection) {
+            // Masquer toutes les sections
+            allSections.forEach(section => {
+                section.classList.add('hidden');
+                section.classList.remove('block');
+            });
 
-      // Retirer le style "actif" de tous les boutons
-      allButtons.forEach(button => {
-        button.classList.remove(
-          'text-yellow-500', 'font-semibold', 'border-b-2', 'border-yellow-500'
-        );
-        button.classList.add('text-gray-300');
-      });
+            // Retirer le style "actif" de tous les boutons
+            allButtons.forEach(button => {
+                button.classList.remove(
+                    'text-yellow-500',
+                    'font-semibold',
+                    'border-b-2',
+                    'border-yellow-500'
+                );
+                button.classList.add('text-gray-300');
+            });
 
-      // Afficher la section souhaitée
-      selectedSection.classList.remove('hidden');
-      selectedSection.classList.add('block');
+            // Afficher la section souhaitée
+            selectedSection.classList.remove('hidden');
+            selectedSection.classList.add('block');
 
-      // Marquer le bouton comme "actif"
-      selectedButton.classList.remove('text-gray-300');
-      selectedButton.classList.add(
-        'text-yellow-500', 'font-semibold', 'border-b-2', 'border-yellow-500'
-      );
-    }
+            // Marquer le bouton comme "actif"
+            selectedButton.classList.remove('text-gray-300');
+            selectedButton.classList.add(
+                'text-yellow-500',
+                'font-semibold',
+                'border-b-2',
+                'border-yellow-500'
+            );
+        }
 
-    // 4) Écouteurs sur les boutons
-    tabBtnPlanning.addEventListener('click', () => {
-      showTab(tabBtnPlanning, planningSection);
+        // 4) Écouteurs sur les boutons
+        tabBtnPlanning.addEventListener('click', () => {
+            showTab(tabBtnPlanning, planningSection);
+        });
+
+        tabBtnBracket.addEventListener('click', () => {
+            showTab(tabBtnBracket, bracketSection);
+        });
+
+        tabBtnTournoi.addEventListener('click', () => {
+            showTab(tabBtnTournoi, tournoiSection);
+        });
+
+        tabBtnGrandEcran.addEventListener('click', () => {
+            showTab(tabBtnGrandEcran, grandEcranSection);
+        });
     });
-
-    tabBtnBracket.addEventListener('click', () => {
-      showTab(tabBtnBracket, bracketSection);
-    });
-
-    tabBtnTournoi.addEventListener('click', () => {
-      showTab(tabBtnTournoi, tournoiSection);
-    });
-
-    tabBtnGrandEcran.addEventListener('click', () => {
-      showTab(tabBtnGrandEcran, grandEcranSection);
-    });
-  });
-
 </script>
 <style>
     .no-scrollbar::-webkit-scrollbar {
@@ -78,22 +83,22 @@
     }
 
     .no-scrollbar {
-        scrollbar-width: none; 
-        -ms-overflow-style: none; 
+        scrollbar-width: none;
+        -ms-overflow-style: none;
     }
 </style>
 
-	<body class="bg-gray-900 text-gray-100 font-sans">
-		{% include 'navbar.html.twig' %}
+<body class="bg-gray-900 text-gray-100 font-sans">
+    {% include 'navbar.html.twig' %}
 
     <!-- Main Content -->
     <main class="p-4 sm:p-8">
         <!-- Informations du Tournoi -->
         <section class="mb-8 sm:mb-12 text-center">
-            <h1 class="text-2xl sm:text-4xl font-extrabold text-yellow-500 mb-4">Nom du Tournoi</h1>
-            <p class="text-gray-300 mb-2">Lieu : Paris</p>
-            <p class="text-gray-300 mb-2">Dates : 10/03/2023 - 17/03/2023</p>
-            <p class="text-gray-400">Description : Un tournoi passionnant réunissant les meilleures équipes de la région pour un affrontement épique !</p>
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-yellow-500 mb-4">{{ tournament.tournamentName }}</h1>
+            <p class="text-gray-300 mb-2">Lieu : {{ tournament.place }}</p>
+            <p class="text-gray-300 mb-2">Dates : {{ tournament.startDate|date("d/m/Y")}} - {{ tournament.endDate|date("d/m/Y")}}</p>
+            <p class="text-gray-400">Description : {{ tournament.description }}</p>
         </section>
         <!-- Navigation des onglets -->
         <div class="flex flex-nowrap space-x-4 border-b border-gray-700 mb-4 overflow-x-auto no-scrollbar">
@@ -122,742 +127,549 @@
             </button>
         </div>
 
+        <!-- Sections des onglets -->
+        <!-- Informations Section -->
         <section id="Informations" class="block">
+            <!-- Planning -->
+            <section class="mb-12 text-center">
+                <h2 class="text-3xl sm:text-4xl font-bold text-yellow-500 mb-6">Planning</h2>
+                <div class="bg-gray-800 rounded-lg shadow-lg max-w-7xl mx-auto overflow-x-auto">
+                    <table class="min-w-full bg-gray-800 text-gray-400 rounded-lg overflow-hidden">
+                        <thead>
+                            <tr>
+                                <th class="py-3 px-6 text-left text-sm sm:text-base">Jour</th>
+                                <th class="py-3 px-6 text-left text-sm sm:text-base">Heure</th>
+                                <th class="py-3 px-6 text-left text-sm sm:text-base">Équipe Bleue</th>
+                                <th class="py-3 px-6 text-left text-sm sm:text-base">Score</th>
+                                <th class="py-3 px-6 text-left text-sm sm:text-base">Équipe Verte</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set currentDay = tournament.startDate|date('Y-m-d') %}
+                            {% set matchTime = "09:00" %}
 
-			<!-- Planning -->
-			<!-- Planning -->
-			<section class="mb-12 text-center">
-				<h2 class="text-3xl font-bold text-yellow-500 mb-6">Planning</h2>
-				<div class="bg-gray-800 rounded-lg shadow-lg max-w-7xl mx-auto overflow-x-auto">
-					<table class="min-w-full bg-gray-800 text-gray-400 rounded-lg overflow-hidden">
-						<thead>
-							<tr>
-								<th class="py-3 px-6 text-left">Jour</th>
-								<th class="py-3 px-6 text-left">Heure</th>
-								<th class="py-3 px-6 text-left">Équipe Bleue</th>
-								<th class="py-3 px-6 text-left">Score</th>
-								<th class="py-3 px-6 text-left">Équipe Verte</th>
-							</tr>
-						</thead>
-						<tbody>
-							{% set currentDay = tournament.startDate|date('Y-m-d') %}
-							{% set matchTime = "09:00" %}
+                            {% for encounter in encounters %}
+                                {# Affichage de la pause déjeuner #}
+                                {% if matchTime == "12:00" %}
+                                    <tr class="border-b border-gray-700">
+                                        <td class="py-3 px-6 text-sm sm:text-base">{{ currentDay }}</td>
+                                        <td class="py-3 px-6 text-sm sm:text-base">12:00 - 14:00</td>
+                                        <td colspan="3" class="py-3 px-6 text-yellow-500 text-center text-sm sm:text-base">Pause déjeuner</td>
+                                    </tr>
+                                    {% set matchTime = "14:00" %}
+                                {% endif %}
 
-							{% for encounter in encounters %}
-								{# Affichage de la pause déjeuner #}
-								{% if matchTime == "12:00" %}
-									<tr class="tournament-card border-b border-gray-700">
-										<td class="py-3 px-6">{{ currentDay }}</td>
-										<td class="py-3 px-6">12:00 - 14:00</td>
-										<td colspan="3" class="py-3 px-6 text-yellow-500 text-center">Pause déjeuner</td>
-									</tr>
-									{% set matchTime = "14:00" %}
-								{% endif %}
+                                {% if encounter.blueTeam and encounter.greenTeam %}
+                                    <tr class="border-b border-gray-700">
+                                        <!-- Afficher la date -->
+                                        <td class="py-3 px-6 text-sm sm:text-base">{{ currentDay }}</td>
+                                        <!-- Afficher l'heure -->
+                                        <td class="py-3 px-6 text-sm sm:text-base">{{ matchTime }}</td>
+                                        <!-- Afficher les équipes et les scores -->
+                                        <td class="py-3 px-6 text-sm sm:text-base">{{ encounter.blueTeam.teamName }}</td>
+                                        <td class="py-3 px-6 text-sm sm:text-base">
+                                            {% if encounter.scoreBlue is not null %}
+                                                {{ encounter.scoreBlue }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                            :
+                                            {% if encounter.scoreGreen is not null %}
+                                                {{ encounter.scoreGreen }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3 px-6 text-sm sm:text-base">{{ encounter.greenTeam.teamName }}</td>
+                                    </tr>
+                                {% endif %}
 
-								<tr
-									class="tournament-card border-b border-gray-700">
-									<!-- Afficher la date -->
-									<td class="py-3 px-6">{{ currentDay }}</td>
-									<!-- Afficher l'heure -->
-									<td class="py-3 px-6">{{ matchTime }}</td>
-									<!-- Afficher les équipes et les scores -->
-									<td class="py-3 px-6">{{ encounter.blueTeam.teamName }}</td>
-									<td class="py-3 px-6">
-										{% if encounter.scoreBlue is not null %}
-											{{ encounter.scoreBlue }}
-										{% else %}
-											-
-										{% endif %}
-										:
-										{% if encounter.scoreGreen is not null %}
-											{{ encounter.scoreGreen }}
-										{% else %}
-											-
-										{% endif %}
-									</td>
-									<td class="py-3 px-6">{{ encounter.greenTeam.teamName }}</td>
-								</tr>
-
-								{# Passer à l'heure suivante ou au jour suivant #}
-								{% set matchTime = (matchTime|date_modify("+1 hour"))|date('H:i') %}
-								{% if matchTime == "18:00" %}
-									{% set currentDay = (currentDay|date_modify("+1 day"))|date('Y-m-d') %}
-									{% set matchTime = "09:00" %}
-								{% endif %}
-							{% endfor %}
-						</tbody>
-					</table>
-				</div>
-			</section>
-
-
-			<!-- Arbre de Rencontre -->
-			<section class="mb-12 text-center">
-				<h2 class="text-3xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
-				<div
-					class="flex space-x-6 justify-center items-center">
-					<!-- Round 1 -->
-					<div class="flex flex-col space-y-4">
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 5" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 6" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 7" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 8" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 9" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 10" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 11" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 12" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 13" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 14" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 15" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 16" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Round 2 -->
-					<div class="flex flex-col space-y-8 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 5" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 6" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 7" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 8" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Round 3 -->
-					<div class="flex flex-col space-y-16 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Quarterfinal Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Quarterfinal Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Quarterfinal Winner 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Quarterfinal Winner 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Final Round -->
-					<div class="flex flex-col space-y-24 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Semifinal Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Semifinal Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-                <!-- Champion -->
-                <div class="flex flex-col justify-center">
-                    <div class="flex items-center">
-                        <input type="text" placeholder="Grand Final Winner" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-48 text-center border border-gray-600">
-                    </div>
+                                {# Passer à l'heure suivante ou au jour suivant #}
+                                {% set matchTime = (matchTime|date_modify("+1 hour"))|date('H:i') %}
+                                {% if matchTime == "18:00" %}
+                                    {% set currentDay = (currentDay|date_modify("+1 day"))|date('Y-m-d') %}
+                                    {% set matchTime = "09:00" %}
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
-            </div>
+            </section>
         </section>
+
+        <!-- Championnat Section (Inchangé) -->
         <section id="Championnat" class="hidden">
             <!-- Tableau des Scores -->
             <section class="mb-12 text-center">
-                <div class="relative w-full sm:w-2/3 mx-auto mb-6">
+                <div class="relative w-full sm:w-2/3 lg:w-1/2 mx-auto mb-6">
                     <!-- Titre centré -->
                     <h2 class="text-2xl sm:text-3xl font-bold text-yellow-500 text-center">
                         Classement des Équipes
                     </h2>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="table-auto mx-auto text-gray-300 bg-gray-800 rounded-lg shadow-lg w-full">
+                    <table class="table-auto mx-auto text-gray-300 bg-gray-800 rounded-lg shadow-lg w-full min-w-full">
                         <thead>
                             <tr class="bg-gray-700">
-                                <th class="px-6 py-3">Classement</th>
-                                <th class="px-6 py-3">Équipe</th>
-                                <th class="px-6 py-3">Points</th>
-                                <th class="px-6 py-3">Goal Average</th>
-                                <th class="px-6 py-3">Buts marqués</th>
-                                <th class="px-6 py-3">Buts concédés</th>
+                                <th class="px-6 py-3 text-left text-sm sm:text-base">Classement</th>
+                                <th class="px-6 py-3 text-left text-sm sm:text-base">Équipe</th>
+                                <th class="px-6 py-3 text-left text-sm sm:text-base">Points</th>
+                                <th class="px-6 py-3 text-left text-sm sm:text-base">Goal Average</th>
+                                <th class="px-6 py-3 text-left text-sm sm:text-base">Buts marqués</th>
+                                <th class="px-6 py-3 text-left text-sm sm:text-base">Buts concédés</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for team in teams %}
                                 <tr class="border-b border-gray-600">
-                                    <td class="px-6 py-3">{{ loop.index }}</td>
-                                    <td class="px-6 py-3">{{ team.teamName }}</td>
-                                    <td class="px-6 py-3 text-green-500">{{ team.totalPoint }}</td>
-                                    <td class="px-6 py-3 {% if teamStats[team.id].goalAverage > 0 %}text-green-500{% elseif teamStats[team.id].goalAverage < 0 %}text-red-500{% else %}text-gray-300{% endif %}">
+                                    <td class="px-6 py-3 text-sm sm:text-base">{{ loop.index }}</td>
+                                    <td class="px-6 py-3 text-sm sm:text-base">{{ team.teamName }}</td>
+                                    <td class="px-6 py-3 text-green-500 text-sm sm:text-base">{{ team.totalPoint }}</td>
+                                    <td class="px-6 py-3 text-sm sm:text-base {% if teamStats[team.id].goalAverage > 0 %}text-green-500{% elseif teamStats[team.id].goalAverage < 0 %}text-red-500{% else %}text-gray-300{% endif %}">
                                         {% if teamStats[team.id].goalAverage > 0 %}+{% endif %}{{ teamStats[team.id].goalAverage }}
                                     </td>
-                                    <td class="px-6 py-3 text-green-500">{{ teamStats[team.id].goalScored }}</td>
-                                    <td class="px-6 py-3 text-red-500">{{ teamStats[team.id].goalConceded }}</td>
+                                    <td class="px-6 py-3 text-green-500 text-sm sm:text-base">{{ teamStats[team.id].goalScored }}</td>
+                                    <td class="px-6 py-3 text-red-500 text-sm sm:text-base">{{ teamStats[team.id].goalConceded }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
                     </table>
-                    <p class="mt-4 text-sm text-gray-400">En cas d'égalité, le goal average sera pris en compte, puis la date d'inscription (la plus ancienne)</p>
+                    <p class="mt-4 text-sm sm:text-base text-gray-400">En cas d'égalité, le goal average sera pris en compte, puis la date d'inscription (la plus ancienne)</p>
                 </div>
             </section>
-             <!-- Contenu principal -->
+            <!-- Contenu principal (Inchangé) -->
             <section class="p-4 sm:p-6 flex-1">
                 <div class="max-w-6xl w-full mx-auto">
-                
                     <!-- Titre Principal -->
                     <h1 class="text-xl sm:text-3xl font-extrabold text-center text-yellow-500 mb-10">
                         Liste des rencontres
                     </h1>
 
-                     <!-- Barre de Recherche -->
+                    <!-- Barre de Recherche (Inchangé) -->
                     <div class="flex items-center space-x-4 mb-8">
                         <input 
-                        id="search-input"
-                        type="text"
-                        placeholder="Rechercher une équipe ou un score..."
-                        class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full 
-                                focus:outline-none focus:ring focus:ring-yellow-500"
+                            id="search-input"
+                            type="text"
+                            placeholder="Rechercher une équipe ou un score..."
+                            class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full 
+                                   focus:outline-none focus:ring focus:ring-yellow-500 text-sm sm:text-base"
                         />
-                     </div>
+                    </div>
 
-                    <!-- Grille de cartes (on y met toutes les match-card) -->
+                    <!-- Grille de cartes (Inchangé) -->
                     <div 
                         id="matches-container" 
-                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8"
-                    >
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
                         <!-- Exemple de 12 cartes "match-card" -->
                         <!-- Carte 1 -->
-                        <a
-                        href="#"
-                        class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg 
-                                border border-gray-700 block transform transition 
-                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-                        >
-                        <span 
-                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
-                        >
-                            Championnat
-                        </span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Team A vs Team B
-                            </h2>
-                            <p class="text-gray-300 text-base">
-                            Score : 2 - 1
-                            </p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 2 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Les Lions vs Les Tigres
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 3 - 3</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 3 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Alpha Squad vs Beta Squad
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 5 - 0</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 4 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Red Dragons vs Blue Phoenix
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 1 - 2</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 5 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Mythics vs Titans
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 4 - 4</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 6 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Dark Knights vs White Warriors
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 0 - 2</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 7 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Valiants vs Warriors
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 2 - 3</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 8 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Legends vs Heroes
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 3 - 2</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 9 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Braves vs Eagles
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 1 - 1</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 10 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Wolves vs Sharks
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 0 - 0</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 11 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Phoenix vs Dragons
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 2 - 2</p>
-                        </div>
-                        </a>
-
-                        <!-- Carte 12 -->
-                        <a class="match-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg border border-gray-700 block transform transition hover:scale-105 hover:shadow-2xl hover:border-yellow-500">
-                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">Championnat</span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Thunder vs Lightning
-                            </h2>
-                            <p class="text-gray-300 text-base">Score : 4 - 3</p>
-                        </div>
-                        </a>
+                        {% for match in matches %}
+                            {% if not match.isknockout %}
+                                {% if match.greenTeam and match.blueTeam %}
+                                    <a
+                                        href="#"
+                                        class="tournament-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
+                                            border border-gray-700 block transform transition 
+                                            hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
+                                    >
+                                        <span 
+                                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs sm:text-sm font-semibold px-2 py-1 rounded"
+                                        >
+                                            Match
+                                        </span>
+                                        <div class="mt-8 flex flex-col items-center">
+                                            <h2 class="text-xl sm:text-2xl font-bold text-yellow-400 text-center mb-2 truncate ">
+                                                {{ match.greenTeam.teamName }} 
+                                                vs 
+                                                {{ match.blueTeam.teamName }}
+                                            </h2>
+                                            <p class="text-gray-400 text-sm sm:text-base mb-1">Round : {{ match.roundNumber }}</p>
+                                            <p class="text-gray-300 text-base sm:text-lg">
+                                                Score : 
+                                                {{ match.isForfeitGreen ? 'F' : (match.scoreGreen is not null ? match.scoreGreen : 0) }} 
+                                                - 
+                                                {{ match.isForfeitBlue ? 'F' : (match.scoreBlue is not null ? match.scoreBlue : 0) }}
+                                            </p>
+                                            <p class="text-gray-400 text-sm sm:text-base">{{ match.state }}</p>
+                                            {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_ORGANISATEUR') %}
+                                                <form method="post" action="{{ path('app_tournoisDashboard', {'id': tournament.id}) }}" class="mt-2">
+                                                    <button type="submit" class="p-2 bg-red-600 text-white rounded-lg text-sm sm:text-base">Ajouter les scores</button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        {% else %}
+                            <p class="text-gray-400 text-center">Aucune rencontre disponible.</p>
+                        {% endfor %}
                     </div>
 
                     <!-- Container pour la pagination numérotée -->
-                        <div class="flex justify-center mt-8 space-x-2" id="pagination-container">
-                            <!-- Les boutons de page (1, 2, 3, ...) seront générés par JS -->
-                        </div>
-                    </div> <!-- Script de pagination -->
-                </div>
+                    <div class="flex justify-center mt-8 space-x-2" id="pagination-container">
+                        <!-- Les boutons de page (1, 2, 3, ...) seront générés par JS -->
+                    </div>
+                </div> <!-- Fin du conteneur de matches -->
             </section>
+
+            <!-- Script de pagination pour Championnat (Inchangé) -->
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    // 1) Récupère TOUTES les cartes "Championnat"
+                    const allChampionnatCards = Array.from(document.querySelectorAll('.match-card'));
+
+                    // 2) Sélectionne la barre de recherche et le conteneur de pagination
+                    const searchInput = document.getElementById('search-input');
+                    const paginationContainer = document.getElementById('pagination-container');
+
+                    // 3) Variables de pagination
+                    let itemsPerPage = 6;        // Ajuster selon besoin
+                    let currentPage = 1;
+                    let filteredCards = allChampionnatCards.slice(); // au départ, tout est affiché
+                    let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+                    // 4) Fonctions
+
+                    // Montre une page donnée dans le tableau filteredCards
+                    function showChampionnatPage(page) {
+                        const startIndex = (page - 1) * itemsPerPage;
+                        const endIndex = startIndex + itemsPerPage;
+
+                        // On masque TOUTES les cartes (pour ne pas cumuler)
+                        allChampionnatCards.forEach(card => card.classList.add('hidden'));
+
+                        // On affiche seulement l'intervalle [startIndex..endIndex) dans filteredCards
+                        for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
+                            filteredCards[i].classList.remove('hidden');
+                        }
+
+                        // Mise à jour du style des boutons
+                        const allButtons = paginationContainer.querySelectorAll('button[data-page]');
+                        allButtons.forEach(btn => {
+                            btn.classList.remove('bg-yellow-600', 'text-white');
+                            btn.classList.add('bg-gray-700', 'text-gray-300');
+                        });
+                        const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
+                        if (activeBtn) {
+                            activeBtn.classList.remove('bg-gray-700', 'text-gray-300');
+                            activeBtn.classList.add('bg-yellow-600', 'text-white');
+                        }
+                    }
+
+                    // Reconstruit les boutons de pagination
+                    function rebuildChampionnatPagination() {
+                        // On vide le conteneur de boutons
+                        paginationContainer.innerHTML = '';
+                        for (let p = 1; p <= totalPages; p++) {
+                            const btn = document.createElement('button');
+                            btn.textContent = p;
+                            btn.dataset.page = p;
+                            btn.classList.add(
+                                'px-3', 'py-2', 'rounded',
+                                'bg-gray-700', 'text-gray-300', 'font-semibold',
+                                'hover:bg-gray-600', 'transition'
+                            );
+                            btn.addEventListener('click', () => {
+                                currentPage = p;
+                                showChampionnatPage(currentPage);
+                            });
+                            paginationContainer.appendChild(btn);
+                        }
+                    }
+
+                    // Applique le filtre de recherche, reconstruit la pagination, puis affiche la page 1
+                    function applyChampionnatFilter() {
+                        const searchText = (searchInput.value || '').toLowerCase();
+
+                        // On filtre
+                        filteredCards = allChampionnatCards.filter(card => {
+                            return card.textContent.toLowerCase().includes(searchText);
+                        });
+
+                        // On recalcule le nombre de pages
+                        totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+                        // On reconstruit la pagination
+                        rebuildChampionnatPagination();
+
+                        // On affiche la page 1 (ou on peut essayer de garder currentPage si on veut)
+                        currentPage = 1;
+                        showChampionnatPage(currentPage);
+                    }
+
+                    // 5) Init
+
+                    // On construit d'abord la pagination en fonction de TOUTES les cartes
+                    rebuildChampionnatPagination();
+                    showChampionnatPage(currentPage);
+
+                    // On écoute la recherche
+                    if (searchInput) {
+                        searchInput.addEventListener('input', applyChampionnatFilter);
+                    }
+                });
+            </script>
         </section>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-        // 1) Récupère TOUTES les cartes "Championnat"
-        const allChampionnatCards = Array.from(document.querySelectorAll('.match-card'));
-        
-        // 2) Sélectionne la barre de recherche et le conteneur de pagination
-        const searchInput = document.getElementById('search-input');
-        const paginationContainer = document.getElementById('pagination-container');
-
-        // 3) Variables de pagination
-        let itemsPerPage = 6;        // Ajuster selon besoin
-        let currentPage = 1;         
-        let filteredCards = allChampionnatCards.slice(); // au départ, tout est affiché
-        let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
-
-        // 4) Fonctions
-
-        // Montre une page donnée dans le tableau filteredCards
-        function showChampionnatPage(page) {
-            const startIndex = (page - 1) * itemsPerPage;
-            const endIndex   = startIndex + itemsPerPage;
-            
-            // On masque TOUTES les cartes (pour ne pas cumuler)
-            allChampionnatCards.forEach(card => card.classList.add('hidden'));
-
-            // On affiche seulement l'intervalle [startIndex..endIndex) dans filteredCards
-            for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
-            filteredCards[i].classList.remove('hidden');
-            }
-
-            // Mise à jour du style des boutons
-            const allButtons = paginationContainer.querySelectorAll('button[data-page]');
-            allButtons.forEach(btn => {
-            btn.classList.remove('bg-yellow-600','text-white');
-            btn.classList.add('bg-gray-700','text-gray-300');
-            });
-            const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
-            if (activeBtn) {
-            activeBtn.classList.remove('bg-gray-700','text-gray-300');
-            activeBtn.classList.add('bg-yellow-600','text-white');
-            }
-        }
-
-        // Reconstruit les boutons de pagination
-        function rebuildChampionnatPagination() {
-            // On vide le conteneur de boutons
-            paginationContainer.innerHTML = '';
-            for (let p = 1; p <= totalPages; p++) {
-            const btn = document.createElement('button');
-            btn.textContent = p;
-            btn.dataset.page = p;
-            btn.classList.add(
-                'px-3','py-2','rounded',
-                'bg-gray-700','text-gray-300','font-semibold',
-                'hover:bg-gray-600','transition'
-            );
-            btn.addEventListener('click', () => {
-                currentPage = p;
-                showChampionnatPage(currentPage);
-            });
-            paginationContainer.appendChild(btn);
-            }
-        }
-
-        // Applique le filtre de recherche, reconstruit la pagination, puis affiche la page 1
-        function applyChampionnatFilter() {
-            const searchText = (searchInput.value || '').toLowerCase();
-            
-            // On filtre
-            filteredCards = allChampionnatCards.filter(card => {
-            return card.textContent.toLowerCase().includes(searchText);
-            });
-
-            // On recalcule le nombre de pages
-            totalPages = Math.ceil(filteredCards.length / itemsPerPage);
-
-            // On reconstruit la pagination
-            rebuildChampionnatPagination();
-
-            // On affiche la page 1 (ou on peut essayer de garder currentPage si on veut)
-            currentPage = 1;
-            showChampionnatPage(currentPage);
-        }
-
-        // 5) Init
-
-        // On construit d'abord la pagination en fonction de TOUTES les cartes
-        rebuildChampionnatPagination();
-        showChampionnatPage(currentPage);
-
-        // On écoute la recherche
-        if (searchInput) {
-            searchInput.addEventListener('input', applyChampionnatFilter);
-        }
-        });
-    </script>
-
-        <section id="Tournoi" class"hidden">
+        <!-- Tournois Section -->
+        <section id="Tournois" class="hidden">
             <!-- Arbre de Rencontre -->
-            <section class="mb-8 sm:mb-12 text-center">
-                <h2 class="text-2xl sm:text-3xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
-
-                {# --- NOUVEAUX BOUTONS SI L'UTILISATEUR EST GRANTÉ --- #}
-                {% if is_granted('ROLE_ADMIN') %}
-                <div class="mt-4 flex flex-wrap justify-center pt-6 pb-16 space-x-0 sm:space-x-4 space-y-2 sm:space-y-0">
-                    <button type="button"
-                        class="bg-green-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-green-600 shadow-md w-full sm:w-auto">
-                    <span class="block">Ajouter Equipe</span>
-                    </button>
-                    <button type="button"
-                        class="bg-yellow-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-yellow-600 shadow-md w-full sm:w-auto">
-                    <span class="block">Ajuster</span>
-                    </button>
-                    <button type="button"
-                        class="bg-blue-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-blue-600 shadow-md w-full sm:w-auto">
-                    <span class="block">Suivant</span>
-                    </button>
-                    <button type="button"
-                        class="bg-red-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-red-600 shadow-md w-full sm:w-auto">
-                    <span class="block">Supprimer Tournoi</span>
-                    </button>
-                </div>
-                {% endif %}
-
-                <div class="flex flex-wrap justify-center space-x-6 space-y-4 sm:space-y-0 items-center">
-                    {% if is_granted('ROLE_ADMIN') %}
-                    <div class="mt-4 flex flex-wrap justify-center pt-6 pb-16 space-x-0 sm:space-x-4 space-y-2 sm:space-y-0">
-                        <div class="flex items-center space-x-2">
-                            <label for="profondeur" class="block font-medium text-yellow-500">
-                                Choisir la profondeur:
-                            </label>
-                            <input 
-                                id="profondeur" 
-                                name="profondeur" 
-                                type="number" 
-                                min="1" 
-                                max="5"
-                                value="1" 
-                                class="border border-gray-300 rounded px-2 w-16 text-yellow-500 font-bold bg-transparent"
-                            >
+            <section class="mb-12 text-center">
+                <section id="tree-section" class="mb-12 text-center">
+                    <h2 class="text-3xl sm:text-4xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
+                    
+                    {% if tree is defined and tree is not empty %}
+                        <!-- Affichage de l'arbre -->
+                        <div class="flex flex-col sm:flex-row sm:space-x-6 justify-center items-center arbre overflow-x-auto">
+                            {% for round in tree %}
+                                <div class="flex flex-col space-y-4 min-w-[200px] sm:min-w-[250px] md:min-w-[300px]">
+                                    <h3 class="text-lg sm:text-xl font-semibold text-yellow-500 mb-4">{{ round.round }}</h3>
+                                    {% for match in round.matches %}
+                                        <div class="flex items-center justify-between">
+                                            <span class="bg-gray-700 text-gray-300 px-4 py-2 rounded text-xs sm:text-sm">{{ match.team1 }}</span>
+                                            <span class="text-yellow-500 text-xs sm:text-sm">vs</span>
+                                            <span class="bg-gray-700 text-gray-300 px-4 py-2 rounded text-xs sm:text-sm">{{ match.team2 }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
                         </div>
-                        
-                        <!-- Bouton "Créer Tournoi" -->
-                        <button 
-                            id="creerTournoi" 
-                            type="button"
-                            class="bg-blue-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-blue-600 shadow-md w-full sm:w-auto"
-                        >
-                            <span class="block">Créer Tournoi</span>
-                        </button>
-                    </div>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <div class="mb-4 flex flex-wrap justify-center space-x-2">
+                                {% if not hasCompletedMatch %}
+                                    <form method="post" action="{{ path('add_teams_to_tournament', { id: tournament.id }) }}">
+                                        <button type="submit" class="p-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base">Ajouter les équipes</button>
+                                    </form>
+                                {% endif %}
+                                <form method="post" action="{{ path('delete_tournament_tree', { id: tournament.id }) }}">
+                                    <button type="submit" class="p-2 bg-red-600 text-white rounded-lg text-sm sm:text-base">Supprimer l'arbre</button>
+                                </form>
+                                {% if showAdjustButton %}
+                                    <form method="post" action="{{ path('adjust_tournament_tree', { id: tournament.id }) }}">
+                                        <button type="submit" class="p-2 bg-yellow-600 text-white rounded-lg text-sm sm:text-base">Ajuster l'arbre</button>
+                                    </form>
+                                {% endif %}
+                                {% if showNextRoundButton %}
+                                    <form method="post" action="{{ path('tournament_next_round', { id: tournament.id }) }}">
+                                        <button type="submit" class="p-2 bg-green-600 text-white rounded-lg text-sm sm:text-base">Prochain Round</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <!-- Formulaire pour créer un arbre -->
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <form method="post" action="{{ path('create_knockout_tournament', { id: tournament.id }) }}" class="mt-4">
+                                <div class="mb-4">
+                                    <label for="treeDepth" class="block text-lg sm:text-xl font-medium">Profondeur de l’arbre :</label>
+                                    <select id="treeDepth" name="treeDepth" class="w-full p-3 bg-gray-700 text-white rounded-lg text-sm sm:text-base">
+                                        {% for i in 1..5 %}
+                                            <option value="{{ i }}">{{ i }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit" class="mt-3 p-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base">Créer l’arbre</button>
+                            </form>
+                        {% else %}
+                            <p class="text-gray-300">Aucun arbre de tournoi n'est disponible.</p>
+                        {% endif %}
                     {% endif %}
-                </div>
+                </section>
+            </section>
+            <div>
                 <script>
                     document.addEventListener('DOMContentLoaded', () => {
-                        const inputProfondeur = document.getElementById('profondeur');
+                        const inputProfondeur = document.getElementById('treeDepth');
                         const btnCreerTournoi = document.getElementById('creerTournoi');
 
-                        btnCreerTournoi.addEventListener('click', () => {
-                            const profondeur = parseInt(inputProfondeur.value, 10) || 1;
+                        if (btnCreerTournoi && inputProfondeur) {
+                            btnCreerTournoi.addEventListener('click', (event) => {
+                                event.preventDefault(); // Empêche le rechargement de la page
+                                const profondeur = parseInt(inputProfondeur.value, 10) || 1;
 
-                            // Remplacez la ligne suivante par l'appel à votre logique
-                            // de création d'arbre / tournoi
-                            alert(`Création du tournoi avec une profondeur de ${profondeur}`);
-                        });
+                                // Remplacez la ligne suivante par l'appel à votre logique
+                                // de création d'arbre / tournoi
+                                alert(`Création du tournoi avec une profondeur de ${profondeur}`);
+                            });
+                        }
                     });
                 </script>
-                            
-            </section>
-            
-            
-            <section>
-                <div class="p-4 sm:p-6 flex-1">
-                    <div class="max-w-6xl w-full mx-auto">
-                    
-                    <!-- Titre Principal pour cet onglet -->
-                    <h1 class="text-xl sm:text-3xl font-extrabold text-center text-yellow-500 mb-10 pt-16">
+            </div>
+
+            <!-- Liste des rencontres dans Tournoi -->
+            <section id="TournamentMatches" class="mb-12">
+                <div class="max-w-6xl w-full mx-auto">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-center text-yellow-500 mb-10 pt-16">
                         Liste des rencontres
                     </h1>
 
-                    <!-- Barre de Recherche (facultative) -->
+                    <!-- Barre de Recherche pour Tournoi -->
                     <div class="flex items-center space-x-4 mb-8">
-                        <input
-                        id="search-input-tournament"
-                        type="text"
-                        placeholder="Rechercher un match..."
-                        class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full
-                                focus:outline-none focus:ring focus:ring-yellow-500"
+                        <input 
+                            id="search-input-tournament"
+                            type="text"
+                            placeholder="Rechercher une équipe ou un score..."
+                            class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full 
+                                   focus:outline-none focus:ring focus:ring-yellow-500 text-sm sm:text-base"
                         />
                     </div>
 
-                    <!-- Grille de cartes -->
+                    <!-- Grille de cartes (on y met toutes les tournament-card) -->
                     <div 
                         id="tournament-matches-container" 
                         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8"
                     >
-                        <!-- Exemple de cartes "tournament-card" -->
-
-                        <a
-                        href="#"
-                        class="tournament-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg 
-                                border border-gray-700 block transform transition 
-                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-                        >
-                        <span 
-                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
-                        >
-                            Tournament
-                        </span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Team A vs Team B
-                            </h2>
-                            <p class="text-gray-400 text-sm mb-1">Phase de poules - Pool A</p>
-                            <p class="text-gray-300 text-base">Score : 2 - 1</p>
-                        </div>
-                        </a>
-
-                        <a
-                        href="#"
-                        class="tournament-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg 
-                                border border-gray-700 block transform transition 
-                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-                        >
-                        <span 
-                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
-                        >
-                            Tournament
-                        </span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Les Lions vs Les Tigres
-                            </h2>
-                            <p class="text-gray-400 text-sm mb-1">Phase de poules - Pool A</p>
-                            <p class="text-gray-300 text-base">Score : 3 - 3</p>
-                        </div>
-                        </a>
-
-                        <!-- ... ajoute autant de cartes que nécessaire ... -->
-
+                        {% for match in matches %}
+                            {% if match.isknockout %}
+                                {% if match.greenTeam and match.blueTeam %}
+                                    <a
+                                        href="#"
+                                        class="tournament-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
+                                            border border-gray-700 block transform transition 
+                                            hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
+                                    >
+                                        <span 
+                                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs sm:text-sm font-semibold px-2 py-1 rounded"
+                                        >
+                                            Match
+                                        </span>
+                                        <div class="mt-8 flex flex-col items-center">
+                                            <h2 class="text-xl sm:text-2xl font-bold text-yellow-400 text-center mb-2 truncate ">
+                                                {{ match.greenTeam.teamName }} 
+                                                vs 
+                                                {{ match.blueTeam.teamName }}
+                                            </h2>
+                                            <p class="text-gray-400 text-sm sm:text-base mb-1">Round : {{ match.roundNumber }}</p>
+                                            <p class="text-gray-300 text-base sm:text-lg">
+                                                Score : 
+                                                {{ match.isForfeitGreen ? 'F' : (match.scoreGreen is not null ? match.scoreGreen : 0) }} 
+                                                - 
+                                                {{ match.isForfeitBlue ? 'F' : (match.scoreBlue is not null ? match.scoreBlue : 0) }}
+                                            </p>
+                                            <p class="text-gray-400 text-sm sm:text-base">{{ match.state }}</p>
+                                            {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_ORGANISATEUR') %}
+                                                <form method="post" action="{{ path('app_tournoisDashboard', {'id': tournament.id}) }}" class="mt-2">
+                                                    <button type="submit" class="p-2 bg-red-600 text-white rounded-lg text-sm sm:text-base">Ajouter les scores</button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        {% else %}
+                            <p class="text-gray-400 text-center">Aucune rencontre disponible.</p>
+                        {% endfor %}
                     </div>
 
-                    <!-- Pagination -->
+                    <!-- Container pour la pagination numérotée (Tournoi) -->
                     <div class="flex justify-center mt-8 space-x-2" id="tournament-pagination-container">
-                        <!-- Boutons de page générés par JS -->
+                        <!-- Les boutons de page (1, 2, 3, ...) seront générés par JS -->
                     </div>
-                    </div>
-                </div>
+                </div> <!-- Fin du conteneur de matches -->
             </section>
         </section>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-        // 1) Récupère TOUTES les cartes "Tournoi"
-        const allTournamentCards = Array.from(document.querySelectorAll('.tournament-card'));
-        
-        // 2) Sélectionne la barre de recherche et le conteneur de pagination
-        const searchInput = document.getElementById('search-input-tournament');
-        const paginationContainer = document.getElementById('tournament-pagination-container');
 
-        // 3) Variables de pagination
-        let itemsPerPage = 6;        
-        let currentPage = 1;
-        let filteredCards = allTournamentCards.slice(); 
-        let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+        <!-- Script de pagination pour Tournoi -->
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                // 1) Récupère TOUTES les cartes "Tournoi"
+                const allTournamentCards = Array.from(document.querySelectorAll('.tournament-card'));
+                
+                // 2) Sélectionne la barre de recherche et le conteneur de pagination
+                const searchInput = document.getElementById('search-input-tournament');
+                const paginationContainer = document.getElementById('tournament-pagination-container');
 
-        // 4) Fonctions
+                // 3) Variables de pagination
+                let itemsPerPage = 6;        
+                let currentPage = 1;
+                let filteredCards = allTournamentCards.slice(); 
+                let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
 
-        function showTournamentPage(page) {
-            const startIndex = (page - 1) * itemsPerPage;
-            const endIndex   = startIndex + itemsPerPage;
-            
-            // On masque tout
-            allTournamentCards.forEach(card => card.classList.add('hidden'));
+                // 4) Fonctions
 
-            // On affiche seulement l'intervalle sur filteredCards
-            for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
-            filteredCards[i].classList.remove('hidden');
-            }
+                function showTournamentPage(page) {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = startIndex + itemsPerPage;
+                    
+                    // On masque tout
+                    allTournamentCards.forEach(card => card.classList.add('hidden'));
 
-            // Mise à jour des boutons
-            const allButtons = paginationContainer.querySelectorAll('button[data-page]');
-            allButtons.forEach(btn => {
-            btn.classList.remove('bg-yellow-600','text-white');
-            btn.classList.add('bg-gray-700','text-gray-300');
-            });
-            const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
-            if (activeBtn) {
-            activeBtn.classList.remove('bg-gray-700','text-gray-300');
-            activeBtn.classList.add('bg-yellow-600','text-white');
-            }
-        }
+                    // On affiche seulement l'intervalle sur filteredCards
+                    for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
+                        filteredCards[i].classList.remove('hidden');
+                    }
 
-        function rebuildTournamentPagination() {
-            paginationContainer.innerHTML = '';
-            for (let p = 1; p <= totalPages; p++) {
-            const btn = document.createElement('button');
-            btn.textContent = p;
-            btn.dataset.page = p;
-            btn.classList.add(
-                'px-3','py-2','rounded',
-                'bg-gray-700','text-gray-300','font-semibold',
-                'hover:bg-gray-600','transition'
-            );
-            btn.addEventListener('click', () => {
-                currentPage = p;
+                    // Mise à jour des boutons
+                    const allButtons = paginationContainer.querySelectorAll('button[data-page]');
+                    allButtons.forEach(btn => {
+                        btn.classList.remove('bg-yellow-600', 'text-white');
+                        btn.classList.add('bg-gray-700', 'text-gray-300');
+                    });
+                    const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
+                    if (activeBtn) {
+                        activeBtn.classList.remove('bg-gray-700', 'text-gray-300');
+                        activeBtn.classList.add('bg-yellow-600', 'text-white');
+                    }
+                }
+
+                function rebuildTournamentPagination() {
+                    // On vide le conteneur de boutons
+                    paginationContainer.innerHTML = '';
+                    for (let p = 1; p <= totalPages; p++) {
+                        const btn = document.createElement('button');
+                        btn.textContent = p;
+                        btn.dataset.page = p;
+                        btn.classList.add(
+                            'px-3', 'py-2', 'rounded',
+                            'bg-gray-700', 'text-gray-300', 'font-semibold',
+                            'hover:bg-gray-600', 'transition'
+                        );
+                        btn.addEventListener('click', () => {
+                            currentPage = p;
+                            showTournamentPage(currentPage);
+                        });
+                        paginationContainer.appendChild(btn);
+                    }
+                }
+
+                function applyTournamentFilter() {
+                    const searchText = (searchInput.value || '').toLowerCase();
+
+                    // Filtrer
+                    filteredCards = allTournamentCards.filter(card => {
+                        return card.textContent.toLowerCase().includes(searchText);
+                    });
+
+                    // Recalculer pages
+                    totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+                    // Reconstruire pagination
+                    rebuildTournamentPagination();
+
+                    // Afficher page 1
+                    currentPage = 1;
+                    showTournamentPage(currentPage);
+                }
+
+                // 5) Init
+                rebuildTournamentPagination();
                 showTournamentPage(currentPage);
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', applyTournamentFilter);
+                }
             });
-            paginationContainer.appendChild(btn);
-            }
-        }
+        </script>
 
-        function applyTournamentFilter() {
-            const searchText = (searchInput.value || '').toLowerCase();
-
-            // Filtrer
-            filteredCards = allTournamentCards.filter(card => {
-            return card.textContent.toLowerCase().includes(searchText);
-            });
-
-            // Recalculer pages
-            totalPages = Math.ceil(filteredCards.length / itemsPerPage);
-
-            // Reconstruire pagination
-            rebuildTournamentPagination();
-
-            // Afficher page 1
-            currentPage = 1;
-            showTournamentPage(currentPage);
-        }
-
-        // 5) Init
-        rebuildTournamentPagination();
-        showTournamentPage(currentPage);
-
-        if (searchInput) {
-            searchInput.addEventListener('input', applyTournamentFilter);
-        }
-        });
-    </script>
-
+        <!-- Grand Ecran Section -->
         <section id="GrandEcran" class="hidden">
+            <!-- Contenu pour Grand Ecran -->
+            <div class="max-w-7xl mx-auto p-8">
+                <h2 class="text-3xl sm:text-4xl font-bold text-yellow-500 mb-6">Affichage Grand Ecran</h2>
+                <!-- Ajoutez ici le contenu spécifique pour le Grand Ecran -->
+                <p class="text-gray-300 text-base sm:text-lg">Contenu spécifique pour l'affichage grand écran.</p>
+            </div>
         </section>
-        
     </main>
-
-	</body>
+</body>
 
 </html>

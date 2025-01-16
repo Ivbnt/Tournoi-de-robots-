@@ -47,10 +47,17 @@ class Tournament
     #[ORM\ManyToOne(inversedBy: 'tournaments')]
     private ?User $tournamentCreatorId = null;
 
+    /**
+     * @var Collection<int, KnockoutTournament>
+     */
+    #[ORM\OneToMany(targetEntity: KnockoutTournament::class, mappedBy: 'tournament')]
+    private Collection $knockoutTournaments;
+
     public function __construct()
     {
         $this->encounters = new ArrayCollection();
         $this->teamId = new ArrayCollection();
+        $this->knockoutTournaments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -186,6 +193,36 @@ class Tournament
     public function setTournamentCreatorId(?User $tournamentCreatorId): static
     {
         $this->tournamentCreatorId = $tournamentCreatorId;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, KnockoutTournament>
+     */
+    public function getKnockoutTournaments(): Collection
+    {
+        return $this->knockoutTournaments;
+    }
+
+    public function addKnockoutTournament(KnockoutTournament $knockoutTournament): static
+    {
+        if (!$this->knockoutTournaments->contains($knockoutTournament)) {
+            $this->knockoutTournaments->add($knockoutTournament);
+            $knockoutTournament->setTournament($this);
+        }
+
+        return $this;
+    }
+
+    public function removeKnockoutTournament(KnockoutTournament $knockoutTournament): static
+    {
+        if ($this->knockoutTournaments->removeElement($knockoutTournament)) {
+            // set the owning side to null (unless already changed)
+            if ($knockoutTournament->getTournament() === $this) {
+                $knockoutTournament->setTournament(null);
+            }
+        }
 
         return $this;
     }
