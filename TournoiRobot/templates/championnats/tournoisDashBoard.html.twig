@@ -189,6 +189,9 @@
                 acceptedTeamsCounter.textContent = `${currentCount}/${newSize}`;
                 alert(`La taille du tournoi a été mise à jour à ${newSize} équipes.`);
             });
+
+                    //suppression equipe 
+
         });
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -328,6 +331,41 @@
             });
             xhr.send(data);
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const deleteTournamentButton = document.getElementById('delete-tournament-button');
+            if (!deleteTournamentButton) {
+                console.log('pas trouvé');
+            } else {
+                deleteTournamentButton.addEventListener('click', () => {
+                    if (confirm('Êtes-vous sûr de vouloir supprimer ce tournoi ?')) {
+                        const tournamentId = '{{ tournament.id }}';
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', `/tournois-dashboard/${tournamentId}/delete-tournament`, true);
+                        xhr.setRequestHeader('Content-Type', 'application/json');
+
+                        xhr.onreadystatechange = function () {
+                            if (xhr.readyState === 4) {
+                                if (xhr.status === 200) {
+                                    location.href = '/championnat';
+                                } else {
+                                    alert('Une erreur s\'est produite lors de la suppression du tournoi.');
+                                    console.log(xhr.responseText);
+                                }
+                            }
+                        };
+
+                        xhr.send();
+                    }
+                });
+            }
+            
+        });
+
+            
+            
+             
+
     </script>
     <style>
     .no-scrollbar::-webkit-scrollbar {
@@ -391,9 +429,10 @@
                                             <button class="view-button bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600 w-full sm:w-auto">
                                                 Voir
                                             </button>
-                                            <button class="bg-yellow-500 text-white px-3 py-2 rounded hover:bg-yellow-600 w-full sm:w-auto">
+                                            <a href="{{ path('app_adminTeam') }}"><button
+                                            class="bg-yellow-500 text-white px-3 py-2 rounded hover:bg-yellow-600 w-full sm:w-auto">
                                                 Modifier
-                                            </button>
+                                            </button></a>
                                             <button
                                                 onclick="changeTeamStatus({{ team.id }}, 'approved')"
                                                 class="accept-button bg-green-500 text-white px-3 py-2 rounded hover:bg-green-600 w-full sm:w-auto">
@@ -422,8 +461,8 @@
                 </div>
 
                 <!-- Équipes acceptées -->
-                <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
-                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4 space-y-4 lg:space-y-0">
+                <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg mb-8">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4 space-y-4 lg:space-y-0 ">
                         <h2 class="text-xl font-semibold text-center lg:text-left">Équipes Acceptées</h2>
                         <span id="accepted-teams-counter" class="text-sm font-semibold text-blue-500">0/16</span>
                     </div>
@@ -450,7 +489,7 @@
 
         <!-- Onglet Modifier le tournoi -->
         <div id="content-edit" class="hidden">
-            <div class="border border-gray-700 bg-gray-800 p-6 rounded-lg shadow-xl">
+            <div class="border border-gray-700 bg-gray-800 p-6 rounded-lg shadow-xl mb-8">
                 <h2 class="text-2xl font-bold text-yellow-500 mb-6 text-center">Modifier le tournoi</h2>
                 {{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
 
@@ -508,18 +547,46 @@
                 </div>
 
                 <!-- Bouton de Soumission -->
-                <div class="flex justify-evenly">
-                    <button type="submit"
-                        class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 focus:ring-4 focus:ring-blue-400 transition shadow-md">
-                        Modifier le tournoi
-                    </button>
-                    <button type="submit"
-                        class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 focus:ring-4 focus:ring-red-400 transition shadow-md">
+                    <div >
+                        <button type="submit"
+                            class="bg-green-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-500 mb-4">
+                            Modifier le tournoi
+                        </button>
+                    </div>
+                    {{ form_end(form) }}
+                    <button
+                        id="delete-tournament-button"
+                        class="bg-red-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-red-500">
                         Supprimer Tournoi
                     </button>
-                </div>
-                {{ form_end(form) }}
             </div>
+            {% if not isScheduleGenerated %}
+                <form method="POST" action="{{ path('app_generate_schedule', { id: tournament.id }) }}">
+                    <label for="dayStart">Début de la journée :</label>
+                    <input type="time" name="dayStart" id="dayStart" value="09:00" class="bg-gray-700 text-white rounded-lg px-4 py-2">
+                    
+                    <label for="dayEnd">Fin de la journée :</label>
+                    <input type="time" name="dayEnd" id="dayEnd" value="18:00" class="bg-gray-700 text-white rounded-lg px-4 py-2">
+
+                    <label for="matchDuration">Durée d'une rencontre (minutes) :</label>
+                    <input type="number" name="matchDuration" id="matchDuration" value="60" min="10" class="bg-gray-700 text-white rounded-lg px-4 py-2">
+
+                    <label for="numberOfDays">Nombre de jours :</label>
+                    <input type="number" name="numberOfDays" id="numberOfDays" value="1" min="1" class="bg-gray-700 text-white rounded-lg px-4 py-2">
+
+                    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg mt-4">
+                        Générer le planning
+                    </button>
+                </form>
+                <form action="{{ path('app_import_schedule', {'id': tournament.id}) }}" method="POST" enctype="multipart/form-data">
+                    <label for="scheduleFile" class="block text-yellow-500 font-bold mb-2">Importer un planning JSON :</label>
+                    <input type="file" name="scheduleFile" id="scheduleFile" accept=".json" required
+                           class="block w-full text-gray-300 bg-gray-700 border border-gray-500 rounded-lg p-2 mb-4">
+                    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">
+                        Importer
+                    </button>
+                </form>
+            {% endif %}
         </div>
 
         <!-- Onglet Affrontements -->

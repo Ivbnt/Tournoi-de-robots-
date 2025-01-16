@@ -476,4 +476,27 @@ class AdminPanelController extends AbstractController
         return new JsonResponse(['success' => 'Player updated successfully']);
     }
     
+    #[Route('/del-team', name: 'app_admin_del_team', methods: ['POST'])]
+    public function delTeam(Request $request, TeamRepository $teamRepository, EntityManagerInterface $entityManager): Response
+    {
+        $data = json_decode($request->getContent(), true);
+
+        if (!$data || !isset($data['teamId'])) {
+            return $this->json(['error' => 'Invalid input'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $teamId = $data['teamId'];
+    
+        
+        $team = $teamRepository->find($teamId);
+        if (!$team) {
+            return $this->json(['error' => 'Team not found'], Response::HTTP_NOT_FOUND);
+        }
+        
+        $entityManager->remove($team);
+        $entityManager->flush();
+    
+        return $this->redirectToRoute('app_adminTeam');
+    }
+
 }

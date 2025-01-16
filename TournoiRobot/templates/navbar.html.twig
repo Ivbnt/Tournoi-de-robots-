@@ -100,9 +100,9 @@
     <!-- Sous-menu pour EQUIPE dans le menu burger -->
     {% if app.user %}
     <div>
-      <button id="equipe-toggle" class="w-full flex justify-between items-center hover:text-yellow-500 tracking-wider focus:outline-none">
+      <a href="{{ path('app_team_registration') }}"><button id="equipe-toggle" class="w-full flex justify-between items-center hover:text-yellow-500 tracking-wider focus:outline-none">
         EQUIPE
-      </button>
+      </button></a>
     </div>
     {% endif %}
     

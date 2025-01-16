@@ -130,71 +130,83 @@
         <!-- Sections des onglets -->
         <!-- Informations Section -->
         <section id="Informations" class="block">
-            <!-- Planning -->
-            <section class="mb-12 text-center">
-                <h2 class="text-3xl sm:text-4xl font-bold text-yellow-500 mb-6">Planning</h2>
-                <div class="bg-gray-800 rounded-lg shadow-lg max-w-7xl mx-auto overflow-x-auto">
-                    <table class="min-w-full bg-gray-800 text-gray-400 rounded-lg overflow-hidden">
+            <div class="mt-8">
+                {% if isScheduleGenerated %}
+                <h2 class="text-2xl font-semibold text-green-500 mb-4">Planning généré</h2>
+                <div class="bg-gray-800 text-gray-300 p-4 rounded-lg">
+                    <p><strong>Début de la journée :</strong> {{ schedule.dayStart }}</p>
+                    <p><strong>Fin de la journée :</strong> {{ schedule.dayEnd }}</p>
+                    <p><strong>Durée d'une rencontre :</strong> {{ schedule.matchDuration }} minutes</p>
+                    <p><strong>Nombre de jours :</strong> {{ schedule.numberOfDays }}</p>
+
+                    <h3 class="text-xl font-semibold mt-4">Rencontres :</h3>
+                    <table class="min-w-full bg-gray-700 text-gray-300 rounded-lg mt-4">
                         <thead>
                             <tr>
-                                <th class="py-3 px-6 text-left text-sm sm:text-base">Jour</th>
-                                <th class="py-3 px-6 text-left text-sm sm:text-base">Heure</th>
-                                <th class="py-3 px-6 text-left text-sm sm:text-base">Équipe Bleue</th>
-                                <th class="py-3 px-6 text-left text-sm sm:text-base">Score</th>
-                                <th class="py-3 px-6 text-left text-sm sm:text-base">Équipe Verte</th>
+                                <th class="py-2 px-4 text-left">Heure</th>
+                                <th class="py-2 px-4 text-left">Équipe Bleue</th>
+                                <th class="py-2 px-4 text-left">Score</th>
+                                <th class="py-2 px-4 text-left">Équipe Verte</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% set currentDay = tournament.startDate|date('Y-m-d') %}
-                            {% set matchTime = "09:00" %}
-
-                            {% for encounter in encounters %}
-                                {# Affichage de la pause déjeuner #}
-                                {% if matchTime == "12:00" %}
-                                    <tr class="border-b border-gray-700">
-                                        <td class="py-3 px-6 text-sm sm:text-base">{{ currentDay }}</td>
-                                        <td class="py-3 px-6 text-sm sm:text-base">12:00 - 14:00</td>
-                                        <td colspan="3" class="py-3 px-6 text-yellow-500 text-center text-sm sm:text-base">Pause déjeuner</td>
-                                    </tr>
-                                    {% set matchTime = "14:00" %}
-                                {% endif %}
-
-                                {% if encounter.blueTeam and encounter.greenTeam %}
-                                    <tr class="border-b border-gray-700">
-                                        <!-- Afficher la date -->
-                                        <td class="py-3 px-6 text-sm sm:text-base">{{ currentDay }}</td>
-                                        <!-- Afficher l'heure -->
-                                        <td class="py-3 px-6 text-sm sm:text-base">{{ matchTime }}</td>
-                                        <!-- Afficher les équipes et les scores -->
-                                        <td class="py-3 px-6 text-sm sm:text-base">{{ encounter.blueTeam.teamName }}</td>
-                                        <td class="py-3 px-6 text-sm sm:text-base">
-                                            {% if encounter.scoreBlue is not null %}
-                                                {{ encounter.scoreBlue }}
+                            {% for match in schedule.matches %}
+                                <tr>
+                                    <td class="py-2 px-4">{{ match.time }}</td>
+                                    {% if match.state == 'Pause déjeuner' %}
+                                        <td colspan="3" class="py-2 px-4 text-yellow-500 text-center">{{ match.state }}</td>
+                                    {% else %}
+                                        <td class="py-2 px-4">{{ match.blueTeam ?? 'N/A' }}</td>
+                                        <td class="py-2 px-4">
+                                            {% set encounter = encounters | filter(e => 
+                                                e.blueTeam is not null and e.blueTeam.teamName == match.blueTeam and 
+                                                e.greenTeam is not null and e.greenTeam.teamName == match.greenTeam
+                                            ) | first %}
+                                            {% if encounter and encounter.scoreBlue is not null and encounter.scoreGreen is not null %}
+                                                {{ encounter.scoreBlue }} - {{ encounter.scoreGreen }}
                                             {% else %}
-                                                -
-                                            {% endif %}
-                                            :
-                                            {% if encounter.scoreGreen is not null %}
-                                                {{ encounter.scoreGreen }}
-                                            {% else %}
-                                                -
+                                                Match à venir
                                             {% endif %}
                                         </td>
-                                        <td class="py-3 px-6 text-sm sm:text-base">{{ encounter.greenTeam.teamName }}</td>
-                                    </tr>
-                                {% endif %}
-
-                                {# Passer à l'heure suivante ou au jour suivant #}
-                                {% set matchTime = (matchTime|date_modify("+1 hour"))|date('H:i') %}
-                                {% if matchTime == "18:00" %}
-                                    {% set currentDay = (currentDay|date_modify("+1 day"))|date('Y-m-d') %}
-                                    {% set matchTime = "09:00" %}
-                                {% endif %}
+                                        <td class="py-2 px-4">{{ match.greenTeam ?? 'N/A' }}</td>
+                                    {% endif %}
+                                </tr>
                             {% endfor %}
                         </tbody>
+
+                        
+                        
+                        
                     </table>
+                    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_ORGANISATEUR') %}
+                        <form method="post" action="{{ path('app_update_schedule', { id: tournament.id }) }}">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                                Actualiser le planning
+                            </button>
+                        </form>
+                        <form action="{{ path('app_delete_schedule', {'id': tournament.id}) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer le planning ?')">
+                            <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+                                Supprimer le planning
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <a href="{{ asset('schedules/tournament_' ~ tournament.id ~ '.json') }}" download
+                           class="bg-green-500 text-white px-4 py-2 rounded-lg">
+                            Exporter en JSON
+                        </a>
+                        <a href="{{ path('app_export_ical', {'id': tournament.id}) }}" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                            Exporter en iCal
+                        </a>
+                    </div>
+                    
                 </div>
-            </section>
+            
+            {% endif %}
+
+            </div>
+
         </section>
 
         <!-- Championnat Section (Inchangé) -->
@@ -277,7 +289,7 @@
                                             Match
                                         </span>
                                         <div class="mt-8 flex flex-col items-center">
-                                            <h2 class="text-xl sm:text-2xl font-bold text-yellow-400 text-center mb-2 truncate ">
+                                            <h2 class="text-xl sm:text-2xl font-bold text-yellow-400 text-center mb-2 break-all w-5/6 ">
                                                 {{ match.greenTeam.teamName }} 
                                                 vs 
                                                 {{ match.blueTeam.teamName }}
@@ -312,102 +324,104 @@
             </section>
 
             <!-- Script de pagination pour Championnat (Inchangé) -->
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                    // 1) Récupère TOUTES les cartes "Championnat"
-                    const allChampionnatCards = Array.from(document.querySelectorAll('.match-card'));
+            <!-- Script de pagination pour Championnat (Modifié) -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1) Récupère TOUTES les cartes "Championnat" avec la classe correcte
+        const allChampionnatCards = Array.from(document.querySelectorAll('.tournament-card'));
 
-                    // 2) Sélectionne la barre de recherche et le conteneur de pagination
-                    const searchInput = document.getElementById('search-input');
-                    const paginationContainer = document.getElementById('pagination-container');
+        // 2) Sélectionne la barre de recherche et le conteneur de pagination
+        const searchInput = document.getElementById('search-input');
+        const paginationContainer = document.getElementById('pagination-container');
 
-                    // 3) Variables de pagination
-                    let itemsPerPage = 6;        // Ajuster selon besoin
-                    let currentPage = 1;
-                    let filteredCards = allChampionnatCards.slice(); // au départ, tout est affiché
-                    let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+        // 3) Variables de pagination
+        let itemsPerPage = 6;        // Ajustez selon vos besoins
+        let currentPage = 1;
+        let filteredCards = allChampionnatCards.slice(); // Initialement, toutes les cartes sont affichées
+        let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
 
-                    // 4) Fonctions
+        // 4) Fonctions
 
-                    // Montre une page donnée dans le tableau filteredCards
-                    function showChampionnatPage(page) {
-                        const startIndex = (page - 1) * itemsPerPage;
-                        const endIndex = startIndex + itemsPerPage;
+        // Affiche une page spécifique
+        function showChampionnatPage(page) {
+            const startIndex = (page - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
 
-                        // On masque TOUTES les cartes (pour ne pas cumuler)
-                        allChampionnatCards.forEach(card => card.classList.add('hidden'));
+            // Masque toutes les cartes
+            allChampionnatCards.forEach(card => card.classList.add('hidden'));
 
-                        // On affiche seulement l'intervalle [startIndex..endIndex) dans filteredCards
-                        for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
-                            filteredCards[i].classList.remove('hidden');
-                        }
+            // Affiche uniquement les cartes de la page actuelle
+            for (let i = startIndex; i < endIndex && i < filteredCards.length; i++) {
+                filteredCards[i].classList.remove('hidden');
+            }
 
-                        // Mise à jour du style des boutons
-                        const allButtons = paginationContainer.querySelectorAll('button[data-page]');
-                        allButtons.forEach(btn => {
-                            btn.classList.remove('bg-yellow-600', 'text-white');
-                            btn.classList.add('bg-gray-700', 'text-gray-300');
-                        });
-                        const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
-                        if (activeBtn) {
-                            activeBtn.classList.remove('bg-gray-700', 'text-gray-300');
-                            activeBtn.classList.add('bg-yellow-600', 'text-white');
-                        }
-                    }
+            // Met à jour le style des boutons de pagination
+            const allButtons = paginationContainer.querySelectorAll('button[data-page]');
+            allButtons.forEach(btn => {
+                btn.classList.remove('bg-yellow-600', 'text-white');
+                btn.classList.add('bg-gray-700', 'text-gray-300');
+            });
+            const activeBtn = paginationContainer.querySelector(`button[data-page='${page}']`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-gray-700', 'text-gray-300');
+                activeBtn.classList.add('bg-yellow-600', 'text-white');
+            }
+        }
 
-                    // Reconstruit les boutons de pagination
-                    function rebuildChampionnatPagination() {
-                        // On vide le conteneur de boutons
-                        paginationContainer.innerHTML = '';
-                        for (let p = 1; p <= totalPages; p++) {
-                            const btn = document.createElement('button');
-                            btn.textContent = p;
-                            btn.dataset.page = p;
-                            btn.classList.add(
-                                'px-3', 'py-2', 'rounded',
-                                'bg-gray-700', 'text-gray-300', 'font-semibold',
-                                'hover:bg-gray-600', 'transition'
-                            );
-                            btn.addEventListener('click', () => {
-                                currentPage = p;
-                                showChampionnatPage(currentPage);
-                            });
-                            paginationContainer.appendChild(btn);
-                        }
-                    }
-
-                    // Applique le filtre de recherche, reconstruit la pagination, puis affiche la page 1
-                    function applyChampionnatFilter() {
-                        const searchText = (searchInput.value || '').toLowerCase();
-
-                        // On filtre
-                        filteredCards = allChampionnatCards.filter(card => {
-                            return card.textContent.toLowerCase().includes(searchText);
-                        });
-
-                        // On recalcule le nombre de pages
-                        totalPages = Math.ceil(filteredCards.length / itemsPerPage);
-
-                        // On reconstruit la pagination
-                        rebuildChampionnatPagination();
-
-                        // On affiche la page 1 (ou on peut essayer de garder currentPage si on veut)
-                        currentPage = 1;
-                        showChampionnatPage(currentPage);
-                    }
-
-                    // 5) Init
-
-                    // On construit d'abord la pagination en fonction de TOUTES les cartes
-                    rebuildChampionnatPagination();
+        // Reconstruit les boutons de pagination
+        function rebuildChampionnatPagination() {
+            // Vide le conteneur de pagination
+            paginationContainer.innerHTML = '';
+            for (let p = 1; p <= totalPages; p++) {
+                const btn = document.createElement('button');
+                btn.textContent = p;
+                btn.dataset.page = p;
+                btn.classList.add(
+                    'px-3', 'py-2', 'rounded',
+                    'bg-gray-700', 'text-gray-300', 'font-semibold',
+                    'hover:bg-gray-600', 'transition'
+                );
+                btn.addEventListener('click', () => {
+                    currentPage = p;
                     showChampionnatPage(currentPage);
-
-                    // On écoute la recherche
-                    if (searchInput) {
-                        searchInput.addEventListener('input', applyChampionnatFilter);
-                    }
                 });
-            </script>
+                paginationContainer.appendChild(btn);
+            }
+        }
+
+        // Applique le filtre de recherche et met à jour la pagination
+        function applyChampionnatFilter() {
+            const searchText = (searchInput.value || '').toLowerCase();
+
+            // Filtre les cartes en fonction du texte de recherche
+            filteredCards = allChampionnatCards.filter(card => {
+                return card.textContent.toLowerCase().includes(searchText);
+            });
+
+            // Recalcule le nombre de pages
+            totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+
+            // Reconstruit la pagination
+            rebuildChampionnatPagination();
+
+            // Affiche la première page des résultats filtrés
+            currentPage = 1;
+            showChampionnatPage(currentPage);
+        }
+
+        // 5) Initialisation
+
+        // Construire la pagination initiale
+        rebuildChampionnatPagination();
+        showChampionnatPage(currentPage);
+
+        // Ajouter l'écouteur d'événement pour la recherche
+        if (searchInput) {
+            searchInput.addEventListener('input', applyChampionnatFilter);
+        }
+    });
+</script>
+
         </section>
 
         <!-- Tournois Section -->
@@ -424,33 +438,33 @@
                                 <div class="flex flex-col space-y-4 min-w-[200px] sm:min-w-[250px] md:min-w-[300px]">
                                     <h3 class="text-lg sm:text-xl font-semibold text-yellow-500 mb-4">{{ round.round }}</h3>
                                     {% for match in round.matches %}
-                                        <div class="flex items-center justify-between">
-                                            <span class="bg-gray-700 text-gray-300 px-4 py-2 rounded text-xs sm:text-sm">{{ match.team1 }}</span>
+                                        <div class="flex items-center justify-between beak-all">
+                                            <span class="bg-gray-700 text-gray-300 px-4 py-2 rounded text-xs sm:text-sm break">{{ match.team1 }}</span>
                                             <span class="text-yellow-500 text-xs sm:text-sm">vs</span>
-                                            <span class="bg-gray-700 text-gray-300 px-4 py-2 rounded text-xs sm:text-sm">{{ match.team2 }}</span>
+                                            <span class="bg-gray-700 text-gray-300 px-4 py-2 rounded text-xs sm:text-sm "><a class=" w-1/2 break-all ">{{ match.team2 }}</a></span>
                                         </div>
                                     {% endfor %}
                                 </div>
                             {% endfor %}
                         </div>
                         {% if is_granted('ROLE_ADMIN') %}
-                            <div class="mb-4 flex flex-wrap justify-center space-x-2">
+                            <div class="flex flex-col sm:flex-row sm:space-x-2 space-y-2 sm:space-y-0 w-full sm:w-auto justify-center mt-16">
                                 {% if not hasCompletedMatch %}
                                     <form method="post" action="{{ path('add_teams_to_tournament', { id: tournament.id }) }}">
-                                        <button type="submit" class="p-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base">Ajouter les équipes</button>
+                                        <button type="submit" class=" bg-green-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-500 ">Ajouter les équipes</button>
                                     </form>
                                 {% endif %}
                                 <form method="post" action="{{ path('delete_tournament_tree', { id: tournament.id }) }}">
-                                    <button type="submit" class="p-2 bg-red-600 text-white rounded-lg text-sm sm:text-base">Supprimer l'arbre</button>
+                                    <button type="submit" class="bg-red-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-red-500 ">Supprimer l'arbre</button>
                                 </form>
                                 {% if showAdjustButton %}
                                     <form method="post" action="{{ path('adjust_tournament_tree', { id: tournament.id }) }}">
-                                        <button type="submit" class="p-2 bg-yellow-600 text-white rounded-lg text-sm sm:text-base">Ajuster l'arbre</button>
+                                        <button type="submit" class="bg-yellow-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-yellow-500 ">Ajuster l'arbre</button>
                                     </form>
                                 {% endif %}
                                 {% if showNextRoundButton %}
                                     <form method="post" action="{{ path('tournament_next_round', { id: tournament.id }) }}">
-                                        <button type="submit" class="p-2 bg-green-600 text-white rounded-lg text-sm sm:text-base">Prochain Round</button>
+                                        <button type="submit" class="bg-green-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-500 ">Prochain Round</button>
                                     </form>
                                 {% endif %}
                             </div>
@@ -532,8 +546,8 @@
                                         >
                                             Match
                                         </span>
-                                        <div class="mt-8 flex flex-col items-center">
-                                            <h2 class="text-xl sm:text-2xl font-bold text-yellow-400 text-center mb-2 truncate ">
+                                        <div class="mt-8 flex flex-col items-center break ">
+                                            <h2 class="text-xl sm:text-2xl font-bold text-yellow-400 text-center mb-2 break-all w-5/6 ">
                                                 {{ match.greenTeam.teamName }} 
                                                 vs 
                                                 {{ match.blueTeam.teamName }}
