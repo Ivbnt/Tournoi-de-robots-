@@ -461,8 +461,8 @@
                 </div>
 
                 <!-- Équipes acceptées -->
-                <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
-                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4 space-y-4 lg:space-y-0">
+                <div class="border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg mb-8">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4 space-y-4 lg:space-y-0 ">
                         <h2 class="text-xl font-semibold text-center lg:text-left">Équipes Acceptées</h2>
                         <span id="accepted-teams-counter" class="text-sm font-semibold text-blue-500">0/16</span>
                     </div>
@@ -489,7 +489,7 @@
 
         <!-- Onglet Modifier le tournoi -->
         <div id="content-edit" class="hidden">
-            <div class="border border-gray-700 bg-gray-800 p-6 rounded-lg shadow-xl">
+            <div class="border border-gray-700 bg-gray-800 p-6 rounded-lg shadow-xl mb-8">
                 <h2 class="text-2xl font-bold text-yellow-500 mb-6 text-center">Modifier le tournoi</h2>
                 {{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
 
@@ -547,19 +547,20 @@
                 </div>
 
                 <!-- Bouton de Soumission -->
-                <div class="flex justify-evenly">
-                    <button type="submit"
-                        class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 focus:ring-4 focus:ring-blue-400 transition shadow-md">
-                        Modifier le tournoi
+                <div class="mt-4 space-y-4 md:space-y-0 md:flex md:space-x-4">
+                    <div class="">
+                        <button type="submit"
+                            class="bg-green-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-green-500">
+                            Modifier le tournoi
+                        </button>
+                    </div>
+                    {{ form_end(form) }}
+                    <button
+                        id="delete-tournament-button"
+                        class="bg-red-600 text-white w-full md:w-auto px-3 py-2 rounded hover:bg-red-500">
+                        Supprimer Tournoi
                     </button>
-                   
                 </div>
-                {{ form_end(form) }}
-                 <button
-                    id="delete-tournament-button"
-                    class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 focus:ring-4 focus:ring-red-400 transition shadow-md">
-                    Supprimer Tournoi
-                </button>
             </div>
         </div>
 
