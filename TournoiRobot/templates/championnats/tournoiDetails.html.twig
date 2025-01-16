@@ -209,7 +209,7 @@
 
         </section>
 
-        <!-- Championnat Section (Inchangé avec classes mises à jour) -->
+        <!-- Championnat Section (Inchangé) -->
         <section id="Championnat" class="hidden">
             <!-- Tableau des Scores -->
             <section class="mb-12 text-center">
@@ -268,18 +268,18 @@
                         />
                     </div>
 
-                    <!-- Grille de cartes (Inchangé avec classes mises à jour) -->
+                    <!-- Grille de cartes (Inchangé) -->
                     <div 
                         id="matches-container" 
                         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
-                        <!-- Exemple de 12 cartes "championnat-card" -->
+                        <!-- Exemple de 12 cartes "match-card" -->
                         <!-- Carte 1 -->
                         {% for match in matches %}
                             {% if not match.isknockout %}
                                 {% if match.greenTeam and match.blueTeam %}
                                     <a
                                         href="#"
-                                        class="championnat-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
+                                        class="tournament-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
                                             border border-gray-700 block transform transition 
                                             hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
                                     >
@@ -323,20 +323,21 @@
                 </div> <!-- Fin du conteneur de matches -->
             </section>
 
-            <!-- Script de pagination pour Championnat (Modifié pour cibler 'championnat-card') -->
+            <!-- Script de pagination pour Championnat (Inchangé) -->
+            <!-- Script de pagination pour Championnat (Modifié) -->
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        // 1) Récupère TOUTES les cartes "Championnat"
-        const allChampionnatCards = Array.from(document.querySelectorAll('.championnat-card'));
+        // 1) Récupère TOUTES les cartes "Championnat" avec la classe correcte
+        const allChampionnatCards = Array.from(document.querySelectorAll('.tournament-card'));
 
         // 2) Sélectionne la barre de recherche et le conteneur de pagination
         const searchInput = document.getElementById('search-input');
         const paginationContainer = document.getElementById('pagination-container');
 
         // 3) Variables de pagination
-        let itemsPerPage = 6;        
+        let itemsPerPage = 6;        // Ajustez selon vos besoins
         let currentPage = 1;
-        let filteredCards = allChampionnatCards.slice(); 
+        let filteredCards = allChampionnatCards.slice(); // Initialement, toutes les cartes sont affichées
         let totalPages = Math.ceil(filteredCards.length / itemsPerPage);
 
         // 4) Fonctions
@@ -423,7 +424,7 @@
 
         </section>
 
-        <!-- Tournois Section (Modifié avec classes mises à jour) -->
+        <!-- Tournois Section -->
         <section id="Tournois" class="hidden">
             <!-- Arbre de Rencontre -->
             <section class="mb-12 text-center">
@@ -480,7 +481,7 @@
                                         {% endfor %}
                                     </select>
                                 </div>
-                                <button type="submit" id="creerTournoi" class="mt-3 p-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base">Créer l’arbre</button>
+                                <button type="submit" class="mt-3 p-2 bg-blue-600 text-white rounded-lg text-sm sm:text-base">Créer l’arbre</button>
                             </form>
                         {% else %}
                             <p class="text-gray-300">Aucun arbre de tournoi n'est disponible.</p>
@@ -526,7 +527,7 @@
                         />
                     </div>
 
-                    <!-- Grille de cartes (on y met toutes les tournament-card avec classe 'tournoi-card') -->
+                    <!-- Grille de cartes (on y met toutes les tournament-card) -->
                     <div 
                         id="tournament-matches-container" 
                         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8"
@@ -536,7 +537,7 @@
                                 {% if match.greenTeam and match.blueTeam %}
                                     <a
                                         href="#"
-                                        class="tournoi-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
+                                        class="tournament-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
                                             border border-gray-700 block transform transition 
                                             hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
                                     >
@@ -585,7 +586,7 @@
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 // 1) Récupère TOUTES les cartes "Tournoi"
-                const allTournamentCards = Array.from(document.querySelectorAll('.tournoi-card'));
+                const allTournamentCards = Array.from(document.querySelectorAll('.tournament-card'));
                 
                 // 2) Sélectionne la barre de recherche et le conteneur de pagination
                 const searchInput = document.getElementById('search-input-tournament');
