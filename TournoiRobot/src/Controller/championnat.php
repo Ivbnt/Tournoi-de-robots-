@@ -27,6 +27,7 @@ use App\Repository\KnockoutTournamentRepository;
 use Doctrine\ORM\Mapping\Id;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
+use Symfony\Component\HttpKernel\KernelInterface;
 
 class championnat extends AbstractController
 {
@@ -159,10 +160,10 @@ class championnat extends AbstractController
             return $teamStats[$b->getId()]['goalAverage'] - $teamStats[$a->getId()]['goalAverage'];
         });
 
-        $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
 
         // Vérifiez si un arbre existe sans le créer
         $knockout = $knockoutRepository->findOneBy(['tournament' => $tournament]);
+        $encounters = $encounterRepository->findBy(['tournament' => $tournament]);
 
         // Passez l'arbre seulement s'il existe
         $tree = $knockout ? $this->buildTreeStructure($knockout->getMatches()->toArray(), $knockout->getDepth()) : null;
@@ -339,8 +340,10 @@ class championnat extends AbstractController
                 $encounter->setForfeitGreen(false);
             }
             $encounter->setState("Terminé");
-            if (strtoupper($scoreBleu) === 'A' && strtoupper($scoreVert) === 'A'
-            || strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F') {
+            if (
+                strtoupper($scoreBleu) === 'A' && strtoupper($scoreVert) === 'A'
+                || strtoupper($scoreBleu) === 'F' && strtoupper($scoreVert) === 'F'
+            ) {
                 $encounter->setScoreBlue(0);
                 $encounter->setScoreGreen(0);
                 $encounter->setForfeitGreen(true);
@@ -356,14 +359,13 @@ class championnat extends AbstractController
 
             $this->addFlash('success', 'Les scores ont été mis à jour avec succès.');
             return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
-
         } else {
 
             $encounter = $encounterRepository->findOneBy([
-            'blueTeam' => $equipeBleue,
-            'greenTeam' => $equipeVerte,
-            'tournament' => $tournament,
-            'isKnockout' => false,
+                'blueTeam' => $equipeBleue,
+                'greenTeam' => $equipeVerte,
+                'tournament' => $tournament,
+                'isKnockout' => false,
             ]);
 
             if (!$encounter) {
@@ -459,10 +461,13 @@ class championnat extends AbstractController
     }
 
     #[Route('/generate-matches/{tournamentId}', name: 'app_generate_matches', methods: ['GET'])]
-    public function generateMatches(int $tournamentId,
-    TournamentRepository $tournamentRepository,MatchGeneratorService $matchGenerator,
-    LoggerInterface $logger,
-    EncounterRepository $encounterRepository): JsonResponse {
+    public function generateMatches(
+        int $tournamentId,
+        TournamentRepository $tournamentRepository,
+        MatchGeneratorService $matchGenerator,
+        LoggerInterface $logger,
+        EncounterRepository $encounterRepository
+    ): JsonResponse {
         try {
             $tournament = $tournamentRepository->find($tournamentId);
             if (!$tournament) {
@@ -586,7 +591,7 @@ class championnat extends AbstractController
         $tree = [];
 
         for ($round = 1; $round <= $depth; $round++) {
-            $roundMatches = array_filter($matches, fn ($m) => $m->getRoundNumber() === $round);
+            $roundMatches = array_filter($matches, fn($m) => $m->getRoundNumber() === $round);
             $matchesData = [];
             $expectedMatches = pow(2, $depth - $round);
 
@@ -749,9 +754,9 @@ class championnat extends AbstractController
         // Récupérer les équipes approuvées et les trier par points
         $teams = array_filter(
             $tournament->getTeamId()->toArray(),
-            fn ($team) => $team->getStatus() === 'approved'
+            fn($team) => $team->getStatus() === 'approved'
         );
-        usort($teams, fn ($a, $b) => $b->getTotalPoint() <=> $a->getTotalPoint());
+        usort($teams, fn($a, $b) => $b->getTotalPoint() <=> $a->getTotalPoint());
 
         // Récupérer les matchs du premier round
         $firstRoundMatches = $encounterRepository->findBy([
@@ -822,7 +827,7 @@ class championnat extends AbstractController
         }
 
 
-        $teams = array_filter($tournament->getTeamId()->toArray(), fn ($team) => $team->getStatus() === 'approved');
+        $teams = array_filter($tournament->getTeamId()->toArray(), fn($team) => $team->getStatus() === 'approved');
         $optimalDepth = $this->getOptimalDepth(count($teams));
 
         if ($knockout->getDepth() !== $optimalDepth) {
