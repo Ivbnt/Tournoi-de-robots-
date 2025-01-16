@@ -25,6 +25,7 @@ use Psr\Log\LoggerInterface;
 use App\Entity\KnockoutTournament;
 use App\Repository\KnockoutTournamentRepository;
 use Doctrine\ORM\Mapping\Id;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 
 class championnat extends AbstractController
 {
@@ -1029,21 +1030,55 @@ class championnat extends AbstractController
 
 
     #[Route('/tournois-dashboard/{tournamentId}/delete-tournament', name: 'app_delete_tournament', methods: ['POST'])]
-    public function deleteTournament(EntityManagerInterface $entityManager,Request $request,TournamentRepository $tournamentRepository,int $tournamentId,): Response {
+    public function deleteTournament(
+        EntityManagerInterface $entityManager,
+        Request $request,
+        TournamentRepository $tournamentRepository,
+        int $tournamentId
+    ): JsonResponse {
         try {
-
-
+            // Find the tournament
             $tournament = $tournamentRepository->find($tournamentId);
 
             if (!$tournament) {
-                return new JsonResponse(['error' => 'Team not found'], 404);
+                return new JsonResponse(['error' => 'Tournament not found'], 404);
             }
 
+            // Start a transaction
+            $entityManager->beginTransaction();
+
+            // Step 1: Delete related knockout tournaments
+            $knockoutTournaments = $tournament->getKnockoutTournaments();
+            foreach ($knockoutTournaments as $knockoutTournament) {
+                $entityManager->remove($knockoutTournament);
+            }
+
+            // Step 2: Delete related encounters
+            $encounters = $tournament->getEncounters();
+            foreach ($encounters as $encounter) {
+                $entityManager->remove($encounter);
+            }
+
+            // Step 3: Delete related teams
+            $teams = $tournament->getTeamId();
+            foreach ($teams as $team) {
+                $entityManager->remove($team);
+            }
+
+            // Step 4: Delete the tournament
             $entityManager->remove($tournament);
+
+            // Commit the transaction
             $entityManager->flush();
+            $entityManager->commit();
 
             return new JsonResponse(['success' => true]);
         } catch (\Exception $e) {
+            // Rollback the transaction on error
+            if ($entityManager->getConnection()->isTransactionActive()) {
+                $entityManager->rollback();
+            }
+
             return new JsonResponse(['error' => $e->getMessage()], 500);
         }
     }
