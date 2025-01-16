@@ -488,7 +488,7 @@
         </div>
 
         <!-- Onglet Modifier le tournoi -->
-        <div id="content-edit" class="hidden">
+        <div id="content-edit" class="hidden border border-gray-700 bg-gray-800 p-6 rounded-lg shadow-xl mb-8">
             <div class="border border-gray-700 bg-gray-800 p-6 rounded-lg shadow-xl mb-8">
                 <h2 class="text-2xl font-bold text-yellow-500 mb-6 text-center">Modifier le tournoi</h2>
                 {{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
@@ -561,32 +561,91 @@
                     </button>
             </div>
             {% if not isScheduleGenerated %}
-                <form method="POST" action="{{ path('app_generate_schedule', { id: tournament.id }) }}">
-                    <label for="dayStart">Début de la journée :</label>
-                    <input type="time" name="dayStart" id="dayStart" value="09:00" class="bg-gray-700 text-white rounded-lg px-4 py-2">
-                    
-                    <label for="dayEnd">Fin de la journée :</label>
-                    <input type="time" name="dayEnd" id="dayEnd" value="18:00" class="bg-gray-700 text-white rounded-lg px-4 py-2">
+    <!-- Conteneur Flex pour les formulaires -->
+    <div class="flex flex-col lg:flex-row lg:space-x-8 space-y-8 lg:space-y-0">
+        
+        <!-- Formulaire 1 : Générer le Planning -->
+        <form method="POST" action="{{ path('app_generate_schedule', { id: tournament.id }) }}" class="flex-1 bg-gray-800 p-6 rounded-lg shadow-md">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                
+                <!-- Début de la journée -->
+                <div class="flex flex-col lg:flex-row lg:items-center lg:space-x-4">
+                    <label for="dayStart" class="mb-2 lg:mb-0 text-sm sm:text-base text-gray-300 w-full lg:w-1/2">Début de la journée :</label>
+                    <input 
+                        type="time" 
+                        name="dayStart" 
+                        id="dayStart" 
+                        value="09:00" 
+                        class="bg-gray-700 text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 w-full"
+                    >
+                </div>
+                
+                <!-- Fin de la journée -->
+                <div class="flex flex-col lg:flex-row lg:items-center lg:space-x-4">
+                    <label for="dayEnd" class="mb-2 lg:mb-0 text-sm sm:text-base text-gray-300 w-full lg:w-1/2">Fin de la journée :</label>
+                    <input 
+                        type="time" 
+                        name="dayEnd" 
+                        id="dayEnd" 
+                        value="18:00" 
+                        class="bg-gray-700 text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 w-full"
+                    >
+                </div>
+                
+                <!-- Durée d'une rencontre -->
+                <div class="flex flex-col lg:flex-row lg:items-center lg:space-x-4">
+                    <label for="matchDuration" class="mb-2 lg:mb-0 text-sm sm:text-base text-gray-300 w-full lg:w-1/2">Durée d'une rencontre (minutes) :</label>
+                    <input 
+                        type="number" 
+                        name="matchDuration" 
+                        id="matchDuration" 
+                        value="60" 
+                        min="10" 
+                        class="bg-gray-700 text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 w-full"
+                    >
+                </div>
+                
+                <!-- Nombre de jours -->
+                <div class="flex flex-col lg:flex-row lg:items-center lg:space-x-4">
+                    <label for="numberOfDays" class="mb-2 lg:mb-0 text-sm sm:text-base text-gray-300 w-full lg:w-1/2">Nombre de jours :</label>
+                    <input 
+                        type="number" 
+                        name="numberOfDays" 
+                        id="numberOfDays" 
+                        value="1" 
+                        min="1" 
+                        class="bg-gray-700 text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500 w-full"
+                    >
+                </div>
+            </div>
+            
+            <!-- Bouton de soumission -->
+            <button type="submit" class="mt-6 w-full bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                Générer le planning
+            </button>
+        </form>
 
-                    <label for="matchDuration">Durée d'une rencontre (minutes) :</label>
-                    <input type="number" name="matchDuration" id="matchDuration" value="60" min="10" class="bg-gray-700 text-white rounded-lg px-4 py-2">
+        <!-- Formulaire 2 : Importer un Planning -->
+        <form action="{{ path('app_import_schedule', {'id': tournament.id}) }}" method="POST" enctype="multipart/form-data" class="flex-1 bg-gray-800 p-6 rounded-lg shadow-md">
+            <div class="flex flex-col">
+                <label for="scheduleFile" class="mb-2 text-sm sm:text-base text-yellow-500 font-bold">Importer un planning JSON :</label>
+                <input 
+                    type="file" 
+                    name="scheduleFile" 
+                    id="scheduleFile" 
+                    accept=".json" 
+                    required
+                    class="block w-full text-gray-300 bg-gray-700 border border-gray-500 rounded-lg p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+            </div>
+            <button type="submit" class="mt-4 w-full bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-400">
+                Importer
+            </button>
+        </form>
+    </div>
+{% endif %}
 
-                    <label for="numberOfDays">Nombre de jours :</label>
-                    <input type="number" name="numberOfDays" id="numberOfDays" value="1" min="1" class="bg-gray-700 text-white rounded-lg px-4 py-2">
 
-                    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg mt-4">
-                        Générer le planning
-                    </button>
-                </form>
-                <form action="{{ path('app_import_schedule', {'id': tournament.id}) }}" method="POST" enctype="multipart/form-data">
-                    <label for="scheduleFile" class="block text-yellow-500 font-bold mb-2">Importer un planning JSON :</label>
-                    <input type="file" name="scheduleFile" id="scheduleFile" accept=".json" required
-                           class="block w-full text-gray-300 bg-gray-700 border border-gray-500 rounded-lg p-2 mb-4">
-                    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">
-                        Importer
-                    </button>
-                </form>
-            {% endif %}
         </div>
 
         <!-- Onglet Affrontements -->

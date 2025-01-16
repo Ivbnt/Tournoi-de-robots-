@@ -131,81 +131,81 @@
         <!-- Informations Section -->
         <section id="Informations" class="block">
             <div class="mt-8">
-                {% if isScheduleGenerated %}
-                <h2 class="text-2xl font-semibold text-green-500 mb-4">Planning généré</h2>
-                <div class="bg-gray-800 text-gray-300 p-4 rounded-lg">
-                    <p><strong>Début de la journée :</strong> {{ schedule.dayStart }}</p>
-                    <p><strong>Fin de la journée :</strong> {{ schedule.dayEnd }}</p>
-                    <p><strong>Durée d'une rencontre :</strong> {{ schedule.matchDuration }} minutes</p>
-                    <p><strong>Nombre de jours :</strong> {{ schedule.numberOfDays }}</p>
+    {% if isScheduleGenerated %}
+        <h2 class="text-2xl font-semibold text-green-500 mb-4">Planning généré</h2>
+        <div class="bg-gray-800 text-gray-300 p-4 rounded-lg">
+            <p><strong>Début de la journée :</strong> {{ schedule.dayStart }}</p>
+            <p><strong>Fin de la journée :</strong> {{ schedule.dayEnd }}</p>
+            <p><strong>Durée d'une rencontre :</strong> {{ schedule.matchDuration }} minutes</p>
+            <p><strong>Nombre de jours :</strong> {{ schedule.numberOfDays }}</p>
 
-                    <h3 class="text-xl font-semibold mt-4">Rencontres :</h3>
-                    <table class="min-w-full bg-gray-700 text-gray-300 rounded-lg mt-4">
-                        <thead>
+            <h3 class="text-xl font-semibold mt-4">Rencontres :</h3>
+            <div class="overflow-x-auto mt-4">
+                <table class="min-w-full bg-gray-700 text-gray-300 rounded-lg">
+                    <thead>
+                        <tr>
+                            <th class="py-2 px-4 text-left">Heure</th>
+                            <th class="py-2 px-4 text-left">Équipe Bleue</th>
+                            <th class="py-2 px-4 text-left">Score</th>
+                            <th class="py-2 px-4 text-left">Équipe Verte</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for match in schedule.matches %}
                             <tr>
-                                <th class="py-2 px-4 text-left">Heure</th>
-                                <th class="py-2 px-4 text-left">Équipe Bleue</th>
-                                <th class="py-2 px-4 text-left">Score</th>
-                                <th class="py-2 px-4 text-left">Équipe Verte</th>
+                                <td class="py-2 px-4">{{ match.time }}</td>
+                                {% if match.state == 'Pause déjeuner' %}
+                                    <td colspan="3" class="py-2 px-4 text-yellow-500 text-center">{{ match.state }}</td>
+                                {% else %}
+                                    <td class="py-2 px-4">{{ match.blueTeam ?? 'N/A' }}</td>
+                                    <td class="py-2 px-4">
+                                        {% set encounter = encounters | filter(e => 
+                                            e.blueTeam is not null and e.blueTeam.teamName == match.blueTeam and 
+                                            e.greenTeam is not null and e.greenTeam.teamName == match.greenTeam
+                                        ) | first %}
+                                        {% if encounter and encounter.scoreBlue is not null and encounter.scoreGreen is not null %}
+                                            {{ encounter.scoreBlue }} - {{ encounter.scoreGreen }}
+                                        {% else %}
+                                            Match à venir
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-2 px-4">{{ match.greenTeam ?? 'N/A' }}</td>
+                                {% endif %}
                             </tr>
-                        </thead>
-                        <tbody>
-                            {% for match in schedule.matches %}
-                                <tr>
-                                    <td class="py-2 px-4">{{ match.time }}</td>
-                                    {% if match.state == 'Pause déjeuner' %}
-                                        <td colspan="3" class="py-2 px-4 text-yellow-500 text-center">{{ match.state }}</td>
-                                    {% else %}
-                                        <td class="py-2 px-4">{{ match.blueTeam ?? 'N/A' }}</td>
-                                        <td class="py-2 px-4">
-                                            {% set encounter = encounters | filter(e => 
-                                                e.blueTeam is not null and e.blueTeam.teamName == match.blueTeam and 
-                                                e.greenTeam is not null and e.greenTeam.teamName == match.greenTeam
-                                            ) | first %}
-                                            {% if encounter and encounter.scoreBlue is not null and encounter.scoreGreen is not null %}
-                                                {{ encounter.scoreBlue }} - {{ encounter.scoreGreen }}
-                                            {% else %}
-                                                Match à venir
-                                            {% endif %}
-                                        </td>
-                                        <td class="py-2 px-4">{{ match.greenTeam ?? 'N/A' }}</td>
-                                    {% endif %}
-                                </tr>
-                            {% endfor %}
-                        </tbody>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
 
-                        
-                        
-                        
-                    </table>
-                    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_ORGANISATEUR') %}
-                        <form method="post" action="{{ path('app_update_schedule', { id: tournament.id }) }}">
-                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
-                                Actualiser le planning
-                            </button>
-                        </form>
-                        <form action="{{ path('app_delete_schedule', {'id': tournament.id}) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer le planning ?')">
-                            <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
-                                Supprimer le planning
-                            </button>
-                        </form>
-                    {% endif %}
-
-                    <div class="mt-4">
-                        <a href="{{ asset('schedules/tournament_' ~ tournament.id ~ '.json') }}" download
-                           class="bg-green-500 text-white px-4 py-2 rounded-lg">
-                            Exporter en JSON
-                        </a>
-                        <a href="{{ path('app_export_ical', {'id': tournament.id}) }}" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
-                            Exporter en iCal
-                        </a>
-                    </div>
-                    
+            {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_ORGANISATEUR') %}
+                <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-4 mt-4">
+                    <form method="post" action="{{ path('app_update_schedule', { id: tournament.id }) }}" class="w-full sm:w-auto mb-2 sm:mb-0">
+                        <button type="submit" class="w-full bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                            Actualiser le planning
+                        </button>
+                    </form>
+                    <form action="{{ path('app_delete_schedule', {'id': tournament.id}) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer le planning ?')" class="w-full sm:w-auto">
+                        <button type="submit" class="w-full bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+                            Supprimer le planning
+                        </button>
+                    </form>
                 </div>
-            
             {% endif %}
 
+            <div class="flex flex-col sm:flex-row sm:space-x-4 mt-4">
+                <a href="{{ asset('schedules/tournament_' ~ tournament.id ~ '.json') }}" download
+                   class="w-full sm:w-auto bg-green-500 text-white px-4 py-2 rounded-lg text-center mb-2 sm:mb-0 hover:bg-green-600">
+                    Exporter en JSON
+                </a>
+                <a href="{{ path('app_export_ical', {'id': tournament.id}) }}" 
+                   class="w-full sm:w-auto bg-blue-500 text-white px-4 py-2 rounded-lg text-center hover:bg-blue-600">
+                    Exporter en iCal
+                </a>
             </div>
+        </div>
+    {% endif %}
+</div>
+
 
         </section>
 
