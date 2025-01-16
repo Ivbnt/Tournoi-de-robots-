@@ -429,9 +429,10 @@
                                             <button class="view-button bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600 w-full sm:w-auto">
                                                 Voir
                                             </button>
-                                            <button class="bg-yellow-500 text-white px-3 py-2 rounded hover:bg-yellow-600 w-full sm:w-auto">
+                                            <a href="{{ path('app_adminTeam') }}"><button
+                                            class="bg-yellow-500 text-white px-3 py-2 rounded hover:bg-yellow-600 w-full sm:w-auto">
                                                 Modifier
-                                            </button>
+                                            </button></a>
                                             <button
                                                 onclick="changeTeamStatus({{ team.id }}, 'approved')"
                                                 class="accept-button bg-green-500 text-white px-3 py-2 rounded hover:bg-green-600 w-full sm:w-auto">
