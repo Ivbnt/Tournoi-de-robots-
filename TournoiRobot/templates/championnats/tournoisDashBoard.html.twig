@@ -538,19 +538,6 @@
                 class="{% if not hasEncounters %}hidden{% endif %} border border-blue-500 bg-transparent p-4 rounded-lg shadow-lg">
                 <h2 class="text-2xl font-semibold mb-4">Ajouter un score</h2>
                 <div class="bg-gray-700 p-4 rounded-lg mb-4">
-                    {# Messages d'erreur #}
-                    {% for message in app.flashes('error') %}
-                        <div class="bg-red-500 text-white p-3 rounded-lg mb-4">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-
-                    {# Messages de succès #}
-                    {% for message in app.flashes('success') %}
-                        <div class="bg-green-500 text-white p-3 rounded-lg mb-4">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
 
                     <form method="POST"
                         action="{{ path('app_admin_set_score_done', { 'tournamentId': tournament.id }) }}"
