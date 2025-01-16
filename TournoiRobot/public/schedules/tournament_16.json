@@ -1,0 +1,29 @@
+{
+    "dayStart": "09:00",
+    "dayEnd": "18:00",
+    "matchDuration": 60,
+    "numberOfDays": 1,
+    "matches": [
+        {
+            "time": "2024-11-08 09:00",
+            "blueTeam": "equipe0",
+            "greenTeam": "equipe3",
+            "state": "\u00c0 venir",
+            "roundNumber": 1
+        },
+        {
+            "time": "2024-11-08 10:00",
+            "blueTeam": "equipe4",
+            "greenTeam": "equipe2",
+            "state": "\u00c0 venir",
+            "roundNumber": 1
+        },
+        {
+            "time": "2024-11-08 11:00",
+            "blueTeam": "equipe1",
+            "greenTeam": "equipe6",
+            "state": "\u00c0 venir",
+            "roundNumber": 1
+        }
+    ]
+}
