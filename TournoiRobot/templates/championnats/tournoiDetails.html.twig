@@ -209,7 +209,41 @@
 
         </section>
 
-        <!-- Championnat Section (Inchangé) -->
+                        
+                        
+                        
+                    </table>
+                    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_ORGANISATEUR') %}
+                        <form method="post" action="{{ path('app_update_schedule', { id: tournament.id }) }}">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                                Actualiser le planning
+                            </button>
+                        </form>
+                        <form action="{{ path('app_delete_schedule', {'id': tournament.id}) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer le planning ?')">
+                            <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+                                Supprimer le planning
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <a href="{{ asset('schedules/tournament_' ~ tournament.id ~ '.json') }}" download
+                           class="bg-green-500 text-white px-4 py-2 rounded-lg">
+                            Exporter en JSON
+                        </a>
+                        <a href="{{ path('app_export_ical', {'id': tournament.id}) }}" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
+                            Exporter en iCal
+                        </a>
+                    </div>
+                    
+                </div>
+            
+            {% endif %}
+
+            </div>
+
+
+			
         <section id="Championnat" class="hidden">
             <!-- Tableau des Scores -->
             <section class="mb-12 text-center">

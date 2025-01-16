@@ -25,12 +25,14 @@ use Psr\Log\LoggerInterface;
 use App\Entity\KnockoutTournament;
 use App\Repository\KnockoutTournamentRepository;
 use Doctrine\ORM\Mapping\Id;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 class championnat extends AbstractController
 {
     private TournamentService $tournamentService;
+    private string $projectDir;
 
     private string $projectDir;
 
@@ -242,7 +244,15 @@ class championnat extends AbstractController
             }
         }
 
-        $matches = $encounterRepository->findBy(['tournament' => $tournament]);
+
+        $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
+        $isScheduleGenerated = file_exists($jsonFilePath);
+
+        // Si le fichier JSON existe, chargez les données pour les afficher
+        $schedule = null;
+        if ($isScheduleGenerated) {
+            $schedule = json_decode(file_get_contents($jsonFilePath), true);
+        }
 
         $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
         $isScheduleGenerated = file_exists($jsonFilePath);
@@ -259,7 +269,7 @@ class championnat extends AbstractController
             'tournament' => $tournament,
             'teams' => $teams,
             'teamStats' => $teamStats,
-            'encounters' => $encounters, // Ajouter les rencontres au rendu,
+            'encounters' => $encounters,
             'tree' => $tree,
             'matches' => $matches,
             'hasCompletedMatch' => $hasCompletedMatch,
