@@ -46,6 +46,21 @@ class Encounter
     #[ORM\Column]
     private ?bool $isKnockout = false;
 
+    #[ORM\Column]
+    private bool $isThirdPlace = false;
+
+    public function getIsThirdPlace(): bool
+    {
+        return $this->isThirdPlace;
+    }
+
+    public function setIsThirdPlace(bool $isThirdPlace): self
+    {
+        $this->isThirdPlace = $isThirdPlace;
+        return $this;
+    }
+
+
     public function getId(): ?int
     {
         return $this->id;
@@ -184,4 +199,5 @@ class Encounter
 
         return $this;
     }
+
 }

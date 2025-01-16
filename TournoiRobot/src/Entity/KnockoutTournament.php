@@ -24,8 +24,10 @@ class KnockoutTournament
     #[ORM\OneToMany(targetEntity: Encounter::class, mappedBy: 'knockoutTournament')]
     private Collection $matches;
 
+
     #[ORM\ManyToOne(inversedBy: 'knockoutTournaments')]
     private ?Tournament $tournament = null;
+
 
     public function __construct()
     {
@@ -91,5 +93,5 @@ class KnockoutTournament
         return $this;
     }
 
-}
 
+}

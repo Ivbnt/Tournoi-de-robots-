@@ -161,7 +161,7 @@
 									<!-- Afficher l'heure -->
 									<td class="py-3 px-6">{{ matchTime }}</td>
 									<!-- Afficher les équipes et les scores -->
-									<td class="py-3 px-6">{{ encounter.blueTeam.teamName }}</td>
+                                    <td class="py-3 px-6">{{ encounter.blueTeam is not null ? encounter.blueTeam.teamName : "null" }}</td>
 									<td class="py-3 px-6">
 										{% if encounter.scoreBlue is not null %}
 											{{ encounter.scoreBlue }}
@@ -175,7 +175,7 @@
 											-
 										{% endif %}
 									</td>
-									<td class="py-3 px-6">{{ encounter.greenTeam.teamName }}</td>
+                                    <td class="py-3 px-6">{{ encounter.greenTeam is not null ? encounter.greenTeam.teamName : "null" }}</td>
 								</tr>
 
 								{# Passer à l'heure suivante ou au jour suivant #}
@@ -191,110 +191,7 @@
 			</section>
 
 
-			<!-- Arbre de Rencontre -->
-			<section class="mb-12 text-center">
-				<h2 class="text-3xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
-				<div
-					class="flex space-x-6 justify-center items-center">
-					<!-- Round 1 -->
-					<div class="flex flex-col space-y-4">
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 5" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 6" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 7" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 8" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 9" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 10" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 11" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 12" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 13" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 14" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Team 15" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Team 16" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Round 2 -->
-					<div class="flex flex-col space-y-8 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 5" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 6" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Winner 7" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Winner 8" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Round 3 -->
-					<div class="flex flex-col space-y-16 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Quarterfinal Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Quarterfinal Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-						<div class="flex items-center">
-							<input type="text" placeholder="Quarterfinal Winner 3" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Quarterfinal Winner 4" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-					<!-- Final Round -->
-					<div class="flex flex-col space-y-24 justify-center">
-						<div class="flex items-center">
-							<input type="text" placeholder="Semifinal Winner 1" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-							<span class="mx-2 text-yellow-500">vs</span>
-							<input type="text" placeholder="Semifinal Winner 2" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-32 text-center border border-gray-600">
-						</div>
-					</div>
-
-                <!-- Champion -->
-                <div class="flex flex-col justify-center">
-                    <div class="flex items-center">
-                        <input type="text" placeholder="Grand Final Winner" class="bg-gray-700 text-gray-300 px-2 py-1 rounded w-48 text-center border border-gray-600">
-                    </div>
-                </div>
-            </div>
-        </section>
+			
         <section id="Championnat" class="hidden">
             <!-- Tableau des Scores -->
             <section class="mb-12 text-center">
@@ -612,59 +509,76 @@
 
         <section id="Tournoi" class"hidden">
             <!-- Arbre de Rencontre -->
-            <section class="mb-8 sm:mb-12 text-center">
-                <h2 class="text-2xl sm:text-3xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
+            <section class="mb-12 text-center">
 
                 {# --- NOUVEAUX BOUTONS SI L'UTILISATEUR EST GRANTÉ --- #}
-                {% if is_granted('ROLE_ADMIN') %}
-                <div class="mt-4 flex flex-wrap justify-center pt-6 pb-16 space-x-0 sm:space-x-4 space-y-2 sm:space-y-0">
-                    <button type="button"
-                        class="bg-green-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-green-600 shadow-md w-full sm:w-auto">
-                    <span class="block">Ajouter Equipe</span>
-                    </button>
-                    <button type="button"
-                        class="bg-yellow-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-yellow-600 shadow-md w-full sm:w-auto">
-                    <span class="block">Ajuster</span>
-                    </button>
-                    <button type="button"
-                        class="bg-blue-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-blue-600 shadow-md w-full sm:w-auto">
-                    <span class="block">Suivant</span>
-                    </button>
-                    <button type="button"
-                        class="bg-red-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-red-600 shadow-md w-full sm:w-auto">
-                    <span class="block">Supprimer Tournoi</span>
-                    </button>
-                </div>
-                {% endif %}
+                <section id="tree-section" class="mb-12 text-center">
+                
+                    <section class="mb-12 text-center">
+                        <h2 class="text-3xl font-bold text-yellow-500 mb-6">Arbre de Rencontre</h2>
+                    
+                        {% if tree is defined and tree is not empty %}
+                            <!-- Affichage de l'arbre -->
+                            <div class="flex space-x-6 justify-center items-center arbre">
+                                {% for round in tree %}
+                                    <div class="flex flex-col space-y-4">
+                                        <h3 class="text-lg font-semibold text-yellow-500 mb-4">{{ round.round }}</h3>
+                                        {% for match in round.matches %}
+                                            <div class="flex items-center justify-between">
+                                                <span class="bg-gray-700 text-gray-300 px-4 py-2 rounded">{{ match.team1 }}</span>
+                                                <span class="text-yellow-500">vs</span>
+                                                <span class="bg-gray-700 text-gray-300 px-4 py-2 rounded">{{ match.team2 }}</span>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <div class="mb-4">
+                                    
+                                    {% if not hasCompletedMatch%}
+                                    <form method="post" action="{{ path('add_teams_to_tournament', { id: tournament.id }) }}">
+                                        <button type="submit" class="p-2 bg-blue-600 text-white rounded-lg">Ajouter les équipes</button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="post" action="{{ path('delete_tournament_tree', { id: tournament.id }) }}">
+                                        <button type="submit" class="p-2 bg-red-600 text-white rounded-lg">Supprimer l'arbre</button>
+                                    </form>
+                                    {% if showAdjustButton %}
+                                        <form method="post" action="{{ path('adjust_tournament_tree', { id: tournament.id }) }}">
+                                            <button type="submit" class="p-2 bg-yellow-600 text-white rounded-lg">Ajuster l'arbre</button>
+                                        </form>
+                                    {% endif %}
+                                    {%if showNextRoundButton%}
+                                        <form method="post" action="{{ path('tournament_next_round', { id: tournament.id }) }}">
+                                            <button type="submit" class="p-2 bg-green-600 text-white rounded-lg">Prochain Round</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <!-- Formulaire pour créer un arbre -->
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <form method="post" action="{{ path('create_knockout_tournament', { id: tournament.id }) }}" class="mt-4">
+                                    <div class="mb-4">
+                                        <label for="treeDepth" class="block text-lg font-medium">Profondeur de l’arbre :</label>
+                                        <select id="treeDepth" name="treeDepth" class="w-full p-3 bg-gray-700 text-white rounded-lg">
+                                            {% for i in 1..5 %}
+                                                <option value="{{ i }}">{{ i }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="mt-3 p-2 bg-blue-600 text-white rounded-lg">Créer l’arbre</button>
+                                </form>
 
-                <div class="flex flex-wrap justify-center space-x-6 space-y-4 sm:space-y-0 items-center">
-                    {% if is_granted('ROLE_ADMIN') %}
-                    <div class="mt-4 flex flex-wrap justify-center pt-6 pb-16 space-x-0 sm:space-x-4 space-y-2 sm:space-y-0">
-                        <div class="flex items-center space-x-2">
-                            <label for="profondeur" class="block font-medium text-yellow-500">
-                                Choisir la profondeur:
-                            </label>
-                            <input 
-                                id="profondeur" 
-                                name="profondeur" 
-                                type="number" 
-                                min="1" 
-                                max="5"
-                                value="1" 
-                                class="border border-gray-300 rounded px-2 w-16 text-yellow-500 font-bold bg-transparent"
-                            >
-                        </div>
-                        
-                        <!-- Bouton "Créer Tournoi" -->
-                        <button 
-                            id="creerTournoi" 
-                            type="button"
-                            class="bg-blue-500 text-white px-3 sm:px-4 py-2 rounded hover:bg-blue-600 shadow-md w-full sm:w-auto"
-                        >
-                            <span class="block">Créer Tournoi</span>
-                        </button>
-                    </div>
-                    {% endif %}
+                                
+                            {% else %}
+                                <p class="text-gray-300">Aucun arbre de tournoi n'est disponible.</p>
+                            {% endif %}
+                        {% endif %}
+                    </section>
+                    
+                </section>
                 </div>
                 <script>
                     document.addEventListener('DOMContentLoaded', () => {
@@ -684,84 +598,60 @@
             </section>
             
             
-            <section>
+            <section id="Tournoi">
                 <div class="p-4 sm:p-6 flex-1">
                     <div class="max-w-6xl w-full mx-auto">
-                    
-                    <!-- Titre Principal pour cet onglet -->
-                    <h1 class="text-xl sm:text-3xl font-extrabold text-center text-yellow-500 mb-10 pt-16">
-                        Liste des rencontres
-                    </h1>
-
-                    <!-- Barre de Recherche (facultative) -->
-                    <div class="flex items-center space-x-4 mb-8">
-                        <input
-                        id="search-input-tournament"
-                        type="text"
-                        placeholder="Rechercher un match..."
-                        class="bg-gray-800 text-gray-400 py-2 px-4 rounded-lg w-full
-                                focus:outline-none focus:ring focus:ring-yellow-500"
-                        />
-                    </div>
-
-                    <!-- Grille de cartes -->
-                    <div 
-                        id="tournament-matches-container" 
-                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8"
-                    >
-                        <!-- Exemple de cartes "tournament-card" -->
-
-                        <a
-                        href="#"
-                        class="tournament-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg 
-                                border border-gray-700 block transform transition 
-                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-                        >
-                        <span 
-                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
-                        >
-                            Tournament
-                        </span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Team A vs Team B
-                            </h2>
-                            <p class="text-gray-400 text-sm mb-1">Phase de poules - Pool A</p>
-                            <p class="text-gray-300 text-base">Score : 2 - 1</p>
+                        <h1 class="text-3xl md:text-4xl font-extrabold text-center text-yellow-500 mb-10 pt-16">
+                            Liste des rencontres
+                        </h1>
+            
+                        <div id="tournament-matches-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
+                            {% for match in matches %}
+                                {% if match.greenTeam and match.blueTeam %}
+                                    <a
+                                        href="#"
+                                        class="tournament-card relative bg-gray-800 p-6 sm:p-8 rounded-lg shadow-lg 
+                                                border border-gray-700 block transform transition 
+                                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
+                                    >
+                                        <span 
+                                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
+                                        >
+                                            Match
+                                        </span>
+                                        <div class="mt-8 flex flex-col items-center">
+                                            <h2 class="text-xl font-bold text-yellow-400 text-center mb-2 truncate">
+                                                {{ match.greenTeam.teamName }} 
+                                                vs 
+                                                {{ match.blueTeam.teamName }}
+                                            </h2>
+                                            <p class="text-gray-400 text-sm mb-1">Round : {{ match.roundNumber }}</p>
+                                            <p class="text-gray-300 text-base">
+                                                Score : 
+                                                {{ match.isForfeitGreen ? 'F' : match.scoreGreen ?? 0 }} 
+                                                - 
+                                                {{ match.isForfeitBlue ? 'F' : match.scoreBlue ?? 0 }}
+                                            </p>
+                                            <p class="text-gray-400 text-sm">{{ match.state }}</p>
+                                            {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_ORGANISATEUR') %}
+                                                <form method="post" action="{{ path('app_tournoisDashboard', {'id': tournament.id} )}}">
+                                                    <button type="submit" class="p-2 bg-red-600 text-white rounded-lg">Ajouter les scores</button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-gray-400 text-center">Aucune rencontre disponible.</p>
+                            {% endfor %}
                         </div>
-                        </a>
-
-                        <a
-                        href="#"
-                        class="tournament-card relative bg-gray-800 p-4 sm:p-6 rounded-lg shadow-lg 
-                                border border-gray-700 block transform transition 
-                                hover:scale-105 hover:shadow-2xl hover:border-yellow-500"
-                        >
-                        <span 
-                            class="absolute top-2 right-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded"
-                        >
-                            Tournament
-                        </span>
-                        <div class="mt-4 sm:mt-8 flex flex-col items-center">
-                            <h2 class="text-lg sm:text-xl font-bold text-yellow-400 text-center mb-2 truncate">
-                            Les Lions vs Les Tigres
-                            </h2>
-                            <p class="text-gray-400 text-sm mb-1">Phase de poules - Pool A</p>
-                            <p class="text-gray-300 text-base">Score : 3 - 3</p>
-                        </div>
-                        </a>
-
-                        <!-- ... ajoute autant de cartes que nécessaire ... -->
-
-                    </div>
-
-                    <!-- Pagination -->
-                    <div class="flex justify-center mt-8 space-x-2" id="tournament-pagination-container">
-                        <!-- Boutons de page générés par JS -->
-                    </div>
                     </div>
                 </div>
             </section>
+            
+            
+            
+            
         </section>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
