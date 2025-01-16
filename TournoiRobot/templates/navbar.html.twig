@@ -58,7 +58,7 @@
   <div class="flex items-center space-x-4">
     {% if is_granted('IS_IMPERSONATOR') %}
     <h1 class="font-bold uppercase tracking-[1px] text-yellow-500 hidden md:block">Bienvenue {{ app.user.userFirstName }}</h1>
-    <a href="{{ path('app_admin_redirect', {'_switch_user': '_exit'}) }}">
+    <a href="{{ path('app_adminIndex', {'_switch_user': '_exit'}) }}">
       <button type="button" class="bg-red-500 text-white text-xs md:text-sm py-1 px-2 md:py-2 md:px-4 rounded hover:bg-red-700">
         Retour admin
       </button>

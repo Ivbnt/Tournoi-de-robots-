@@ -266,14 +266,14 @@ class championnat extends AbstractController
             return $this->redirectToRoute('app_tournoisDashboard', ['id' => $tournamentId]);
         }
 
-        $is_knockout = $request->request->get('is_knockout');
+        $is_knockout = $request->request->get('isKnockout');
         if ($is_knockout == 'true') {
 
             $encounter = $encounterRepository->findOneBy([
                 'blueTeam' => $equipeBleue,
                 'greenTeam' => $equipeVerte,
                 'tournament' => $tournament,
-                'is_knockout' => true,
+                'isKnockout' => true,
             ]);
 
             if (!$encounter) {
@@ -281,7 +281,7 @@ class championnat extends AbstractController
                     'blueTeam' => $equipeVerte,
                     'greenTeam' => $equipeBleue,
                     'tournament' => $tournament,
-                    'is_knockout' => true,
+                    'isKnockout' => true,
                 ]);
                 if ($encounter) {
                     $tempEquipe = $equipeBleue;
@@ -336,7 +336,7 @@ class championnat extends AbstractController
             'blueTeam' => $equipeBleue,
             'greenTeam' => $equipeVerte,
             'tournament' => $tournament,
-            'is_knockout' => false,
+            'isKnockout' => false,
             ]);
 
             if (!$encounter) {
@@ -344,7 +344,7 @@ class championnat extends AbstractController
                     'blueTeam' => $equipeVerte,
                     'greenTeam' => $equipeBleue,
                     'tournament' => $tournament,
-                    'is_knockout' => false,
+                    'isKnockout' => false,
                 ]);
                 if ($encounter) {
                     $tempEquipe = $equipeBleue;
