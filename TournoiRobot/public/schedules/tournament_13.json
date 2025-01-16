@@ -1,0 +1,22 @@
+{
+    "dayStart": "09:00",
+    "dayEnd": "18:00",
+    "matchDuration": 60,
+    "numberOfDays": 1,
+    "matches": [
+        {
+            "time": "2025-01-08 09:00",
+            "blueTeam": "fazefaze",
+            "greenTeam": "grzegezr",
+            "state": "Termin\u00e9",
+            "roundNumber": null
+        },
+        {
+            "time": "2025-01-08 10:00",
+            "blueTeam": "fazefaze",
+            "greenTeam": "grzegezr",
+            "state": "\u00c0 venir",
+            "roundNumber": 1
+        }
+    ]
+}

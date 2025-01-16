@@ -25,13 +25,13 @@ use Psr\Log\LoggerInterface;
 use App\Entity\KnockoutTournament;
 use App\Repository\KnockoutTournamentRepository;
 use Doctrine\ORM\Mapping\Id;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 class championnat extends AbstractController
 {
     private TournamentService $tournamentService;
+
     private string $projectDir;
 
     public function __construct(KernelInterface $kernel, TournamentService $tournamentService)
@@ -86,6 +86,7 @@ class championnat extends AbstractController
             $schedule = json_decode(file_get_contents($jsonFilePath), true);
         }
 
+
         return $this->render('championnats/tournoisDashBoard.html.twig', [
             'controller_name' => 'TournoisController',
             'user' => $user,
@@ -95,7 +96,8 @@ class championnat extends AbstractController
             'hasEncounters' => $hasEncounters,
             'encounters' => $encounters,
             'schedule' => $schedule,
-            'isScheduleGenerated' => $isScheduleGenerated
+            'isScheduleGenerated' => $isScheduleGenerated,
+
 
         ]);
     }
@@ -240,6 +242,7 @@ class championnat extends AbstractController
             }
         }
 
+        $matches = $encounterRepository->findBy(['tournament' => $tournament]);
 
         $jsonFilePath = $this->projectDir . '/public/schedules/tournament_' . $id . '.json';
         $isScheduleGenerated = file_exists($jsonFilePath);
@@ -256,7 +259,7 @@ class championnat extends AbstractController
             'tournament' => $tournament,
             'teams' => $teams,
             'teamStats' => $teamStats,
-            'encounters' => $encounters,
+            'encounters' => $encounters, // Ajouter les rencontres au rendu,
             'tree' => $tree,
             'matches' => $matches,
             'hasCompletedMatch' => $hasCompletedMatch,
@@ -264,6 +267,7 @@ class championnat extends AbstractController
             'showNextRoundButton' => $showNextRoundButton,
             'schedule' => $schedule,
             'isScheduleGenerated' => $isScheduleGenerated
+
         ]);
     }
 
@@ -559,8 +563,6 @@ class championnat extends AbstractController
             'tournament' => $tournament,
             'tree' => $tree,
             'knockout' => $knockout,
-            'encounters' => $encounters,
-            'user' => $user,
         ]);
     }
 
@@ -1410,5 +1412,4 @@ class championnat extends AbstractController
 
         return $response;
     }
-
 }
